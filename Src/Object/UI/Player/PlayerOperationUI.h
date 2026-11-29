@@ -2,6 +2,7 @@
 #include "../UIBase.h"
 
 class Player;
+class EnemyBase;
 
 class PlayerOperationUI : public UIBase
 {
@@ -15,6 +16,7 @@ public:
 	void Draw(void) override;
 
 private:
+
 
 #pragma region 定数
 
@@ -39,6 +41,12 @@ private:
 
 	//スロット取得用プレイヤー
 	const Player& player;
+
+	//番号から敵を探す関数
+	std::function<EnemyBase* (int)> findEnemy;
+
+	//ロックオン中の敵の番号
+	int lockOnEnemyId;
 
 	// スキルメニューの描画
 	void DrawSkillMenu(void) const;

@@ -54,8 +54,8 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 		Snd::GetIns().Play(se);
 	}
 
-	Eff::GetIns().Play(Eff::EFFECT_TAG::Hit, trans.pos + hitEffectPos);
-
+	//スキルは着弾エフェクトをスキル側で出すので、共通のヒットは出さない
+	if (otherTag != COLLIDER_TAG::PlayerSkill) { Eff::GetIns().Play(Eff::EFFECT_TAG::Hit, trans.pos + hitEffectPos); }
 	
 	//ダメージ処理
 	TakeDamage(WeakDamage(other.GetDamage()));

@@ -13,6 +13,8 @@
 
 #include "../SceneManager.h"
 
+#include "../Pause/PauseScene.h"
+
 #include "../ActorUseDefine.h"
 
 #include "../Common/PostEffect/CRTPostEffect/CRTPostEffect.h"
@@ -138,18 +140,27 @@ void GameScene::SubPostInit(void)
 
 void GameScene::SubPostUpdate(void)
 {
-	 //ゲーム終了処理
-	if (Input::GetIns().GetInfo(KEY_TYPE::End).down) {
-		SceneManager::GetIns().ChangeSceneFade(SCENE_ID::Title);
-	}
 
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
 	Player* player = ActorSerch<Player>(actors);
+
+
+	// 敵が絶滅していない・プレイヤーが死亡していない場合のみ
+	if(!enemyManager->IsAllDead() && !player->IsDead())
+	{
+		//ポーズ画面
+		if (Input::GetIns().GetInfo(KEY_TYPE::End).down)
+		{
+			SceneManager::GetIns().PushScene(std::make_unique<PauseScene>());
+		}
+	}
+
 
 	//全ての絶滅判定
 	if (enemyManager->IsAllDead())
 	{
 		// 最後の敵を倒した瞬間にスローにする
+		if(!isClearSlow)
 		{
 			isClearSlow = true;
 			TimeScale::GetIns().ChangeTimeScale(CLEAR_SLOW_SCALE, CLEAR_SLOW_CHANGE_TIME);
@@ -264,6 +275,16 @@ void GameScene::SubUiDraw(void)
 
 #pragma endregion
 
+}
+
+
+void GameScene::SubPreRelease(void)
+{
+	//途中で抜けた場合も、描画の限定を解除する
+	ActorBase::ClearDrawFocus();
+
+	//スロー・ヒットストップ中に抜けた場合も、時間の速さを戻す
+	TimeScale::GetIns().ChangeDefaultTimeScale();
 }
 
 void GameScene::CreateCamera(void)

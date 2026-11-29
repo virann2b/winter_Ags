@@ -54,8 +54,12 @@ public:
 	const SkillBase* GetSkill(int slot) const;
 	// スキルスロットの数
 	static constexpr int GetSkillSlotMax(void) { return SKILL_SLOT_MAX; }
-	// スキルメニューを開いているか（スキルキーを押している間）
-	bool IsSkillMenuOpen(void) const;
+
+	// 一閃の入力受付中か
+	bool IsChance(void) const;
+
+	// スキルメニューの開閉状態を取得
+	bool IsSkillMenuOpen(void) const { return isSkillMenuOpen_; }
 
 	//銃の情報取得
 	const Gun& GetGun(void) const { return *gun; }
@@ -361,6 +365,8 @@ private:
 
 	//ロックオン中の敵の入力受付判定
 	bool wasBreakChance_ = false;
+	//スキルメニューの入力受付判定
+	bool isSkillMenuOpen_ = false;
 
 	//必殺技の対象の敵
 	int finishEnemyId;

@@ -28,6 +28,9 @@ private:
 	// UI•`‰æ
 	void SubUiDraw(void)override;
 
+	//‰ğ•ú
+	void SubPreRelease(void)override;
+
 #pragma endregion
 
 #pragma region ’è”

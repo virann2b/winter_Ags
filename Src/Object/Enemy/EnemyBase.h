@@ -111,7 +111,7 @@ protected:
 #pragma region 定数
 
 	// 無敵時間
-	static constexpr float DEFAULT_INVINCIBLE_FRAME = 60.0f;
+	static constexpr float DEFAULT_INVINCIBLE_FRAME = 10.0f;
 
 	// 攻撃クールタイム
 	static constexpr float DEFAULT_ATTACK_COOLTIME = 120.0f;

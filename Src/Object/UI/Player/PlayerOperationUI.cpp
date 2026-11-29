@@ -2,9 +2,12 @@
 
 #include "../../Player/Player.h"
 
+#include "../../Enemy/EnemyBase.h"
+
 #include "../../Skill/SkillBase.h"
 
 #include "../../../Manager/Image/ImageManager.h"
+#include "../../../Application/Application.h"
 
 
 PlayerOperationUI::PlayerOperationUI(const Player& player)
@@ -21,6 +24,15 @@ void PlayerOperationUI::Draw(void)
 	{
 		DrawSkillMenu();
 		return;
+	}
+
+	
+	//今のフレームと１フレームが入力を受け付けている時のみ再生する
+	if (player.IsChance())
+	{
+		//デフォルトの操作方法
+		const Img::ImageData& operation_SP = Img::GetIns().GetImage(Img::IMAGE_TAG::Operation_SP);
+		DrawGraph(Application::SCREEN_SIZE_X_HALF - 30, Application::SCREEN_SIZE_Y_HALF, operation_SP.handle, true);
 	}
 
 	//デフォルトの操作方法

@@ -41,6 +41,8 @@ public:
 		Operation_1,			//操作方法1
 		Operation_2,			//操作方法2
 
+		Operation_SP,			//一閃の操作方法
+
 		LockOn,					//ロックオン
 
 		Element_Physics,		// 物理アイコン
@@ -105,6 +107,8 @@ private:
 
 		"Data/Image/Player/Operation_1.png",			// Operation_1
 		"Data/Image/Player/Operation_2.png",			// Operation_2
+
+		"Data/Image/Player/Operation_SP.png",			// Operation_SP
 
 		"Data/Image/Player/LockOn.png",					// LockOn
 

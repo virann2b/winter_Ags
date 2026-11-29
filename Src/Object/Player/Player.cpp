@@ -663,20 +663,26 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 		//ガード中かつMPを使用可能か
 		if (isGuardAvailable)
 		{
+			//ガード中の被ダメージ
 			damage = static_cast<int>(defaultDamage * GUARD_DAMAGE_RATE);
 		}
 		else
 		{
+			//デフォルトダメージ
 			damage = defaultDamage;
 		}
 
-
+		// ガード中に攻撃を喰らった場合はMPを消費
 		if (isGuardAvailable) { UseMp(GUARD_MP_COST); }
 
 		//スキル側のコライダーに設定されたダメージ
 		TakeDamage(damage);
 
-		//if (!isGuardAvailable) { ChangeState(STATE::Hit); }
+		//空中攻撃中の場合はHIT状態に遷移しない
+		if (GetState() == (int)STATE::AttackAir) { return; }
+
+		// 敵のスキル攻撃かつガード中じゃない場合HIT状態に遷移
+		if (!isGuardAvailable) { ChangeState(STATE::Hit); }
 
 		break;
 	}
@@ -721,14 +727,22 @@ void Player::SubUpdate(void)
 #pragma endregion
 
 
+#pragma region スキル関連
+
 	//スキル発動（スキルメニューを押している間）
-	const KEY_TYPE SKILL_KEYS[SKILL_SLOT_MAX] = 
+	const KEY_TYPE SKILL_KEYS[SKILL_SLOT_MAX] =
 	{
 		KEY_TYPE::PlayerSkill1,
 		KEY_TYPE::PlayerSkill2,
 		KEY_TYPE::PlayerSkill3,
 		KEY_TYPE::PlayerSkill4,
 	};
+
+	//スキルメニューの入力判定
+	isSkillMenuOpen_ = 
+		Input::GetIns().GetInfo(KEY_TYPE::PlayerSkillMenu).now || 
+		Input::GetIns().GetTriggerInfo(TRIGGER_TYPE::Right).now;
+
 
 	//スキルメニューを開いている時のみ
 	if (IsSkillMenuOpen())
@@ -739,11 +753,17 @@ void Player::SubUpdate(void)
 		}
 	}
 
+#pragma endregion
+
+
+
 	//受付開始判定更新
 	UpdateBreakChanceEffect();
 
 	//必殺技の入力チェック
 	UpdateBreakFinishInput();
+
+	EffectUpdate();
 
 }
 
@@ -1005,11 +1025,14 @@ const SkillBase* Player::GetSkill(int slot) const
 	return skillSlot[slot];
 }
 
-bool Player::IsSkillMenuOpen(void) const
+
+bool Player::IsChance(void) const
 {
-	//スキルメニューを押している間
-	return Input::GetIns().GetInfo(KEY_TYPE::PlayerSkillMenu).now ||
-		Input::GetIns().GetTriggerInfo(TRIGGER_TYPE::Right).now;
+	//ロックオン中の敵が怯みチャンス中か
+	EnemyBase* enemy = findEnemy ? findEnemy(lockOnEnemyId) : nullptr;
+
+	//現在の受付判定
+	return enemy != nullptr && !enemy->IsDead() && enemy->IsBreakChance();
 }
 
 void Player::SubDraw(void)

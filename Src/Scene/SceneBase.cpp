@@ -117,9 +117,13 @@ void SceneBase::Draw(void)
 	ClearDrawScreen();
 
 	// カメラ情報をDxLibへ反映
-	if (camera != nullptr) { camera->Apply(); }
-	Effekseer_Sync3DSetting();
+	if (camera != nullptr)
+	{
+		camera->Apply();
+		Effekseer_Sync3DSetting();
 
+	}
+	
 #pragma endregion
 
 #pragma region メイン描画
@@ -135,9 +139,13 @@ void SceneBase::Draw(void)
 	SubAlphaDraw();
 
 	// エフェクト描画（3D描画の後・ポストエフェクトの前）
-	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-	Eff::GetIns().Draw();
-	SetDrawBlendMode(DX_BLENDMODE_ALPHA, 150);
+	// カメラのないシーンは描画しない
+	if (camera != nullptr)
+	{
+		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+		Eff::GetIns().Draw();
+		SetDrawBlendMode(DX_BLENDMODE_ALPHA, 150);
+	}
 
 	ActorsColliderDebugDraw(actors);
 
@@ -201,7 +209,7 @@ void SceneBase::Release(void)
 	SubPreRelease();
 
 	// 再生中のエフェクトを全て止める（次のシーンに残さない）
-	Eff::GetIns().StopAll();
+	if (IsStopEffectOnRelease()) { Eff::GetIns().StopAll(); }
 
 	// 全てのポストエフェクトを解放
 	for (PostEffectBase*& postEffect : postEffects) {

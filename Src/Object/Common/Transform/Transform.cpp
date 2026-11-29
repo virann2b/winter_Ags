@@ -183,4 +183,5 @@ void Transform::Release(void)
 	if (model == -1) { return; }
 
 	MV1DeleteModel(model);
+	model = -1;
 }

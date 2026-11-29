@@ -30,6 +30,8 @@ void SkillFire::Load(void)
 	iconTag = Img::IMAGE_TAG::Element_Fire;
 	//攻撃ID
 	attackId = "SkillFire";
+	//着弾エフェクト
+	hitEffect = Eff::EFFECT_TAG::HitFire;
 
 	//ダメージ量
 	damage = FIRE_DAMAGE;
@@ -51,7 +53,7 @@ void SkillFire::Load(void)
 void SkillFire::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
 	//当てる相手に当たったら消える
-	if (IsTarget(other.GetTag())) { Finish(); }
+	if (IsTarget(other.GetTag())) { OnHitTarget(); }
 }
 
 void SkillFire::SkillStart(void)

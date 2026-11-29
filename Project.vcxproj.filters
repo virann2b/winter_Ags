@@ -97,6 +97,7 @@
     <ClCompile Include="Src\Object\Stage\Stage.cpp" />
     <ClCompile Include="Src\Object\UI\Title\Title.cpp" />
     <ClCompile Include="Src\Object\UI\Player\LockOnUI.cpp" />
+    <ClCompile Include="Src\Scene\Pause\PauseScene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -220,6 +221,7 @@
     <ClInclude Include="Src\Object\UI\Title\Title.h" />
     <ClInclude Include="Src\Object\UI\Player\LockOnUI.h" />
     <ClInclude Include="Src\Object\Common\Shader\WeakGlowShader.h" />
+    <ClInclude Include="Src\Scene\Pause\PauseScene.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />

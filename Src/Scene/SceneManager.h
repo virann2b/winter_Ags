@@ -50,6 +50,7 @@ public:
 		Game,
 		GameClear,
 		GameOver,
+		Pause
 	};
 
 	// XV

@@ -65,9 +65,9 @@ void CharacterBase::AddMp(int recovery)
 	if (status.mp >= status.maxMp) { status.mp = status.maxMp; }
 
 	//エフェクトが再生されていな時のみ
-	if (!Eff::GetIns().IsPlaying((int)Eff::EFFECT_TAG::AddMp))
+	if (!Eff::GetIns().IsPlaying(addMpEffect))
 	{
-		Eff::GetIns().Play(Eff::EFFECT_TAG::AddMp, trans.pos);
+		addMpEffect = Eff::GetIns().Play(Eff::EFFECT_TAG::AddMp, trans.pos);
 	}
 }
 
@@ -95,6 +95,7 @@ void CharacterBase::BaseUpdate(void)
 		anime->Update();
 		trans.animationOffset = anime->GetPositionCorrection();
 	}
+
 }
 
 void CharacterBase::BaseRelease(void)
@@ -116,9 +117,9 @@ void CharacterBase::BaseRelease(void)
 void CharacterBase::EffectUpdate(void)
 {
 	//MP回復エフェクト座標更新
-	if (Eff::GetIns().IsPlaying((int)Eff::EFFECT_TAG::AddMp))
+	if (Eff::GetIns().IsPlaying(addMpEffect))
 	{
-		Eff::GetIns().SetPos((int)Eff::EFFECT_TAG::AddMp, trans.pos);
+		Eff::GetIns().SetPos(addMpEffect, trans.pos);
 	}
 }
 

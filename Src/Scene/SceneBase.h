@@ -97,6 +97,12 @@ public:
 	/// </summary>
 	virtual bool IsUseLoadingScreen(void)const { return true; }
 
+	/// <summary>
+	/// 解放時に再生中のエフェクトを全て止めるか
+	///（ポーズのように、下のシーンのエフェクトを残したまま閉じるシーンはfalseにする）
+	/// </summary>
+	virtual bool IsStopEffectOnRelease(void) const { return true; }
+
 #pragma endregion
 
 protected:

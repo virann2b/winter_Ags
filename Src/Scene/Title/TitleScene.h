@@ -10,6 +10,19 @@ public:
 
 private:
 
+	enum class SELECT
+	{
+		None = -1,
+
+		Game,		//ゲーム
+		Option,		//オプション
+		End,		//終了
+
+		Max
+	};
+
+	SELECT select;
+
 #pragma region 主要関数再定義
 
 	// 読み込み

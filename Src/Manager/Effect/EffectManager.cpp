@@ -5,6 +5,7 @@
 #include "../../pch.h"
 
 #include "../TimeScale/TimeScale.h"
+#include "../../Object/Common/DataLoad/ParameterLoad.h"
 
 EffectManager* EffectManager::ins = nullptr;
 
@@ -16,6 +17,9 @@ EffectManager::EffectManager(void) :
 
 void EffectManager::Init(void)
 {
+	//サイズのCSVを読み込む（使うのは読み込み時だけなのでローカルで持つ）
+	const ParameterLoad parameter(PARAMETER_PATH);
+
 	for (int i = 0; i < (int)EFFECT_TAG::Max; ++i)
 	{
 		resources[i] = -1;
@@ -23,8 +27,23 @@ void EffectManager::Init(void)
 		//パスの書き忘れは飛ばす
 		if (INFO_TABLE[i].path == nullptr) { continue; }
 
-		//読み込み（倍率もここで反映）
-		resources[i] = LoadEffekseerEffect(INFO_TABLE[i].path, INFO_TABLE[i].scale);
+		//CSVのサイズ
+		float size = DEFAULT_SIZE;
+
+		//そのパラメータが存在するかどうか
+		if (parameter.IsParameterExist(PARAMETER_FILE, INFO_TABLE[i].name))
+		{
+			size = parameter.GetParameter(PARAMETER_FILE, INFO_TABLE[i].name);
+		}
+	#ifdef _DEBUG
+		else
+		{
+			printfDx("Effect.csvにサイズがありません : %s\n", INFO_TABLE[i].name);
+		}
+	#endif // _DEBUG
+
+		//読み込み（サイズもここで反映）
+		resources[i] = LoadEffekseerEffect(INFO_TABLE[i].path, size);
 
 	#ifdef _DEBUG
 
@@ -115,12 +134,22 @@ void EffectManager::Stop(int playHandle)
 
 void EffectManager::StopAll(void)
 {
-	for (int handle : playHandles) { StopEffekseer3DEffect(handle); }
+	//管理リストに関係なく、再生中のエフェクトをすべて止める
+	Effekseer::ManagerRef manager = GetEffekseer3DManager();
+	if (manager != nullptr) { manager->StopAllEffects(); }
 	playHandles.clear();
+
+	//停止はUpdateEffekseer3Dで反映されるので、一時停止中でもここで1回進めて確実に消す
+	UpdateEffekseer3D();
+
+	//シーンをまたいで一時停止が残らないように解除
+	isPause_ = false;
 }
 
 void EffectManager::Update(void)
 {
+	if (isPause_) { return; }
+
 	//再生が終わったものを管理リストから外す
 	playHandles.erase(
 		std::remove_if(playHandles.begin(), playHandles.end(),

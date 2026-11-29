@@ -2,6 +2,7 @@
 #include "../Common/ActorBase/ActorBase.h"
 
 #include "../../Manager/Image/ImageManager.h"
+#include "../../Manager/Effect/EffectManager.h"
 
 #include "ElementDefine.h"
 
@@ -123,6 +124,9 @@ protected:
 	//発動中のスキルを途中で終了させる（命中時など）
 	void Finish(void);
 
+	//着弾処理
+	void OnHitTarget(void);
+
 	//このスキルが当たる相手かどうか
 	bool IsTarget(COLLIDER_TAG otherTag) const;
 
@@ -150,6 +154,8 @@ protected:
 
 	// スキルアイコン
 	Img::IMAGE_TAG iconTag = Img::IMAGE_TAG::Max;
+
+	Eff::EFFECT_TAG hitEffect = Eff::EFFECT_TAG::Max;
 
 	//スキルの進む向き
 	Vector3 moveDir;

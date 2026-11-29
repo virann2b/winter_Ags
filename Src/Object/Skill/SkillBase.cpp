@@ -88,6 +88,16 @@ void SkillBase::Finish(void)
 	if (step == STEP::Start || step == STEP::Active) { step = STEP::End; }
 }
 
+void SkillBase::OnHitTarget(void)
+{
+	//”­“®’†‚É“–‚½‚Á‚½‚Æ‚«‚¾‚¯
+	if (step != STEP::Active) { return; }
+
+	if (hitEffect != Eff::EFFECT_TAG::Max) { Eff::GetIns().Play(hitEffect, trans.pos + Vector3::Yonly(-50.0f)); }
+
+	Finish();
+}
+
 bool SkillBase::IsTarget(COLLIDER_TAG otherTag) const
 {
 	switch (user)

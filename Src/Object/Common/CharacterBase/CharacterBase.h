@@ -77,6 +77,9 @@ private:
 	// ステート管理用変数
 	int state;
 
+	//MP回復エフェクトハンドル
+	int addMpEffect = -1;
+
 	// ステート管理用マップ（キー：ステート番号、値：状態クラスのポインタ）
 	std::map<int, CharacterStateBase*> stateMap;
 
