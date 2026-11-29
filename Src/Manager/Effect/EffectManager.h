@@ -43,6 +43,8 @@ public:
 
 		Test,
 
+		AirAttack,		//空中攻撃
+
 		Max
 	};
 
@@ -110,6 +112,7 @@ private:
 		{ "AddMp",		"Data/Effect/AddMp.efkefc" },		// AddMp
 		{ "HitFire",	"Data/Effect/Hit_Fire.efkefc" },	// HitFire
 		{ "Test",		"Data/Effect/Test.efkefc" },		// Test
+		{ "AirAttack",	"Data/Effect/AirAttack.efkefc" },	// AirAttack
 	};
 
 	// 読み込んだエフェクトのハンドル

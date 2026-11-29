@@ -312,6 +312,13 @@ void Player::Load(void)
 			{
 				//îÕàÕçUåÇî≠ê∂
 				rangeAttack->Start(RangeAttack::SCALE::Big);
+				
+				//1äKÇÃÇ›çƒê∂Ç∑ÇÈ
+				if (!Eff::GetIns().IsPlaying(airAttackEffect))
+				{
+					airAttackEffect = Eff::GetIns().Play(Eff::EFFECT_TAG::AirAttack, trans.pos + Vector3::Yonly(-50.0f));
+				}
+
 			},
 			[&]()
 			{
@@ -646,7 +653,6 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 
 	switch (other.GetTag())
 	{
-	case COLLIDER_TAG::Enemy_ChilbiPunch:
 	case COLLIDER_TAG::EnemySkill:
 	{
 
@@ -894,7 +900,6 @@ void Player::AttackStepStart(void)
 	ACCEL_MAX = ATTACK_STEP_ACCEL_MAX;
 
 	FaceLockOnEnemy();
-
 }
 
 void Player::AttackStepMove(void)

@@ -19,11 +19,20 @@ PlayerOperationUI::PlayerOperationUI(const Player& player)
 
 void PlayerOperationUI::Draw(void)
 {
-	//スキルメニュー中はスキルの操作図
+
+	//デフォルトの操作方法
+	const Img::ImageData& operation_1 = Img::GetIns().GetImage(Img::IMAGE_TAG::Operation_1);
+
+	//スキルメニュー中はスキルの操作
 	if (player.IsSkillMenuOpen())
 	{
 		DrawSkillMenu();
 		return;
+	}
+	else
+	{
+		//通常操作描画
+		DrawGraph(1100, 500, operation_1.handle, true);
 	}
 
 	
@@ -34,10 +43,6 @@ void PlayerOperationUI::Draw(void)
 		const Img::ImageData& operation_SP = Img::GetIns().GetImage(Img::IMAGE_TAG::Operation_SP);
 		DrawGraph(Application::SCREEN_SIZE_X_HALF - 30, Application::SCREEN_SIZE_Y_HALF, operation_SP.handle, true);
 	}
-
-	//デフォルトの操作方法
-	const Img::ImageData& operation_1 = Img::GetIns().GetImage(Img::IMAGE_TAG::Operation_1);
-	DrawGraph(1100, 500, operation_1.handle, true);
 
 }
 

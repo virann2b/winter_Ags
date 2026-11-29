@@ -372,6 +372,8 @@ private:
 	int finishEnemyId;
 	// 一閃チャンス演出の再生ハンドル
 	int breakChanceEffect = -1;   
+	// 空中攻撃エフェクト再生ハンドル
+	int airAttackEffect = -1;
 
 	//一閃の開始点
 	Vector3 finishStartPos;
