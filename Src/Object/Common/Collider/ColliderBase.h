@@ -103,6 +103,9 @@ public:
 	// 当たった時に鳴らすSEのセット（SoundTable.csvのID）
 	void SetHitSE(const std::string& setHitSE) { hitSE = setHitSE; }
 
+	//今の攻撃コンボ番号（コンボのたびに増やす）
+	void NextAttackCombo(void) { ++attackCombo; }
+
 #pragma endregion
 
 
@@ -165,6 +168,9 @@ public:
 	//コライダーが当たった時に鳴らすSE(攻撃用・空なら鳴らさない)
 	const std::string& GetHitSE(void) const { return hitSE; }
 
+	//攻撃コンボ数取得
+	int GetAttackCombo(void) const { return attackCombo; }
+
 #pragma endregion
 
 
@@ -193,6 +199,9 @@ private:
 
 	// 攻撃の怯みダメージ（設定しなければ0）
 	int stagger = 0;
+
+	// 攻撃コンボ回数
+	int attackCombo = 0;
 
 	// 当たった時に鳴らすSE（設定しなければ鳴らさない）
 	std::string hitSE;

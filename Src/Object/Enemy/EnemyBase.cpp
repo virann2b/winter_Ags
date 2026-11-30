@@ -27,8 +27,13 @@ EnemyBase::EnemyBase(const Vector3& initPos)
 
 void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
-	//–³“GŽžŠÔ’†‚ÍŽó‚¯•t‚¯‚È‚¢
+	////–³“GŽžŠÔ’†‚ÍŽó‚¯•t‚¯‚È‚¢
 	if (invincibleCounter > 0) { return; }
+
+	//“¯‚¶UŒ‚‚Í‚P‰ñˆÈã“–‚½‚ç‚È‚¢
+	/*auto it = lastHitSerial.find(&other);
+	if (it != lastHitSerial.end() && it->second == other.GetAttackCombo()) { return; }
+	lastHitSerial[&other] = other.GetAttackCombo();*/
 
 	COLLIDER_TAG otherTag = other.GetTag();
 

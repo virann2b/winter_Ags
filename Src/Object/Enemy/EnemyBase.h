@@ -111,7 +111,7 @@ protected:
 #pragma region 定数
 
 	// 無敵時間
-	static constexpr float DEFAULT_INVINCIBLE_FRAME = 10.0f;
+	static constexpr float DEFAULT_INVINCIBLE_FRAME = 50.0f;
 
 	// 攻撃クールタイム
 	static constexpr float DEFAULT_ATTACK_COOLTIME = 120.0f;
@@ -312,6 +312,9 @@ private:
 
 	//属性耐性テーブル
 	ElementResistTable resistTable;
+
+	//攻撃してきたコライダーごとに、最後に当たった通し番号を覚える
+	std::unordered_map<const ColliderBase*, int> lastHitSerial;
 
 	// 敵の番号
 	int id = INVALID_ID;

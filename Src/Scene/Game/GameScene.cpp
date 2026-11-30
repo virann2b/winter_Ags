@@ -48,6 +48,7 @@ GameScene::GameScene()
 	deadSlowCount(0.0f),
 	isChanging(false),
 	isClearSlow(false),
+	isDeadSlow(false),
 	gameCamera(nullptr),
 	lockedEnemyId(EnemyBase::INVALID_ID)
 {

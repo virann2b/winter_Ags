@@ -164,7 +164,6 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Enemy\Chilbi\State\ChilbiStunState.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerSkillState.cpp" />
     <ClCompile Include="Src\Object\Skill\SkillFire\SkillFire.cpp" />
-    <ClCompile Include="Src\Object\Skill\SkillManager.cpp" />
     <ClCompile Include="Src\Object\Enemy\Chilbi\State\ChilbiMoveState.cpp" />
     <ClCompile Include="Src\Object\Skill\SkillBase.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyBase.cpp" />
@@ -266,7 +265,6 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Player\State\PlayerSkillState.h" />
     <ClInclude Include="Src\Object\Skill\ElementDefine.h" />
     <ClInclude Include="Src\Object\Skill\SkillFire\SkillFire.h" />
-    <ClInclude Include="Src\Object\Skill\SkillManager.h" />
     <ClInclude Include="Src\Object\Enemy\Chilbi\State\ChilbiMoveState.h" />
     <ClInclude Include="Src\Object\Skill\SkillBase.h" />
     <ClInclude Include="Src\Object\Enemy\EnemyBase.h" />

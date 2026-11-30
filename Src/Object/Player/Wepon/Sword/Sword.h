@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../Common/ActorBase/ActorBase.h"
+#include "../../../Common/Collider/ColliderBase.h"
 
 
 class Sword:public ActorBase
@@ -54,6 +55,9 @@ public:
 
 	//UŒ‚ƒpƒ‰ƒ[ƒ^‚ðID‚ÅØ‚è‘Ö‚¦‚é
 	void SetAttackParam(const std::string& id);
+
+	//ŽŸ‚ÌUŒ‚‚Ö
+	void StartNewAttack(void) { if (swordColl) { swordColl->NextAttackCombo(); } }
 
 private:
 
