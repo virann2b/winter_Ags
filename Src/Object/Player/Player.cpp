@@ -269,24 +269,34 @@ void Player::Load(void)
 			[&]() { ChangeState(STATE::Idle);},
 			[&]()
 			{ 
+				//アニメーション・SE再生
 				AnimePlay(ANIME_TYPE::AttackNormal_1);
 				Snd::GetIns().Play("SwordSwing");
+
+				//次の攻撃判定へ
+				sword->StartNewAttack();
 
 			},
 			[&]() 
 			{ 
+				//アニメーション・SE再生
 				AnimePlay(ANIME_TYPE::AttackNormal_2);
 				Snd::GetIns().Play("VC_NormalCombo_1");
 				Snd::GetIns().Play("SwordSwing");
 
+				//次の攻撃判定へ
+				sword->StartNewAttack();
 
 			},
 			[&]()
 			{ 
+				//アニメーション・SE再生
 				AnimePlay(ANIME_TYPE::AttackNormal_3);
 				Snd::GetIns().Play("VC_NormalCombo_2");
 				Snd::GetIns().Play("SwordSwing");
 
+				//次の攻撃判定へ
+				sword->StartNewAttack();
 
 			},
 			std::bind(&Player::IsAnimeEnd, this),
@@ -312,6 +322,9 @@ void Player::Load(void)
 			{
 				//範囲攻撃発生
 				rangeAttack->Start(RangeAttack::SCALE::Big);
+
+				//次の攻撃判定へ
+				sword->StartNewAttack();
 				
 				//1階のみ再生する
 				if (!Eff::GetIns().IsPlaying(airAttackEffect))
@@ -348,9 +361,24 @@ void Player::Load(void)
 				//タメ専用剣のパラメータセット
 				sword->SetAttackParam("SwordChargeFinish");
 			},
-			[&](){ AnimePlay(ANIME_TYPE::AttackCharge_1);},
-			[&](){ AnimePlay(ANIME_TYPE::AttackCharge_2); },
-			[&](){ AnimePlay(ANIME_TYPE::AttackCharge_3); },
+			[&]()
+			{
+				AnimePlay(ANIME_TYPE::AttackCharge_1);
+				//次の攻撃判定へ
+				sword->StartNewAttack();
+			},
+			[&]()
+			{
+				AnimePlay(ANIME_TYPE::AttackCharge_2); 
+				//次の攻撃判定へ
+				sword->StartNewAttack();
+			},
+			[&]()
+			{ 
+				AnimePlay(ANIME_TYPE::AttackCharge_3);
+				//次の攻撃判定へ
+				sword->StartNewAttack();
+			},
 			std::bind(&Player::GetAnimeRatio, this),
 			std::bind(&Player::SwordJudge, this, std::placeholders::_1),
 			std::bind(&Player::IsAnimeEnd, this),

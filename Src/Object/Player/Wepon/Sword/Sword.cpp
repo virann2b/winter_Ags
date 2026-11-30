@@ -236,6 +236,8 @@ void Sword::SetAttackParam(const std::string& id)
 
 	//Œ•‚Éƒpƒ‰ƒ[ƒ^‚ğ’Ç‰Á
 	AttackParamManager::GetIns().Apply(*swordColl, id);
+
+	StartNewAttack();
 	
 }
 
