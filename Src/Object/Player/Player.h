@@ -47,8 +47,8 @@ public:
 	//すべての敵を止める・再開する関数を設定
 	void SetEnemyFreeze(std::function<void(bool)> freezer) { freezeAllEnemies = freezer; }
 
-	//一閃中の集中線をON/OFFする関数を設定
-	void SetFocusLines(std::function<void(bool)> func) { switchFocusLines = func; }
+	//カメラ切り替え時の暗転を開始する関数を設定
+	void SetBlackout(std::function<void(void)> func) { startBlackout = func; }
 
 	//銃を構えているか
 	bool IsAiming(void) const;
@@ -300,8 +300,8 @@ private:
 	static constexpr unsigned short FINISH_HITSTOP_TIME = 20;	//到着時のヒットストップの長さ
 
 	//一閃：構え中のカメラ（プレイヤーを敵側の斜め前から映す）
-	static constexpr float FINISH_READY_CAM_FRONT = 200.0f;		//プレイヤーから前方への距離
-	static constexpr float FINISH_READY_CAM_SIDE = 80.0f;		//横へのずらし
+	static constexpr float FINISH_READY_CAM_FRONT = 300.0f;		//プレイヤーから前方への距離
+	static constexpr float FINISH_READY_CAM_SIDE = 0.0f;		//横へのずらし
 	static constexpr float FINISH_READY_CAM_HEIGHT = 80.0f;		//高さ
 	static constexpr float FINISH_READY_LOOK_HEIGHT = 30.0f;	//プレイヤーのどの高さを見るか
 	static constexpr float FINISH_READY_CAM_FOV = 50.0f;		//視野角（度）
@@ -364,8 +364,8 @@ private:
 	std::function<EnemyBase*(int)> findEnemy;
 	//すべての敵を止める・再開する関数
 	std::function<void(bool)> freezeAllEnemies;
-	//集中線のON/OFFを切り替える関数ポインタ（GameSceneから受け取る）
-	std::function<void(bool)> switchFocusLines;
+	//カメラ切り替え時の暗転を開始する関数ポインタ
+	std::function<void(void)> startBlackout;
 
 	//武器切り替え
 	bool swordIsActive;

@@ -18,7 +18,6 @@
 #include "../ActorUseDefine.h"
 
 #include "../Common/PostEffect/CRTPostEffect/CRTPostEffect.h"
-#include "../Common/PostEffect/FocusLinesPostEffect/FocusLinesPostEffect.h"
 
 #include "../../Object/Common/DebugObject/BoxDebugObject.h"
 #include "../../Object/Common/DebugObject/SphereDebugObject.h"
@@ -50,7 +49,8 @@ GameScene::GameScene()
 	isClearSlow(false),
 	isDeadSlow(false),
 	gameCamera(nullptr),
-	lockedEnemyId(EnemyBase::INVALID_ID)
+	lockedEnemyId(EnemyBase::INVALID_ID),
+	blackoutCounter(0)
 {
 }
 
@@ -81,6 +81,7 @@ void GameScene::SubPostInit(void)
 	isChanging = false;
 	isClearSlow = false;
 	lockedEnemyId = EnemyBase::INVALID_ID;
+	blackoutCounter = 0;
 
 	// 前のシーンのスローが残っていても通常速度から始める
 	TimeScale::GetIns().ChangeDefaultTimeScale();
@@ -98,18 +99,8 @@ void GameScene::SubPostInit(void)
 		// 必殺技の演出中にすべての敵を止める・再開する関数をプレイヤーに渡す
 		player->SetEnemyFreeze([enemyManager](bool isStop) { enemyManager->SetAllFinishFreeze(isStop); });
 
-		// 一閃中の集中線をON/OFFする関数をプレイヤーに渡す
-		player->SetFocusLines([this](bool isActive_)
-			{
-				// 二重に付かないよう、先に外す
-				RemovePostEffect<FocusLinesPostEffect>();
-
-				if (isActive_)
-				{
-					AddPostEffect(new FocusLinesPostEffect(
-						FOCUS_LINES_INTENSITY, FOCUS_LINES_SPEED, FOCUS_LINES_COUNT));
-				}
-			});
+		// カメラ切り替え時の暗転を開始する関数をプレイヤーに渡す
+		player->SetBlackout([this]() { blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME; });
 	}
 
 
@@ -151,6 +142,8 @@ void GameScene::SubPostInit(void)
 
 void GameScene::SubPostUpdate(void)
 {
+	// 暗転を進める（スロー・ヒットストップに関係なく実フレームで進める）
+	if (blackoutCounter > 0) { --blackoutCounter; }
 
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
 	Player* player = ActorSerch<Player>(actors);
@@ -287,6 +280,18 @@ void GameScene::SubUiDraw(void)
 
 #pragma endregion
 
+	// カメラ切り替え時の暗転
+	if (blackoutCounter > 0)
+	{
+		// 最初は真っ黒、残りがFADE_FRAME以下になったら少しずつ明ける
+		const int alpha = (blackoutCounter > BLACKOUT_FADE_FRAME)
+			? 255
+			: 255 * blackoutCounter / BLACKOUT_FADE_FRAME;
+
+		SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
+		DrawBox(0, 0, App::SCREEN_SIZE_X, App::SCREEN_SIZE_Y, 0x000000, true);
+		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+	}
 }
 
 

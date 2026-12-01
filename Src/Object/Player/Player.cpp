@@ -476,9 +476,6 @@ void Player::Load(void)
 				//SEÄ¶
 				Snd::GetIns().Play("Special_Flash");
 
-				//W’†ü‚ğo‚·
-				if (switchFocusLines) { switchFocusLines(true); }
-
 				//“G‚ğ‚·‚è”²‚¯‚é‚½‚ß‰Ÿ‚µo‚µOFF
 				SetPushFlg(false);
 				SetGravityFlg(false);
@@ -511,6 +508,9 @@ void Player::Load(void)
 							+ Vector3::Yonly(FINISH_PASS_LOOK_HEIGHT);
 
 						CurrentCamera::Get().StartEvent(new FixedCameraEvent(camPos, lookPos, Deg2Rad(FINISH_PASS_CAM_FOV)));
+
+						//ƒJƒƒ‰‚ÌØ‚è‘Ö‚¦‚ğˆÃ“]‚Å‰B‚·
+						if (startBlackout) { startBlackout(); }
 					}
 				}
 			},
@@ -551,9 +551,6 @@ void Player::Load(void)
 
 				finishCamPrevPos = CurrentCamera::Get().GetPos();
 				finishReturnCounter = 0.0f;
-
-				//W’†ü‚ğÁ‚·
-				if (switchFocusLines) { switchFocusLines(false); }
 			},
 			
 			[&]()
@@ -594,9 +591,6 @@ void Player::Load(void)
 
 				//•`‰æ‚ğŒ³‚É–ß‚·
 				ActorBase::ClearDrawFocus();
-
-				//“r’†‚Å’†’f‚³‚ê‚½ê‡‚àAW’†ü‚ğÁ‚·
-				if (switchFocusLines) { switchFocusLines(false); }
 			},
 			[&]() { ChangeState(STATE::Idle); }
 		)
