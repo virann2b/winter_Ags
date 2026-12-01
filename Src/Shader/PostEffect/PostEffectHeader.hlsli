@@ -6,6 +6,7 @@ struct PS_INPUT
 {
     float4 pos : SV_POSITION;
     float4 diffuse : COLOR0;
+    float4 specular : COLOR1;   // DxLibの2D頂点シェーダーの出力に合わせる（無いとuvがずれる）
     float2 uv : TEXCOORD0;
     float2 suv : TEXCOORD1;
 };

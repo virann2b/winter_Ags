@@ -28,11 +28,6 @@ EnemyBase::EnemyBase(const Vector3& initPos)
 void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
 
-	//同じ攻撃は１回以上当たらない
-	auto it = lastHitSerial.find(&other);
-	if (it != lastHitSerial.end() && it->second == other.GetAttackCombo()) { return; }
-	lastHitSerial[&other] = other.GetAttackCombo();
-
 	COLLIDER_TAG otherTag = other.GetTag();
 
 	//プレイヤーの攻撃以外は無視
@@ -42,6 +37,11 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	{
 		return;
 	}
+
+	//同じ攻撃は１回以上当たらない
+	auto it = lastHitSerial.find(&other);
+	if (it != lastHitSerial.end() && it->second == other.GetAttackSerial()) { return; }
+	lastHitSerial[&other] = other.GetAttackSerial();
 
 	//再生されるHITSE
 	const std::string& se = other.GetHitSE();
@@ -264,11 +264,19 @@ void EnemyBase::SubInit(void)
 	//死亡終了フラグ
 	isDieEnd_ = false;
 
+	//敵専用初期化
 	EnemyInit();
+
+	//出現演出開始
+	StartSpawn();
 }
+
 
 void EnemyBase::SubUpdate(void)
 {
+	//出現演出更新
+	UpdateSpawn();
+
 	//無敵時間の更新
 	if (invincibleCounter > 0.0f)
 	{ invincibleCounter -= TimeScale::Get(); }
@@ -457,6 +465,18 @@ int EnemyBase::WeakDamage(int damage) const
 
 }
 
+void EnemyBase::StartSpawn(void)
+{
+	if (!Eff::GetIns().IsPlaying(spawnEffectHandle))
+	{
+		spawnEffectHandle = Eff::GetIns().Play(Eff::EFFECT_TAG::EnemySpawn, trans.pos);
+	}
+}
+
+void EnemyBase::UpdateSpawn(void)
+{
+}
+
 void EnemyBase::UpdateShake(void)
 {
 
@@ -508,9 +528,6 @@ void EnemyBase::OnStaggerBreak(void)
 	//怯み値を最大に戻す
 	breakCounter = BREAK_GUARD_FRAME;
 	stagger = staggerMax;
-
-	//仮の演出
-	TimeScale::GetIns().TemporaryScale(BREAK_SLOW_SCALE, BREAK_SLOW_TIME);
 
 	//受付開始
 	breakChanceCounter = BREAK_CHANCE_FRAME;	

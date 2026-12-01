@@ -38,7 +38,6 @@ void CharacterBase::InitStatus(int maxHp, int maxMp)
 
 	status.maxMp = maxMp;
 	status.mp = maxMp;
-
 }
 
 bool CharacterBase::TakeDamage(int damage)
@@ -95,7 +94,6 @@ void CharacterBase::BaseUpdate(void)
 		anime->Update();
 		trans.animationOffset = anime->GetPositionCorrection();
 	}
-
 }
 
 void CharacterBase::BaseRelease(void)

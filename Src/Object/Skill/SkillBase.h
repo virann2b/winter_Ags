@@ -6,6 +6,8 @@
 
 #include "ElementDefine.h"
 
+class ColliderBase;
+
 class SkillBase : public ActorBase
 {
 public:
@@ -162,6 +164,9 @@ protected:
 
 	//攻撃ID
 	std::string attackId;
+
+	//コライダー
+	ColliderBase* SkillColl = nullptr;
 
 	//------- 派生先のLoadで設定するパラメータ -------
 

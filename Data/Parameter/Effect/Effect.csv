@@ -3,3 +3,5 @@ Hit,15
 HitFire,30
 Test,20
 AirAttack,20
+GunHit,10
+EnemySpawn,10

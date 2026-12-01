@@ -10,7 +10,6 @@
 
 #include "../Common/Shader/DefaultShader.h"
 #include "../Common/Shader/RimLightShader.h"
-#include "../Common/Shader/WaterShader.h"
 
 #include "../../Manager/Sound/SoundManager.h"
 
@@ -320,15 +319,12 @@ void Player::Load(void)
 			},
 			[&]()
 			{
-				//範囲攻撃発生
-				rangeAttack->Start(RangeAttack::SCALE::Big);
-
-				//次の攻撃判定へ
-				sword->StartNewAttack();
-				
-				//1階のみ再生する
+				//1回のみ再生する
 				if (!Eff::GetIns().IsPlaying(airAttackEffect))
 				{
+					//範囲攻撃発生
+					rangeAttack->Start(RangeAttack::SCALE::Big);
+
 					airAttackEffect = Eff::GetIns().Play(Eff::EFFECT_TAG::AirAttack, trans.pos + Vector3::Yonly(-50.0f));
 				}
 
@@ -382,7 +378,9 @@ void Player::Load(void)
 			std::bind(&Player::GetAnimeRatio, this),
 			std::bind(&Player::SwordJudge, this, std::placeholders::_1),
 			std::bind(&Player::IsAnimeEnd, this),
-			[&](){ ChangeState(STATE::Idle);}
+			[&](){ ChangeState(STATE::Idle);},
+			std::bind(&Player::AttackStepStart, this),
+			std::bind(&Player::AttackStepMove, this)
 		)
 	);
 
@@ -478,6 +476,9 @@ void Player::Load(void)
 				//SE再生
 				Snd::GetIns().Play("Special_Flash");
 
+				//集中線を出す
+				if (switchFocusLines) { switchFocusLines(true); }
+
 				//敵をすり抜けるため押し出しOFF
 				SetPushFlg(false);
 				SetGravityFlg(false);
@@ -550,6 +551,9 @@ void Player::Load(void)
 
 				finishCamPrevPos = CurrentCamera::Get().GetPos();
 				finishReturnCounter = 0.0f;
+
+				//集中線を消す
+				if (switchFocusLines) { switchFocusLines(false); }
 			},
 			
 			[&]()
@@ -590,6 +594,9 @@ void Player::Load(void)
 
 				//描画を元に戻す
 				ActorBase::ClearDrawFocus();
+
+				//途中で中断された場合も、集中線を消す
+				if (switchFocusLines) { switchFocusLines(false); }
 			},
 			[&]() { ChangeState(STATE::Idle); }
 		)
@@ -862,6 +869,9 @@ void Player::UpdateBreakChanceEffect(void)
 	//今のフレームと１フレームが入力を受け付けている時のみ再生する
 	if (isChance && !wasBreakChance_)
 	{
+		//怯みチャンスのスロー再生
+		TimeScale::GetIns().TemporaryScale(BREAK_SLOW_SCALE, BREAK_SLOW_TIME);
+	
 		breakChanceEffect = Eff::GetIns().Play(Eff::EFFECT_TAG::Test, trans.pos);
 	}
 	else if (!isChance && wasBreakChance_)

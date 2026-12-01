@@ -31,10 +31,6 @@ public:
 	void Start(SCALE setScale);
 	//I—¹
 	void End(void);
-
-	//Ÿ‚ÌUŒ‚‚Ö
-	void StartNewAttack(void) { if (attackCollRef) { attackCollRef->NextAttackCombo(); } }
-
 private:
 
 #pragma region •Ï”

@@ -34,26 +34,6 @@ void TestShader::Update(void)
     param.time += 1.0f / 60.0f;
 }
 
-//void TestShader::Apply(void)
-//{
-//    PARAM* buffer = static_cast<PARAM*>(GetBufferShaderConstantBuffer(constantBufferHandle));
-//
-//    *buffer = param;
-//
-//    UpdateShaderConstantBuffer(constantBufferHandle);
-//
-//    SetShaderConstantBuffer(constantBufferHandle, DX_SHADERTYPE_PIXEL, 10);
-//
-//    ShaderBase::Apply();
-//}
-//
-//void TestShader::ResetApply(void)
-//{
-//    SetShaderConstantBuffer(-1, DX_SHADERTYPE_PIXEL, 10);
-//
-//    ShaderBase::ResetApply();
-//}
-
 void TestShader::Apply(void)
 {
     ShaderBase::Apply();

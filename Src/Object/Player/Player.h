@@ -47,6 +47,9 @@ public:
 	//すべての敵を止める・再開する関数を設定
 	void SetEnemyFreeze(std::function<void(bool)> freezer) { freezeAllEnemies = freezer; }
 
+	//一閃中の集中線をON/OFFする関数を設定
+	void SetFocusLines(std::function<void(bool)> func) { switchFocusLines = func; }
+
 	//銃を構えているか
 	bool IsAiming(void) const;
 
@@ -281,6 +284,11 @@ private:
 	//ガード時のダメージ倍率
 	static constexpr float GUARD_DAMAGE_RATE = 0.5f;	
 
+	// 体勢崩れのスロー
+	static constexpr float BREAK_SLOW_SCALE = 0.1f;			// 速さ
+	static constexpr unsigned short BREAK_SLOW_TIME = 60;	// 長さ
+
+
 	
 #pragma region 必殺技（一閃)
 
@@ -292,10 +300,10 @@ private:
 	static constexpr unsigned short FINISH_HITSTOP_TIME = 20;	//到着時のヒットストップの長さ
 
 	//一閃：構え中のカメラ（プレイヤーを敵側の斜め前から映す）
-	static constexpr float FINISH_READY_CAM_FRONT = 270.0f;		//プレイヤーから前方への距離
+	static constexpr float FINISH_READY_CAM_FRONT = 200.0f;		//プレイヤーから前方への距離
 	static constexpr float FINISH_READY_CAM_SIDE = 80.0f;		//横へのずらし
-	static constexpr float FINISH_READY_CAM_HEIGHT = 210.0f;	//高さ
-	static constexpr float FINISH_READY_LOOK_HEIGHT = 110.0f;	//プレイヤーのどの高さを見るか
+	static constexpr float FINISH_READY_CAM_HEIGHT = 80.0f;		//高さ
+	static constexpr float FINISH_READY_LOOK_HEIGHT = 30.0f;	//プレイヤーのどの高さを見るか
 	static constexpr float FINISH_READY_CAM_FOV = 50.0f;		//視野角（度）
 
 	//一閃：カメラが元の位置に戻ったとみなす条件
@@ -356,6 +364,8 @@ private:
 	std::function<EnemyBase*(int)> findEnemy;
 	//すべての敵を止める・再開する関数
 	std::function<void(bool)> freezeAllEnemies;
+	//集中線のON/OFFを切り替える関数ポインタ（GameSceneから受け取る）
+	std::function<void(bool)> switchFocusLines;
 
 	//武器切り替え
 	bool swordIsActive;

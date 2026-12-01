@@ -27,6 +27,8 @@ public:
 		DrawSphere3D(GetPos().ToVECTOR(), radius, 12, color, color, true);
 	}
 
+	
+
 private:
 	float radius;
 };

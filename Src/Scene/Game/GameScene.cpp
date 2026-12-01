@@ -58,9 +58,6 @@ void GameScene::SubPostLoad(void)
 {
 	Snd::GetIns().ChangeScene("Game");
 
-
-	//AddActor(new BoxDebugObject(Vector3(20000, 1000, 20000), Vector3::Yonly(-500), false));
-
 	//ステージ
 	AddActor(new Stage);
 
@@ -100,6 +97,19 @@ void GameScene::SubPostInit(void)
 
 		// 必殺技の演出中にすべての敵を止める・再開する関数をプレイヤーに渡す
 		player->SetEnemyFreeze([enemyManager](bool isStop) { enemyManager->SetAllFinishFreeze(isStop); });
+
+		// 一閃中の集中線をON/OFFする関数をプレイヤーに渡す
+		player->SetFocusLines([this](bool isActive_)
+			{
+				// 二重に付かないよう、先に外す
+				RemovePostEffect<FocusLinesPostEffect>();
+
+				if (isActive_)
+				{
+					AddPostEffect(new FocusLinesPostEffect(
+						FOCUS_LINES_INTENSITY, FOCUS_LINES_SPEED, FOCUS_LINES_COUNT));
+				}
+			});
 	}
 
 
@@ -184,6 +194,7 @@ void GameScene::SubPostUpdate(void)
 			isDeadSlow = true;
 			TimeScale::GetIns().ChangeTimeScale(CLEAR_SLOW_SCALE, CLEAR_SLOW_CHANGE_TIME);
 		}
+
 		deadSlowCount += 1.0f / 60.0f * TimeScale::Get();
 
 		if (deadSlowCount >= 1.0f && !isChanging)

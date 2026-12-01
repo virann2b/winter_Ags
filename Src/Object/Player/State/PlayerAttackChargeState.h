@@ -16,7 +16,9 @@ public:
 		std::function<float(void)> AnimRate,
 		std::function<void(bool)> SwordJugge,
 		std::function<bool(void)> IsAnimeEnd,
-		std::function<void(void)> ChangeStateIdle
+		std::function<void(void)> ChangeStateIdle,
+		std::function<void(void)> StepStart,
+		std::function<void(void)> StepMove
 	);
 
 	~PlayerAttackChargeState()override = default;
@@ -81,6 +83,10 @@ private:
 	const std::function<void(void)> ChangeStateIdle;
 	// アニメーション終了取得関数ポインタ
 	const std::function<bool(void)> IsAnimeEnd;
+	// 踏み込み開始関数ポインタ
+	const std::function<void(void)> StepStart;
+	// 踏み込み中の移動関数ポインタ
+	const std::function<void(void)> StepMove;
 
 #pragma endregion
 

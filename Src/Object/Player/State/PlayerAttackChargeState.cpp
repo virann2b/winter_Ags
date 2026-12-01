@@ -14,8 +14,10 @@ PlayerAttackChargeState::PlayerAttackChargeState(
 	std::function<float(void)> AnimRate,
 	std::function<void(bool)> SwordJugge,
 	std::function<bool(void)> IsAnimeEnd,
-	std::function<void(void)> ChangeStateIdle
-	):
+	std::function<void(void)> ChangeStateIdle, 
+	std::function<void(void)> StepStart,
+	std::function<void(void)> StepMove
+	) : 
 	PlayerAttackChargeStart(PlayerAttackChargeStart),
 	PlayerAttackChargeEnd(PlayerAttackChargeEnd),
 	PLAY_ANIM_TABLE
@@ -28,6 +30,8 @@ PlayerAttackChargeState::PlayerAttackChargeState(
 	SwordJugge(SwordJugge),
 	IsAnimeEnd(IsAnimeEnd),
 	ChangeStateIdle(ChangeStateIdle),
+	StepStart(StepStart),
+	StepMove(StepMove),
 	step(STEP::None),
 	nextInput_(false),
 	comboIndex_(-1)
@@ -101,7 +105,6 @@ void PlayerAttackChargeState::Update(void)
 				PlayerAttackChargeEnd();
 				step = STEP::ChargeAttack;
 				break;
-			
 			}
 			else
 			{
@@ -123,6 +126,8 @@ void PlayerAttackChargeState::Update(void)
 	}
 	case PlayerAttackChargeState::STEP::Combo:
 	{
+		StepMove();
+
 		// 入力受付(先に判定する)
 		if (key.down)
 		{
@@ -141,6 +146,8 @@ void PlayerAttackChargeState::Update(void)
 				//リセット
 				nextInput_ = false;
 				PLAY_ANIM_TABLE[comboIndex_]();
+
+				StepStart();
 
 				//コンボ継続
 				step = STEP::Combo;

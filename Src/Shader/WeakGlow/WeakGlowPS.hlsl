@@ -5,7 +5,9 @@
 
 cbuffer WeakGlowParam : register(b8)
 {
-    float4 glowColor;   // rgb: glow color, a: strength (0-1)
+    float4 glowColor;   // rgb: î≠åıêF, a: î≠åıÇÃã≠Ç≥
+    
+    float4 extra; // x: ìßñæìx
 };
 
 float4 main(PS_INPUT i) : SV_TARGET
@@ -20,6 +22,6 @@ float4 main(PS_INPUT i) : SV_TARGET
     
     color += glowColor.rgb * ((rim * 1.5 + 0.25) * glowColor.a);
     
-    return float4(color, base.a);
+    return float4(color, base.a * extra.x);
 
 }

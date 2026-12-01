@@ -70,6 +70,16 @@ public:
 		param.strength = strength;
 	}
 
+	/// <summary>透明度を設定（出現演出などで使う）</summary>
+	/// <param name="alpha">透明度（1で不透明、0で完全に透明）</param>
+	void SetAlpha(float alpha)
+	{
+		param.alpha = alpha;
+
+		//DxLibに半透明のモデルとして描画させる（アルファブレンドを有効にする）
+		MV1SetOpacityRate(model, alpha);
+	}
+
 	void Apply(void) override
 	{
 		//光っていない間は通常の描画のまま
@@ -109,11 +119,13 @@ private:
 	//シェーダー側の register(b8) に合わせる
 	static constexpr int CONSTANT_BUFFER_SLOT = 8;
 
-	//シェーダーへ送るパラメータ（float4 の並びに合わせる）
+	//シェーダーへ送るパラメータ（float4 ×2 の並びに合わせる）
 	struct PARAM
 	{
-		float r, g, b;
-		float strength;
+		float r, g, b;			//光の色
+		float strength;			//光の強さ
+		float alpha = 1.0f;		//透明度
+		float pad[3] = {};		//16バイト境界合わせ
 	};
 
 	//光らせるモデル
@@ -127,6 +139,6 @@ private:
 	//このモデルで使えるか
 	bool isUsable_;
 
-	//光っているか
-	bool IsGlowing(void) const { return isUsable_ && param.strength > 0.0f; }
+	//シェーダーを使う状態か（光っている、または透明になっている間）
+	bool IsGlowing(void) const { return isUsable_ && (param.strength > 0.0f || param.alpha < 1.0f); }
 };

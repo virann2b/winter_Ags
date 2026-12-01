@@ -35,9 +35,6 @@ enum class PIXEL_SHADER_TYPE
     // 弱点を突かれた時の発光
     WeakGlow,
 
-    // 水面
-    Water,
-
 #pragma region ポストエフェクト
 
 	// グレースケールポストエフェクト

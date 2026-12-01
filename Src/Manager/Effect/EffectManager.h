@@ -36,6 +36,7 @@ public:
 	enum class EFFECT_TAG
 	{
 		Hit,			// ヒット
+		GunHit,			// 銃ヒット
 
 		AddMp,			// MP回復
 
@@ -44,6 +45,8 @@ public:
 		Test,
 
 		AirAttack,		//空中攻撃
+
+		EnemySpawn,		//敵出現エフェクト
 
 		Max
 	};
@@ -109,10 +112,13 @@ private:
 	const EffectInfo INFO_TABLE[(int)EFFECT_TAG::Max] =
 	{
 		{ "Hit",		"Data/Effect/Hit.efkefc" },			// Hit
+		{ "GunHit",		"Data/Effect/Hit.efkefc" },			// Hit
 		{ "AddMp",		"Data/Effect/AddMp.efkefc" },		// AddMp
 		{ "HitFire",	"Data/Effect/Hit_Fire.efkefc" },	// HitFire
 		{ "Test",		"Data/Effect/Test.efkefc" },		// Test
 		{ "AirAttack",	"Data/Effect/AirAttack.efkefc" },	// AirAttack
+		{ "EnemySpawn",	"Data/Effect/EnemySpawn.efkefc" },	// EnemySpawn
+
 	};
 
 	// 読み込んだエフェクトのハンドル

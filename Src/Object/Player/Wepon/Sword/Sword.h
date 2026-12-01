@@ -57,7 +57,7 @@ public:
 	void SetAttackParam(const std::string& id);
 
 	//ŽŸ‚ÌUŒ‚‚Ö
-	void StartNewAttack(void) { if (swordColl) { swordColl->NextAttackCombo(); } }
+	void StartNewAttack(void) { if (swordColl) { swordColl->NextAttackSerial(); } }
 
 private:
 

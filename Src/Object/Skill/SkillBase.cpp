@@ -41,6 +41,9 @@ bool SkillBase::Activate(void)
 	SetJudgeFlg(true);
 	SetIsDraw(true);
 
+	//発動するたびに新しい攻撃として扱う
+	if (SkillColl != nullptr) { SkillColl->NextAttackSerial(); }
+
 	step = STEP::Active;
 
 	return true;
@@ -66,16 +69,16 @@ void SkillBase::AddSkillCollider(void)
 		(user == SKILL_USER::Enemy) ? COLLIDER_TAG::EnemySkill : COLLIDER_TAG::PlayerSkill;
 
 	//コライダーの追加
-	SphereCollider* coll = new SphereCollider(tag, collRadius, trans.pos);
+	SkillColl = new SphereCollider(tag, collRadius, trans.pos);
 
 	//属性の設定
-	coll->SetElement(element);
+	SkillColl->SetElement(element);
 
 	//ダメージ量の設定
-	coll->SetDamage(damage);
+	SkillColl->SetDamage(damage);
 
 	//コライダーの追加
-	AddCollider(coll);
+	AddCollider(SkillColl);
 	ApplyAttackParam(attackId, tag);
 
 	//当たり判定オフ（コライダー追加後でないと効かない）

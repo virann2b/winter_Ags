@@ -156,11 +156,6 @@ private:
 			"WeakGlowPS"
 		},
 
-		// 水面
-		{
-			PIXEL_SHADER_TYPE::Water,
-			"WaterPS"
-		},
 
 	#pragma region ポストエフェクト
 

@@ -611,7 +611,7 @@ void SceneManager::Init3D(void)
 #pragma region ƒƒCƒ“ƒ‰ƒCƒgİ’è
 
 	// Î‚ßã‚©‚çÆ‚ç‚·
-	VECTOR mainDirection = VNorm(VGet(0.3f, -0.7f, 0.6f));	
+	VECTOR mainDirection = VNorm(VGet(0.3f, -0.8f, 0.6f));	
 	ChangeLightTypeDir(mainDirection);
 	SetLightDirection(mainDirection);
 	SetLightEnable(true);

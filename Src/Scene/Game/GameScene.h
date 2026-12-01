@@ -42,6 +42,11 @@ private:
 	static constexpr float CLEAR_SLOW_SCALE = 0.2f;					// スロー中の時間倍率
 	static constexpr unsigned short CLEAR_SLOW_CHANGE_TIME = 5;		// スローに入るのにかける時間（フレーム）
 
+	// 一閃中の集中線
+	static constexpr float FOCUS_LINES_INTENSITY = 1.0f;	// 強さ
+	static constexpr float FOCUS_LINES_SPEED = 1.0f;		// 変化の速さ
+	static constexpr float FOCUS_LINES_COUNT = 60.0f;		// 本数
+
 #pragma endregion
 
 	GameCamera* gameCamera;

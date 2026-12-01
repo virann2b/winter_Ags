@@ -48,6 +48,9 @@ public:
 	//銃専陽ダメージ処理
 	void TakeGunDamege(int damage);
 
+
+#pragma region 硬直関連
+
 	// 硬直
 	void Stun(float frame);
 	// 弱点硬直
@@ -57,6 +60,17 @@ public:
 	bool IsStunned(void) const { return isStunned_; }
 	//　弱点硬直判定
 	bool IsWeakStun(void) const { return isWeakStun_; }
+
+	//硬直時間の残り割合
+	float GetWeakStunRate(void) const;
+
+	//弱点硬直を起こした
+	ELEMENT GetWeakStunElement(void) const { return weakStunElement; }
+
+	// 今の怯み値（確認用）
+	float GetStagger(void) const { return stagger; }
+
+#pragma endregion
 
 	// 攻撃対象の座標を設定
 	void SetTargetPos(const Vector3* targetPos) { this->targetPos = targetPos; }
@@ -70,17 +84,9 @@ public:
 	//頭上にUIを出す位置
 	Vector3 GetUIPos(void) const { return trans.pos + Vector3::Yonly(uiOffsetY); }
 
-	//硬直時間の残り割合
-	float GetWeakStunRate(void) const;
-
-	//弱点硬直を起こした
-	ELEMENT GetWeakStunElement(void) const { return weakStunElement; }
-
-	// 今の怯み値（確認用）
-	float GetStagger(void) const { return stagger; }
-;
 	//必殺技を発動できるか
 	bool IsBreakChance(void) const { return breakChanceCounter > 0.0f; }
+
 	//受付終了
 	void EndBreakChance(void) { breakChanceCounter = 0.0f; }
 
@@ -95,8 +101,6 @@ public:
 
 	//必殺技のダメージを受ける
 	void TakeFinishDamage(int damage);
-
-
 
 protected:
 
@@ -141,7 +145,7 @@ protected:
 	// 体勢崩れ中は怯み値を削らない時間
 	static constexpr float BREAK_GUARD_FRAME = 60.0f;
 
-	// 体勢崩れのスロー（仮）
+	// 体勢崩れのスロー
 	static constexpr float BREAK_SLOW_SCALE = 0.1f;			// 速さ
 	static constexpr unsigned short BREAK_SLOW_TIME = 60;	// 長さ
 
@@ -157,8 +161,13 @@ protected:
 	static constexpr float WEAK_GLOW_STUN_BASE = 0.35f;
 	//弱点硬直中の明滅の幅
 	static constexpr float WEAK_GLOW_STUN_PULSE = 0.15f;
-	//弱点硬直中の明滅の速さ（1フレームに進む角度・ラジアン）
+	//弱点硬直中の明滅の速さ
 	static constexpr float WEAK_GLOW_PULSE_SPEED = 0.15f;
+
+	//出現演出の全体フレーム
+	static constexpr float SPAWN_FRAME = 60.0f;
+	//残りこのフレームでモデルを表示し始める
+	static constexpr float SPAWN_SHOW_FRAME = 40.0f;
 
 #pragma endregion
 
@@ -195,19 +204,6 @@ protected:
 
 #pragma endregion
 
-#pragma region 弱点を突かれた時の発光
-
-	//発光シェーダーの生成
-	void CreateWeakGlowShader(void);
-	//弱点を突かれた時に光らせ始める
-	void StartWeakGlow(ELEMENT element);
-	//光の強さの更新
-	void UpdateWeakGlow(void);
-	//属性ごとの光の色
-	static Vector3 GetElementGlowColor(ELEMENT element);
-
-#pragma endregion
-
 	// オブジェクト初期設定
 	void SetupEnemyObject(int pushWeight);
 
@@ -238,12 +234,24 @@ protected:
 	//硬直終了
 	void EndStun(void) { isStunned_ = false; isWeakStun_ = false; }
 
-
 	//無敵中か
 	bool IsInvincible(void) const { return invincibleCounter > 0.0f; }
 
 	// 無敵開始
 	void StartInvincible(float frame = DEFAULT_INVINCIBLE_FRAME) { invincibleCounter = frame; }
+
+#pragma region 弱点を突かれた時の発光
+
+	//発光シェーダーの生成
+	void CreateWeakGlowShader(void);
+	//弱点を突かれた時に光らせ始める
+	void StartWeakGlow(ELEMENT element);
+	//光の強さの更新
+	void UpdateWeakGlow(void);
+	//属性ごとの光の色
+	static Vector3 GetElementGlowColor(ELEMENT element);
+
+#pragma endregion
 
 	// 初期座標
 	const Vector3& GetInitPos(void) const { return initPos; }
@@ -307,8 +315,23 @@ protected:
 
 private:
 
+
+	// スキル枠
+	struct SkillSlot
+	{
+		SkillBase* skill;		// スキル本体
+		DISTANCE minDistance;	// 使える距離の下限
+		DISTANCE maxDistance;	// 使える距離の上限
+		float coolTime;			// クールタイム（フレーム）
+		float coolCount;		// 残りクールタイム（フレーム）
+	};
+	//スキルスロット
+	std::vector<SkillSlot> skillSlots;
+
 	// 番号を振れるのはEnemyManagerだけ
 	friend class EnemyManager;
+
+#pragma region 変数
 
 	//属性耐性テーブル
 	ElementResistTable resistTable;
@@ -318,13 +341,6 @@ private:
 
 	// 敵の番号
 	int id = INVALID_ID;
-
-	// 初期読み込み
-	void SubInit(void)override final;
-	// 更新
-	void SubUpdate(void)override final;
-	// 描画
-	void SubDraw(void)override final;
 
 	// 初期座標
 	Vector3 initPos;
@@ -353,29 +369,12 @@ private:
 	// 反動の残り時間
 	float shakeCounter = 0.0f;
 
-
-	// スキル枠
-	struct SkillSlot
-	{
-		SkillBase* skill;		// スキル本体
-		DISTANCE minDistance;	// 使える距離の下限
-		DISTANCE maxDistance;	// 使える距離の上限
-		float coolTime;			// クールタイム（フレーム）
-		float coolCount;		// 残りクールタイム（フレーム）
-	};
-	std::vector<SkillSlot> skillSlots;
-
-	// スキルのクールタイム更新
-	void SkillCoolTimeUpdate(void);
-
-	// 硬直開始の共通処理
-	void StartStun(float frame, bool isWeak);
-
-	//弱点時のダメージ
-	int WeakDamage(int damege) const;
-
-	// 反動を開始する（rate：弱点のときを1とした大きさ）
-	void StartShake(float rate = 1.0f) { shakeCounter = SHAKE_FRAME; shakeRate = rate; }
+	//出現演出の残りフレーム
+	float spawnCounter = 0.0f;	
+	//出現時の透明度
+	float spawnAlpha = 1.0f;
+	//出現時の発光の強さ
+	float spawnGlow = 0.0f;		
 
 	// 今の反動の大きさ
 	float shakeRate = 1.0f;
@@ -389,6 +388,19 @@ private:
 	// 体勢崩れ中の残り時間（この間は怯み値を削らない）
 	float breakCounter = 0.0f;
 
+	// 出現エフェクトハンドル
+	int spawnEffectHandle = -1;
+
+#pragma endregion
+
+
+	// 初期読み込み
+	void SubInit(void)override final;
+	// 更新
+	void SubUpdate(void)override final;
+	// 描画
+	void SubDraw(void)override final;
+
 	// 怯み値を削る
 	bool ReduceStagger(int damage);
 	// 怯み値の回復
@@ -401,6 +413,23 @@ private:
 
 	// 反動の更新（見た目のズレを計算する）
 	void UpdateShake(void);
+
+	// スキルのクールタイム更新
+	void SkillCoolTimeUpdate(void);
+
+	// 硬直開始の共通処理
+	void StartStun(float frame, bool isWeak);
+
+	//弱点時のダメージ
+	int WeakDamage(int damege) const;
+
+	// 反動を開始する（rate：弱点のときを1とした大きさ）
+	void StartShake(float rate = 1.0f) { shakeCounter = SHAKE_FRAME; shakeRate = rate; }
+
+	// 出現開始
+	void StartSpawn(void);
+	// 出現演出の更新
+	void UpdateSpawn(void);
 
 };
 

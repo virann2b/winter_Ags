@@ -79,6 +79,9 @@ void RangeAttack::Start(SCALE setScale)
 	//コライダーが生成されていない場合は何もしない
 	if (attackCollRef == nullptr) { return; }
 
+	//新しい攻撃の開始
+	attackCollRef->NextAttackSerial();
+
 	//サイズ変更
 	switch (setScale)
 	{
