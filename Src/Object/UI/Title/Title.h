@@ -30,8 +30,8 @@ private:
 		None = -1,
 
 		Start,
-		End,
 		Option,
+		End,
 
 		Max
 	};
@@ -49,11 +49,12 @@ private:
 	const Img::ImageData& title_Option = Img::GetIns().GetImage(Img::IMAGE_TAG::Title_Option);
 
 
+	// コマンド画像ハンドル
 	int selectHandle[(int)SELECT::Max]
 	{
 		title_Start.handle,
-		title_End.handle,
-		title_Option.handle
+		title_Option.handle,
+		title_End.handle
 	};
 
 	int selectIndex = 0;	// 選択中の番号

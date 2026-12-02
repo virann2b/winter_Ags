@@ -107,8 +107,8 @@ protected:
 	//派生先で専用の状態へ
 	virtual void OnBreakFinished(void) {}
 
-	//必殺技の演出が終わるまでは行動停止（ステートが止まる）
-	bool IsActionStop(void) const override { return isFinishHold_; }
+	//必殺技・出現の演出が終わるまでは行動停止（ステートが止まる）
+	bool IsActionStop(void) const override { return isFinishHold_ || IsSpawning(); }
 	//斬られるまではアニメーションも停止（その場で固まる）
 	bool IsAnimeStop(void) const override { return isBreakFinished_; }
 
@@ -309,6 +309,9 @@ protected:
 	/// <param name="weakelememt">う</param>
 	/// <returns></returns>
 	bool IsWeak(ELEMENT element) const;
+
+	// 出現演出中か
+	bool IsSpawning(void) const { return spawnCounter > 0.0f; }
 
 
 #pragma endregion

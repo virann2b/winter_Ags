@@ -72,6 +72,9 @@ public:
 	Mode GetMode(void) const { return mode; }
 	bool IsGunMode(void) const { return mode == Mode::Gun; }
 
+	// フリーモードの左右の角度を設定し、すぐにその位置へ合わせる（開始時の向きの指定用）
+	void SetRemoteAngleY(float angleY);
+
 	// 近くの敵の位置を返す
 	using FocusProvider = std::function<bool(Vector3& outPos)>;
 

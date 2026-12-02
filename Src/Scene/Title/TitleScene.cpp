@@ -38,23 +38,50 @@ void TitleScene::SubPostInit(void)
 
 void TitleScene::SubPostUpdate(void)
 {
+	Input& input = Input::GetIns();
+
 	// ゲーム終了処理
-	if (Input::GetIns().GetInfo(KEY_TYPE::End).down) {
+	if (input.GetInfo(KEY_TYPE::End).down)
+	{
 		App::GetIns().GameEnd();
+		return;
 	}
 
-	// 決定
-	if (Input::GetIns().GetInfo(KEY_TYPE::Enter).down) {
+
+	// コマンド選択
+	//上
+	if (input.GetInfo(KEY_TYPE::Up).down)
+	{
+		select = (SELECT)(((int)select + (int)SELECT::Max - 1) % (int)SELECT::Max);
+	}
+	//下
+	if (input.GetInfo(KEY_TYPE::Down).down)
+	{
+		select = (SELECT)(((int)select + 1) % (int)SELECT::Max);
+	}
+
+	//決定
+	if (!input.GetInfo(KEY_TYPE::Enter).down) { return; }
+
+	switch (select)
+	{
+	case TitleScene::SELECT::Game:
+	{
 		SceneManager::GetIns().ChangeSceneFade(SCENE_ID::Game);
+		break;
+	}
+	case TitleScene::SELECT::Option:
+	{
+		break;
+	}
+	case TitleScene::SELECT::End:
+	{
+		App::GetIns().GameEnd();
+		break;
+	}
 	}
 }
 
 void TitleScene::SubUiDraw(void)
 {
-	/*DrawStringToHandle(0, 0, "タイトルってやつ", 0xffffff, Font::GetIns().GetFont(FontKinds::Gokusyou32));
-	DrawStringToHandle(400, 300, "せいげんじかんで【　ゲームオーバー　】", 0xffffff, Font::GetIns().GetFont(FontKinds::Gokusyou32));
-	DrawStringToHandle(400, 400, "てきをたおすと【　ゲームクリア　】", 0xffffff, Font::GetIns().GetFont(FontKinds::Gokusyou32));
-	DrawStringToHandle(600, 700, "スペースでスタート", 0xffffff, Font::GetIns().GetFont(FontKinds::Gokusyou32));*/
-
-
 }

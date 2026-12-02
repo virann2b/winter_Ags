@@ -101,6 +101,9 @@ void GameScene::SubPostInit(void)
 
 		// カメラ切り替え時の暗転を開始する関数をプレイヤーに渡す
 		player->SetBlackout([this]() { blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME; });
+
+		// 開始時に敵の出現が見えるよう、プレイヤーとカメラを敵の方向へ向ける
+		FaceToEnemies(player, enemyManager);
 	}
 
 
@@ -304,6 +307,28 @@ void GameScene::SubPreRelease(void)
 	TimeScale::GetIns().ChangeDefaultTimeScale();
 }
 
+void GameScene::FaceToEnemies(Player* player, EnemyManager* enemyManager)
+{
+	const std::vector<EnemyBase*>& enemies = enemyManager->GetEnemies();
+	if (enemies.empty()) { return; }
+
+	// 全ての敵の中心位置
+	Vector3 center;
+	for (const EnemyBase* enemy : enemies) { center += enemy->GetTrans().pos; }
+	center = center * (1.0f / static_cast<float>(enemies.size()));
+
+	// プレイヤーから見た敵の方向（水平のみ）
+	Vector3 dir = center - player->GetTrans().pos;
+	dir.y = 0.0f;
+	if (dir.LengthSq() <= 0.000001f) { return; }
+
+	// プレイヤーを敵の方へ向ける
+	player->TargetDirection(dir);
+
+	// カメラもプレイヤーの後ろから敵の方を見る角度にする
+	if (gameCamera) { gameCamera->SetRemoteAngleY(atan2f(dir.x, dir.z)); }
+}
+
 void GameScene::CreateCamera(void)
 {
 	Player* player = ActorSerch<Player>(actors);
@@ -313,9 +338,9 @@ void GameScene::CreateCamera(void)
 		&player->GetTrans().pos,
 		nullptr,
 		Vector3::Zonly(-400),
-		Vector3(0.0f, 100.0f, 0.0f),
+		Vector3(0.0f, 150.0f, 0.0f),
 		3.0f * (DX_PI_F / 180.0f),
-		Vector3(),
+		Vector3(Deg2Rad(15.0f),0.0f,0.0f),
 		350.0f, 400.0f,
 		80.0f * (DX_PI_F / 180.0f),
 		true,							// フリーモードで開始

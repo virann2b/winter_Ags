@@ -467,6 +467,10 @@ int EnemyBase::WeakDamage(int damage) const
 
 void EnemyBase::StartSpawn(void)
 {
+	//出現演出カウントをリセット
+	spawnCounter = SHAKE_FRAME;
+
+	//出現エフェクトを再生
 	if (!Eff::GetIns().IsPlaying(spawnEffectHandle))
 	{
 		spawnEffectHandle = Eff::GetIns().Play(Eff::EFFECT_TAG::EnemySpawn, trans.pos);
@@ -475,6 +479,11 @@ void EnemyBase::StartSpawn(void)
 
 void EnemyBase::UpdateSpawn(void)
 {
+	if (!IsSpawning()) { return; }
+
+	//残りフレームを減らす
+	spawnCounter -= TimeScale::Get();
+	if (spawnCounter < 0.0f) { spawnCounter = 0.0f; }
 }
 
 void EnemyBase::UpdateShake(void)

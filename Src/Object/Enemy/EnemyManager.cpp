@@ -10,10 +10,9 @@ EnemyManager::EnemyManager()
 
 void EnemyManager::Load(void)
 {
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(1300, 50, 200));
-
-	/*CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(300, 50, 1000));
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(900, 50, 100));*/
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(-900, 50,1300));
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(0, 50, 1300));
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(400, 50, 1300));
 
 }
 

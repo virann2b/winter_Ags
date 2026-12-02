@@ -2,6 +2,7 @@
 
 #include"../SceneBase.h"
 
+class Player;
 class EnemyManager;
 class EnemyBase;
 class GameCamera;
@@ -74,6 +75,9 @@ private:
 	int blackoutCounter;
 
 	void CreateCamera(void)override;
+
+	// 開始時に敵の出現が見えるよう、プレイヤーとカメラを敵の方向へ向ける
+	void FaceToEnemies(Player* player, EnemyManager* enemyManager);
 
 
 };

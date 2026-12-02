@@ -123,6 +123,16 @@ void GameCamera::SetFocusProvider(FocusProvider provider)
 	}
 }
 
+void GameCamera::SetRemoteAngleY(float angleY)
+{
+	// 0～360度の範囲にそろえる（atan2f は -180～180度を返すため）
+	if (angleY < 0.0f) { angleY += Deg2Rad(360.0f); }
+	controlAngle.y = angleY;
+
+	// 補間せず、すぐにその角度の位置へ
+	SnapRemote();
+}
+
 void GameCamera::SnapRemote(void)
 {
 	if (targetPos == nullptr) { return; }
