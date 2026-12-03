@@ -9,7 +9,8 @@ class Chilbi: public EnemyBase
 
 public:
 
-	Chilbi(Vector3 initPos);
+	//isFriend：お友達（味方）として生成するならtrue
+	Chilbi(Vector3 initPos, bool isFriend = false);
 	~Chilbi()override = default;
 
 

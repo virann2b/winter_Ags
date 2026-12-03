@@ -1,10 +1,12 @@
 #include "CharacterBase.h"
 
 #include <stdexcept>
+#include <algorithm>
 
 #include "../../../Application/Application.h"
 
 #include "../../../Manager/Effect/EffectManager.h"
+#include "../../../Manager/Image/ImageManager.h"
 
 #include "CharacterStateBase.h"
 
@@ -110,6 +112,75 @@ void CharacterBase::BaseRelease(void)
 		delete anime;
 		anime = nullptr;
 	}
+}
+
+void CharacterBase::BaseDraw(void)
+{
+	//丸影の描画
+	DrawShadow();
+}
+
+void CharacterBase::DrawShadow(void)
+{
+	const int handle = Img::GetIns().GetImage(Img::IMAGE_TAG::Shadow).handle;
+	if (handle == -1) { return; }
+
+	//足元の高さ（地面に接するコライダーの下端）
+	const float footY = trans.pos.y + shadowFootY;
+
+	//接地中は足元の高さを地面とする
+	if (isGround || !isShadowGroundSet_)
+	{
+		shadowGroundY = footY;
+		isShadowGroundSet_ = true;
+	}
+
+	//地面から離れるほど小さく・薄くする
+	const float height = (std::max)(footY - shadowGroundY, 0.0f);
+	const float rate = (std::max)(1.0f - height / SHADOW_FADE_HEIGHT, SHADOW_MIN_RATE);
+	const float half = shadowSize * 0.5f * rate;
+	const int alpha = static_cast<int>(SHADOW_ALPHA * rate);
+
+	//地面に水平な四角形
+	const float x = trans.pos.x;
+	const float y = shadowGroundY + SHADOW_OFFSET_Y;
+	const float z = trans.pos.z;
+
+	const VECTOR corner[4] =
+	{
+		VGet(x - half, y, z + half),	//左奥
+		VGet(x + half, y, z + half),	//右奥
+		VGet(x - half, y, z - half),	//左手前
+		VGet(x + half, y, z - half),	//右手前
+	};
+	const float uv[4][2] = { {0.0f, 0.0f}, {1.0f, 0.0f}, {0.0f, 1.0f}, {1.0f, 1.0f} };
+	const int index[6] = { 0, 1, 2, 2, 1, 3 };
+
+	VERTEX3D vertex[6];
+	for (int i = 0; i < 6; ++i)
+	{
+		const int c = index[i];
+		vertex[i].pos = corner[c];
+		vertex[i].norm = VGet(0.0f, 1.0f, 0.0f);
+		vertex[i].dif = GetColorU8(255, 255, 255, 255);
+		vertex[i].spc = GetColorU8(0, 0, 0, 0);
+		vertex[i].u = uv[c][0];
+		vertex[i].v = uv[c][1];
+		vertex[i].su = 0.0f;
+		vertex[i].sv = 0.0f;
+	}
+
+	//影はライトの影響を受けない・奥行きは書き込まない（重なった影やモデルを隠さない）
+	SetUseLighting(false);
+	SetWriteZBuffer3D(false);
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
+
+	DrawPolygon3D(vertex, 2, handle, true);
+
+	//設定を元に戻す
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+	SetWriteZBuffer3D(true);
+	SetUseLighting(true);
 }
 
 void CharacterBase::EffectUpdate(void)

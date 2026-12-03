@@ -93,6 +93,20 @@ void InputManager::Init(void)
 	SET_MOUSE_BUTTON(KEY_TYPE::PlayerBreakFinish, MOUSE_INPUT_LEFT);
 	SET_C_BUTTON(KEY_TYPE::PlayerBreakFinish, XINPUT_BUTTON_X);
 
+	//説得：連打・決定
+	SET_KEYBOARD(KEY_TYPE::PlayerRecruit, KEY_INPUT_SPACE);
+	SET_MOUSE_BUTTON(KEY_TYPE::PlayerRecruit, MOUSE_INPUT_LEFT);
+	SET_C_BUTTON(KEY_TYPE::PlayerRecruit, XINPUT_BUTTON_A);
+
+	//説得：選択肢の上下
+	SET_KEYBOARD(KEY_TYPE::PlayerRecruitUp, KEY_INPUT_W);
+	SET_C_BUTTON(KEY_TYPE::PlayerRecruitUp, XINPUT_BUTTON_DPAD_UP);
+	SET_C_OTHERS(KEY_TYPE::PlayerRecruitUp, CONTROLLER_OTHERS::LeftstickUp);
+
+	SET_KEYBOARD(KEY_TYPE::PlayerRecruitDown, KEY_INPUT_S);
+	SET_C_BUTTON(KEY_TYPE::PlayerRecruitDown, XINPUT_BUTTON_DPAD_DOWN);
+	SET_C_OTHERS(KEY_TYPE::PlayerRecruitDown, CONTROLLER_OTHERS::LeftstickDown);
+
 	//コントローラーの登録はPlayerGunStateの中に
 	//武器から銃切り替え
 	SET_MOUSE_BUTTON(KEY_TYPE::PlayerGunMode, MOUSE_INPUT_RIGHT);

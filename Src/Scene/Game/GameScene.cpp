@@ -29,6 +29,9 @@
 #include "../../Object/Enemy/EnemyManager.h"
 #include "../../Object/Enemy/EnemyBase.h"
 
+#include "../../Object/Friend/FriendManager.h"
+#include "../../Object/UI/Friend/FriendStatusUI.h"
+
 #include "../../Object/Stage/Stage.h"
 
 #include "../../Object/UI/UIManager.h"
@@ -36,6 +39,7 @@
 #include "../../Object/UI/Player/PlayerOperationUI.h"
 
 #include "../../Object/UI/Gun/GunBulletUI.h"
+#include "../../Object/UI/Player/RecruitUI.h"
 
 #include "../../Object/UI/Enemy/EnemyStatusUI.h"
 #include "../../Object/UI/Player/LockOnUI.h"
@@ -50,7 +54,8 @@ GameScene::GameScene()
 	isDeadSlow(false),
 	gameCamera(nullptr),
 	lockedEnemyId(EnemyBase::INVALID_ID),
-	blackoutCounter(0)
+	blackoutCounter(0),
+	recruitUI(nullptr)
 {
 }
 
@@ -63,6 +68,9 @@ void GameScene::SubPostLoad(void)
 
 	//敵
 	AddActor(new EnemyManager);
+
+	//お友達
+	AddActor(new FriendManager);
 
 	//プレイヤー
 	AddActor(new Player);
@@ -88,6 +96,7 @@ void GameScene::SubPostInit(void)
 
 	Player* player = ActorSerch<Player>(actors);
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
+	FriendManager* friendManager = ActorSerch<FriendManager>(actors);
 
 	if (player && enemyManager)
 	{
@@ -97,13 +106,41 @@ void GameScene::SubPostInit(void)
 		player->SetEnemyFinder([enemyManager](int id) { return enemyManager->FindEnemy(id); });
 
 		// 必殺技の演出中にすべての敵を止める・再開する関数をプレイヤーに渡す
-		player->SetEnemyFreeze([enemyManager](bool isStop) { enemyManager->SetAllFinishFreeze(isStop); });
+		// （召喚中のお友達も一緒に止める）
+		player->SetEnemyFreeze([enemyManager, friendManager](bool isStop)
+			{
+				enemyManager->SetAllFinishFreeze(isStop);
+				if (friendManager) { friendManager->SetAllFreeze(isStop); }
+			});
 
 		// カメラ切り替え時の暗転を開始する関数をプレイヤーに渡す
 		player->SetBlackout([this]() { blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME; });
 
 		// 開始時に敵の出現が見えるよう、プレイヤーとカメラを敵の方向へ向ける
 		FaceToEnemies(player, enemyManager);
+
+		// お友達
+		if (friendManager)
+		{
+			friendManager->SetPlayerPos(&player->GetTrans().pos);
+			friendManager->SetEnemyManager(enemyManager);
+
+			// プレイヤーがロックオン中の敵（フリーモード中はなし）
+			friendManager->SetLockOnFinder([this]()
+				{
+					const bool isLock = gameCamera && gameCamera->GetMode() != GameCamera::Mode::Remote;
+					return isLock ? lockedEnemyId : EnemyBase::INVALID_ID;
+				});
+
+			// お友達のスキルはプレイヤーのMPを使う
+			friendManager->SetUseMp([player](int cost) { return player->UseMp(cost); });
+
+			// 説得に成功したらお友達の一覧に追加
+			player->SetOnRecruited([friendManager](const std::string& name) { friendManager->AddFriend(name); });
+
+			// 敵はプレイヤーとお友達の近いほうを狙う
+			enemyManager->SetFriendFinder([friendManager]() { return friendManager->GetActiveFriends(); });
+		}
 	}
 
 
@@ -137,7 +174,13 @@ void GameScene::SubPostInit(void)
 
 		//プレイヤーステータス関連UI
 		uiManager->AddUI(new PlayerStatusUI(player->GetStatus()));
+
+		//お友達のHP
+		if (FriendManager* friends = ActorSerch<FriendManager>(actors)) { uiManager->AddUI(new FriendStatusUI(*friends)); }
 	}
+
+	//説得のUI（演出中も表示するため、UIManagerには入れない）
+	if (player && recruitUI == nullptr) { recruitUI = new RecruitUI(*player); }
 
 #pragma endregion
 
@@ -147,6 +190,20 @@ void GameScene::SubPostUpdate(void)
 {
 	// 暗転を進める（スロー・ヒットストップに関係なく実フレームで進める）
 	if (blackoutCounter > 0) { --blackoutCounter; }
+
+#ifdef _DEBUG
+	// デバッグ：1キーで1番目のお友達を召喚・取り消し（ポーズメニューができるまでの仮）
+	const bool isDebugSummonKey_ = CheckHitKey(KEY_INPUT_1) != 0;
+	if (isDebugSummonKey_ && !wasDebugSummonKey_)
+	{
+		if (FriendManager* friendManager = ActorSerch<FriendManager>(actors))
+		{
+			if (friendManager->IsSummoned(0)) { friendManager->Dismiss(0); }
+			else { friendManager->Summon(0); }
+		}
+	}
+	wasDebugSummonKey_ = isDebugSummonKey_;
+#endif
 
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
 	Player* player = ActorSerch<Player>(actors);
@@ -158,7 +215,8 @@ void GameScene::SubPostUpdate(void)
 		//ポーズ画面
 		if (Input::GetIns().GetInfo(KEY_TYPE::End).down)
 		{
-			SceneManager::GetIns().PushScene(std::make_unique<PauseScene>());
+			//お友達の召喚・取り消しができるように、お友達の管理を渡す
+			SceneManager::GetIns().PushScene(std::make_unique<PauseScene>(ActorSerch<FriendManager>(actors)));
 		}
 	}
 
@@ -283,6 +341,9 @@ void GameScene::SubUiDraw(void)
 
 #pragma endregion
 
+	// 説得のUI
+	if (recruitUI) { recruitUI->Draw(); }
+
 	// カメラ切り替え時の暗転
 	if (blackoutCounter > 0)
 	{
@@ -305,6 +366,9 @@ void GameScene::SubPreRelease(void)
 
 	//スロー・ヒットストップ中に抜けた場合も、時間の速さを戻す
 	TimeScale::GetIns().ChangeDefaultTimeScale();
+
+	//説得のUIの解放
+	if (recruitUI) { delete recruitUI; recruitUI = nullptr; }
 }
 
 void GameScene::FaceToEnemies(Player* player, EnemyManager* enemyManager)

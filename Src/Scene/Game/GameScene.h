@@ -6,6 +6,7 @@ class Player;
 class EnemyManager;
 class EnemyBase;
 class GameCamera;
+class RecruitUI;
 
 class GameScene : public SceneBase
 {
@@ -73,6 +74,12 @@ private:
 
 	// 暗転の残りフレーム（0で暗転なし）
 	int blackoutCounter;
+
+	// 説得のUI（演出中も表示するため、UIManagerではなくここで描画する）
+	RecruitUI* recruitUI;
+
+	// デバッグ：お友達の召喚キーを前のフレームで押していたか
+	bool wasDebugSummonKey_ = false;
 
 	void CreateCamera(void)override;
 

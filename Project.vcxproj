@@ -150,14 +150,18 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
   <ItemGroup>
     <ClCompile Include="Src\Scene\Pause\PauseScene.cpp" />
     <ClCompile Include="Src\Manager\AttackParam\AttackParamManager.cpp" />
+    <ClCompile Include="Src\Manager\Recruit\RecruitTalkManager.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerBreakFinishState.cpp" />
+    <ClCompile Include="Src\Object\Player\State\PlayerRecruitState.cpp" />
     <ClCompile Include="Src\Object\UI\Gun\GunBulletUI.cpp" />
     <ClCompile Include="Src\Object\Skill\SkillWind\SkillWind.cpp" />
     <ClCompile Include="Src\Object\Skill\SkillIce\SkillIce.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerGuardState.cpp" />
     <ClCompile Include="Src\Object\UI\Enemy\EnemyStatusUI.cpp" />
+    <ClCompile Include="Src\Object\UI\Friend\FriendStatusUI.cpp" />
     <ClCompile Include="Src\Object\UI\Player\LockOnUI.cpp" />
     <ClCompile Include="Src\Object\UI\Player\PlayerOperationUI.cpp" />
+    <ClCompile Include="Src\Object\UI\Player\RecruitUI.cpp" />
     <ClCompile Include="Src\Manager\Image\ImageManager.cpp" />
     <ClCompile Include="Src\Manager\Effect\EffectManager.cpp" />
     <ClCompile Include="Src\Object\UI\Player\PlayerStatusUI.cpp" />
@@ -168,6 +172,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Skill\SkillBase.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyBase.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyManager.cpp" />
+    <ClCompile Include="Src\Object\Friend\FriendManager.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerHitState.cpp" />
     <ClCompile Include="Src\Object\Enemy\Chilbi\Wepon\Punch.cpp" />
     <ClCompile Include="Src\Object\Enemy\Chilbi\State\ChilbiAttackState.cpp" />
@@ -247,15 +252,19 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
   <ItemGroup>
     <ClInclude Include="Src\Scene\Pause\PauseScene.h" />
     <ClInclude Include="Src\Manager\AttackParam\AttackParamManager.h" />
+    <ClInclude Include="Src\Manager\Recruit\RecruitTalkManager.h" />
     <ClInclude Include="Src\Object\Common\Shader\WeakGlowShader.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerBreakFinishState.h" />
+    <ClInclude Include="Src\Object\Player\State\PlayerRecruitState.h" />
     <ClInclude Include="Src\Object\UI\Gun\GunBulletUI.h" />
     <ClInclude Include="Src\Object\Skill\SkillWind\SkillWind.h" />
     <ClInclude Include="Src\Object\Skill\SkillIce\SkillIce.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerGuardState.h" />
     <ClInclude Include="Src\Object\UI\Enemy\EnemyStatusUI.h" />
+    <ClInclude Include="Src\Object\UI\Friend\FriendStatusUI.h" />
     <ClInclude Include="Src\Object\UI\Player\LockOnUI.h" />
     <ClInclude Include="Src\Object\UI\Player\PlayerOperationUI.h" />
+    <ClInclude Include="Src\Object\UI\Player\RecruitUI.h" />
     <ClInclude Include="Src\Manager\Image\ImageManager.h" />
     <ClInclude Include="Src\Manager\Effect\EffectManager.h" />
     <ClInclude Include="Src\Object\UI\Player\PlayerStatusUI.h" />
@@ -268,6 +277,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Skill\SkillBase.h" />
     <ClInclude Include="Src\Object\Enemy\EnemyBase.h" />
     <ClInclude Include="Src\Object\Enemy\EnemyManager.h" />
+    <ClInclude Include="Src\Object\Friend\FriendManager.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerHitState.h" />
     <ClInclude Include="Src\Object\Enemy\Chilbi\Wepon\Punch.h" />
     <ClInclude Include="Src\Object\Enemy\Chilbi\State\ChilbiAttackState.h" />

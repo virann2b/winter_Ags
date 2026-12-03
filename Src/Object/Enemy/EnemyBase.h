@@ -3,6 +3,7 @@
 #include "../Skill/ElementDefine.h"
 
 #include <vector>
+#include <functional>
 
 class SkillBase;
 class WeakGlowShader;
@@ -39,7 +40,8 @@ public:
 	// 敵がいない場合
 	static constexpr int INVALID_ID = -1;
 
-	EnemyBase(const Vector3& initPos);
+	//isFriend：お友達（味方）として生成するならtrue
+	EnemyBase(const Vector3& initPos, bool isFriend = false);
 
 	~EnemyBase()override = default;
 
@@ -102,13 +104,51 @@ public:
 	//必殺技のダメージを受ける
 	void TakeFinishDamage(int damage);
 
+#pragma region 説得
+
+	//説得可能か
+	bool CanRecruit(void) const;
+	//説得成功
+	void RecruitSuccess(void);
+	//説得失敗：怯み値を全回復する
+	void RecruitFail(void);
+	//仲間になったか
+	bool IsRecruited(void) const { return isRecruited_; }
+
+	//敵の種類名（説得の会話・CSVの検索用）
+	const std::string& GetEnemyName(void) const { return enemyName; }
+
+#pragma endregion
+
+#pragma region お友達（味方として召喚されたとき）
+
+	//お友達として生成されたか
+	bool IsFriend(void) const { return isFriend_; }
+	//お友達として召喚中か
+	bool IsFriendActive(void) const { return isFriendActive_; }
+	//HPが0になって消え終わったか
+	bool IsFriendLost(void) const { return isFriend_ && IsDieEnd(); }
+
+	//召喚：指定の位置に出現演出つきで現れる（hpが負なら満タン）
+	void FriendAppear(const Vector3& pos, int hp);
+	//取り消し：画面から隠して行動を止める
+	void FriendHide(void);
+
+	//スキルのMPを払う関数を設定（お友達はプレイヤーのMPを使う）
+	void SetUseMpFunc(std::function<bool(int)> func) { useMpFunc = func; }
+
+#pragma endregion
+
 protected:
 
 	//派生先で専用の状態へ
 	virtual void OnBreakFinished(void) {}
 
-	//必殺技・出現の演出が終わるまでは行動停止（ステートが止まる）
-	bool IsActionStop(void) const override { return isFinishHold_ || IsSpawning(); }
+	//必殺技・出現の演出中、仲間になった後は行動停止（ステートが止まる）
+	bool IsActionStop(void) const override { return isFinishHold_ || IsSpawning() || isRecruited_ || (isFriend_ && !isFriendActive_); }
+
+	//敵の種類名を設定（派生先のLoadで呼ぶ）
+	void SetEnemyName(const std::string& name) { enemyName = name; }
 	//斬られるまではアニメーションも停止（その場で固まる）
 	bool IsAnimeStop(void) const override { return isBreakFinished_; }
 
@@ -168,6 +208,11 @@ protected:
 	static constexpr float SPAWN_FRAME = 60.0f;
 	//残りこのフレームでモデルを表示し始める
 	static constexpr float SPAWN_SHOW_FRAME = 40.0f;
+
+	//説得成功で消える演出の全体フレーム
+	static constexpr float RECRUIT_VANISH_FRAME = 60.0f;
+	//残りこのフレームでモデルを消す（その後はエフェクトのみ）
+	static constexpr float RECRUIT_HIDE_FRAME = 20.0f;
 
 #pragma endregion
 
@@ -394,6 +439,20 @@ private:
 	// 出現エフェクトハンドル
 	int spawnEffectHandle = -1;
 
+	//敵の種類名
+	std::string enemyName;
+	//仲間に判定
+	bool isRecruited_ = false;
+
+	//お友達として生成されたか
+	bool isFriend_ = false;
+	//お友達として召喚中か
+	bool isFriendActive_ = false;
+	//スキルのMPを払う関数（お友達のみ。空なら払わない）
+	std::function<bool(int)> useMpFunc;
+	//消える演出の残りフレーム
+	float recruitVanishCounter = 0.0f;
+
 #pragma endregion
 
 
@@ -433,6 +492,12 @@ private:
 	void StartSpawn(void);
 	// 出現演出の更新
 	void UpdateSpawn(void);
+
+	//説得成功で消える演出の更新
+	void UpdateRecruitVanish(void);
+
+	//光って消える演出を始める（説得成功・お友達のHPが0）
+	void StartVanish(void);
 
 };
 

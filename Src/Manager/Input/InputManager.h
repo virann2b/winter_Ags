@@ -83,6 +83,12 @@ public:
 		//必殺技（敵の怯みチャンス中のみ）
 		PlayerBreakFinish,
 
+		//説得（連打・決定）
+		PlayerRecruit,
+		//説得の選択肢（上・下）
+		PlayerRecruitUp,
+		PlayerRecruitDown,
+
 
 #pragma endregion
 

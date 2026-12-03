@@ -48,6 +48,11 @@ public:
 		DelasukoGothic45,
 		DelasukoGothic64,
 
+		Comand24,
+		Comand36,
+		Comand48,
+		Comand72,
+
 		Max
 	};
 
@@ -76,9 +81,15 @@ public:
 
 		45,		// DelasukoGothic45
 		64,		// DelasukoGothic64
+
+		24,		// Comand24
+		36,		// Comand36
+		48,		// Comand48
+		72		// Comand72
 	};
 
 private:
+
 	// 初期化処理
 	void Init(void);
 	// 終了処理
@@ -109,6 +120,12 @@ private:
 
 		"DelaSukoGothicOne",	// DelasukoGothic45
 		"DelaSukoGothicOne",	// DelasukoGothic64
+
+		"WDXL Lubrifont JP N",		// Comand24
+		"WDXL Lubrifont JP N",		// Comand36
+		"WDXL Lubrifont JP N",		// Comand48
+		"WDXL Lubrifont JP N ",		// Comand72
+
 	};
 
 	// フォントの太さテーブル
@@ -133,6 +150,11 @@ private:
 
 		-1,	// DelasukoGothic45
 		-1,	// DelasukoGothic64
+
+		-1, // Comand24
+		-1,	// Comand36
+		-1,	// Comand48
+		-1,	// Comand72
 	};
 
 #pragma region フォントのタイプ一覧
@@ -170,16 +192,22 @@ private:
 
 		0x02,	// DelasukoGothic45
 		0x02,	// DelasukoGothic64
+
+		0x01,	// Comand24
+		0x01,	// Comand36
+		0x01,	// Comand48
+		0x01,	// Comand72
 	};
 
 
 	// フォントをウィンドウズに一時保持するためのフォントデータパス
-	const char* FONT_PATH_TABLE[4] =
+	const char* FONT_PATH_TABLE[5] =
 	{
 		"Data/Font/x10y12pxDonguriDuel.ttf",
 		"Data/Font/x12y12pxMaruMinya.ttf",
 		"Data/Font/DamageUi.ttf",
 		"Data/Font/DelaSukoGothicOne.ttf",
+		"Data/Font/ComandUi.ttf",
 	};
 
 };

@@ -18,9 +18,9 @@
 
 
 
-Chilbi::Chilbi(Vector3 initPos)
+Chilbi::Chilbi(Vector3 initPos, bool isFriend)
 	:
-	EnemyBase(initPos),
+	EnemyBase(initPos, isFriend),
 	punch(nullptr),
 	state(STATE::None)
 {
@@ -33,6 +33,9 @@ void Chilbi::Load(void)
 
 	//オブジェクト初期設定
 	SetupEnemyObject(CHILIBI_WEIGHT);
+
+	//敵の種類名（説得の会話の検索用）
+	SetEnemyName("Chilbi");
 
 	//属性耐性の読み込み
 	LoadResistTable("Chilbi");
@@ -79,12 +82,16 @@ void Chilbi::Load(void)
 
 	AddCollider(
 		new CapsuleCollider(
-			COLLIDER_TAG::Enemy,
+			IsFriend() ? COLLIDER_TAG::Friend : COLLIDER_TAG::Enemy,	//お友達は味方側の体
 			Vector3::Yonly(50.0f) * trans.scale,
 			Vector3::Yonly(-60.0f) * trans.scale,
 			35.0f * trans.scale.MaxElementF()
 		)
 	);
+
+	//丸影：カプセルの下端に合わせ、体の大きさに合わせて大きくする
+	SetShadowFootY(-(60.0f + 35.0f) * trans.scale.y);
+	SetShadowSize(250.0f);
 
 #pragma endregion
 
@@ -206,12 +213,12 @@ void Chilbi::Load(void)
 #pragma region 子クラス生成
 
 	//パンチの生成
-	punch = new Punch(trans);
+	punch = new Punch(trans, IsFriend());
 	AddChildActor(punch);
 
 	//スキル（ファイア)
 	AddSkill(
-		new SkillFire(trans, SkillBase::SKILL_USER::Enemy),
+		new SkillFire(trans, IsFriend() ? SkillBase::SKILL_USER::PlayerFriend : SkillBase::SKILL_USER::Enemy),
 		DISTANCE::Middle, DISTANCE::Long,
 		FIRE_COOLTIME
 	);

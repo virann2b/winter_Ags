@@ -41,6 +41,7 @@
 
 #include "State/PlayerGunState.h"	
 #include "State/PlayerBreakFinishState.h"
+#include "State/PlayerRecruitState.h"
 
 Player::Player()
 	:
@@ -129,6 +130,9 @@ void Player::Load(void)
 		)
 	);
 
+	//丸影：カプセルの下端（地面に接する位置）に合わせる
+	SetShadowFootY(-(55.0f + 20.0f) * PLAYER_SCALE);
+
 #pragma endregion
 
 
@@ -162,7 +166,7 @@ void Player::Load(void)
 
 	//スキルのスロットごとに設定
 	skillSlot[0] = skillFire;
-	skillSlot[1] = skillIce;
+	skillSlot[RECRUIT_SKILL_SLOT] = nullptr;	//説得専用（UseSkillで別に処理する）
 	skillSlot[2] = skillFire;
 	skillSlot[3] = skillIce;
 
@@ -597,6 +601,16 @@ void Player::Load(void)
 		)
 	);
 
+	//説得状態
+	AddState(
+		STATE::Recruit,
+		new PlayerRecruitState(
+			std::bind(&Player::RecruitStart, this),
+			std::bind(&Player::RecruitUpdate, this),
+			std::bind(&Player::RecruitRelease, this)
+		)
+	);
+
 #pragma endregion
 
 
@@ -678,8 +692,9 @@ void Player::Load(void)
 
 void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
-	//必殺技中は無敵
+	//必殺技中・説得中は無敵
 	if (static_cast<STATE>(GetState()) == STATE::BreakFinish) { return; }
+	if (static_cast<STATE>(GetState()) == STATE::Recruit) { return; }
 
 	switch (other.GetTag())
 	{
@@ -780,8 +795,8 @@ void Player::SubUpdate(void)
 		Input::GetIns().GetTriggerInfo(TRIGGER_TYPE::Right).now;
 
 
-	//スキルメニューを開いている時のみ
-	if (IsSkillMenuOpen())
+	//スキルメニューを開いている時のみ（説得中は使えない）
+	if (IsSkillMenuOpen() && static_cast<STATE>(GetState()) != STATE::Recruit)
 	{
 		for (int i = 0; i < SKILL_SLOT_MAX; ++i)
 		{
@@ -792,6 +807,10 @@ void Player::SubUpdate(void)
 #pragma endregion
 
 
+
+	//説得失敗後のクールタイム・「MPが足りない」の表示時間（スローに関係なく実フレームで減らす）
+	if (recruitCoolTime > 0.0f) { recruitCoolTime = (std::max)(recruitCoolTime - 1.0f, 0.0f); }
+	if (recruitMpShortCounter > 0.0f) { recruitMpShortCounter = (std::max)(recruitMpShortCounter - 1.0f, 0.0f); }
 
 	//受付開始判定更新
 	UpdateBreakChanceEffect();
@@ -840,7 +859,7 @@ void Player::UpdateBreakFinishInput(void)
 
 	//必殺技中・被ダメージ中は発動しない
 	const STATE nowState = static_cast<STATE>(GetState());
-	if (nowState == STATE::BreakFinish || nowState == STATE::Hit) { return; }
+	if (nowState == STATE::BreakFinish || nowState == STATE::Hit || nowState == STATE::Recruit) { return; }
 
 	//ロックオン中の敵が怯みチャンス中か
 	EnemyBase* enemy = findEnemy ? findEnemy(lockOnEnemyId) : nullptr;
@@ -888,6 +907,9 @@ void Player::UpdateBreakChanceEffect(void)
 
 void Player::UseSkill(int slot)
 {
+	//説得の枠はスキルではなく説得を発動する
+	if (slot == RECRUIT_SKILL_SLOT) { TryStartRecruit(); return; }
+
 	//範囲外・空き枠・発動中なら何もしない
 	if (slot < 0 || slot >= SKILL_SLOT_MAX) { return; }
 	SkillBase* skill = skillSlot[slot];
@@ -1083,7 +1105,201 @@ void Player::SubDraw(void)
 
 }
 
+#pragma region 説得
 
+bool Player::CanRecruitLockOn(void) const
+{
+	//失敗後のクールタイム中は使えない
+	if (recruitCoolTime > 0.0f) { return false; }
 
+	//ロックオン中の敵が説得できる状態か（HPが半分以下など）
+	const EnemyBase* enemy = FindLockOnEnemy();
+	if (enemy == nullptr || !enemy->CanRecruit()) { return false; }
 
+	//一定距離以内か（水平のみ）
+	Vector3 toEnemy = enemy->GetTrans().pos - trans.pos;
+	toEnemy.y = 0.0f;
+	return toEnemy.Length() <= RECRUIT_RANGE;
+}
 
+const RecruitTalk* Player::GetRecruitTalk(void) const
+{
+	if (recruitStep != RECRUIT_STEP::Talk || recruitTalks == nullptr) { return nullptr; }
+	if (recruitQuestion >= static_cast<int>(recruitTalks->size())) { return nullptr; }
+
+	return &recruitTalks->at(recruitQuestion);
+}
+
+void Player::TryStartRecruit(void)
+{
+	//必殺技中・被ダメージ中・説得中は発動しない
+	const STATE nowState = static_cast<STATE>(GetState());
+	if (nowState == STATE::BreakFinish || nowState == STATE::Hit || nowState == STATE::Recruit) { return; }
+
+	//距離・HP・クールタイムの条件
+	if (!CanRecruitLockOn()) { return; }
+
+	//MPを支払う（足りなければ「MPが足りない」を表示）
+	if (!UseMp(RECRUIT_MP_COST))
+	{
+		recruitMpShortCounter = RECRUIT_MP_SHORT_FRAME;
+		return;
+	}
+
+	recruitEnemyId = lockOnEnemyId;
+	ChangeState(STATE::Recruit);
+}
+
+void Player::RecruitStart(void)
+{
+	recruitStep = RECRUIT_STEP::Mash;
+	recruitGauge = 0.0f;
+	recruitTimer = 0.0f;
+	recruitQuestion = 0;
+	recruitChoice = 0;
+	recruitTalks = nullptr;
+
+	//その場で止まって敵の方を向く
+	velocity = Vector3();
+	FaceLockOnEnemy();
+	AnimePlay(ANIME_TYPE::Idle);
+
+	EnemyBase* enemy = findEnemy ? findEnemy(recruitEnemyId) : nullptr;
+	if (enemy == nullptr) { return; }
+
+	//敵の種類ごとの会話を取得
+	recruitTalks = &RecruitTalkMng::GetIns().Get(enemy->GetEnemyName());
+
+	//一閃と同じく、すべての敵を止めて、プレイヤーと対象の敵だけを描画する
+	if (freezeAllEnemies) { freezeAllEnemies(true); }
+	ActorBase::SetDrawFocus({ this, enemy });
+
+	//カメラ：プレイヤーの斜め後ろから、敵とプレイヤーが同時に映る画角
+	Vector3 toEnemy = enemy->GetTrans().pos - trans.pos;
+	toEnemy.y = 0.0f;
+	const float enemyDist = toEnemy.Length();
+	if (enemyDist <= 0.000001f) { return; }
+	toEnemy.Normalize();
+
+	const Vector3 right(toEnemy.z, 0.0f, -toEnemy.x);
+	const Vector3 camPos = trans.pos
+		- toEnemy * RECRUIT_CAM_BACK
+		- right * RECRUIT_CAM_SIDE
+		+ Vector3::Yonly(RECRUIT_CAM_HEIGHT);
+	const Vector3 lookPos = trans.pos
+		+ toEnemy * (enemyDist * RECRUIT_CAM_LOOK_RATE)
+		+ Vector3::Yonly(RECRUIT_CAM_LOOK_HEIGHT);
+
+	CurrentCamera::Get().StartEvent(new FixedCameraEvent(camPos, lookPos, Deg2Rad(RECRUIT_CAM_FOV)));
+}
+
+void Player::RecruitUpdate(void)
+{
+	switch (recruitStep)
+	{
+	case RECRUIT_STEP::Mash:	RecruitMashUpdate();	break;
+	case RECRUIT_STEP::Talk:	RecruitTalkUpdate();	break;
+	case RECRUIT_STEP::Vanish:
+	{
+		//敵が消え終わったら待機へ
+		const EnemyBase* enemy = findEnemy ? findEnemy(recruitEnemyId) : nullptr;
+		if (enemy == nullptr || enemy->IsDieEnd()) { ChangeState(STATE::Idle); }
+		break;
+	}
+	default:
+		//対象がいないなど、始められなかった場合は待機へ
+		ChangeState(STATE::Idle);
+		break;
+	}
+}
+
+void Player::RecruitMashUpdate(void)
+{
+	//スローに関係なく実フレームで数える
+	recruitTimer += 1.0f;
+
+	//押すたびに溜まり、放っておくと少しずつ減る
+	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruit).down) { recruitGauge += 1.0f; }
+	recruitGauge = (std::max)(recruitGauge - RECRUIT_MASH_DECAY, 0.0f);
+
+	//満タンになったら会話へ
+	if (recruitGauge >= RECRUIT_MASH_MAX)
+	{
+		recruitGauge = RECRUIT_MASH_MAX;
+
+		//会話が登録されていない敵は、連打だけで成功
+		if (recruitTalks == nullptr || recruitTalks->empty()) { RecruitSuccess(); return; }
+
+		recruitStep = RECRUIT_STEP::Talk;
+		recruitQuestion = 0;
+		recruitChoice = 0;
+		return;
+	}
+
+	//時間切れは失敗
+	if (recruitTimer >= RECRUIT_MASH_TIME) { RecruitFail(); }
+}
+
+void Player::RecruitTalkUpdate(void)
+{
+	const RecruitTalk* talk = GetRecruitTalk();
+	if (talk == nullptr) { RecruitFail(); return; }
+
+	//上下で選択肢を選ぶ（端は反対側へ回る）
+	const int choiceMax = RecruitTalkManager::CHOICE_MAX;
+	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitUp).down) { recruitChoice = (recruitChoice + choiceMax - 1) % choiceMax; }
+	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitDown).down) { recruitChoice = (recruitChoice + 1) % choiceMax; }
+
+	//決定
+	if (!Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruit).down) { return; }
+
+	//正解ならその時点で成功
+	if (recruitChoice == talk->answer) { RecruitSuccess(); return; }
+
+	//外れたら次の質問へ。2問とも外れたら失敗
+	++recruitQuestion;
+	recruitChoice = 0;
+
+	const int talkMax = (std::min)(RECRUIT_TALK_MAX, static_cast<int>(recruitTalks->size()));
+	if (recruitQuestion >= talkMax) { RecruitFail(); }
+}
+
+void Player::RecruitSuccess(void)
+{
+	//敵は光って消える（倒した扱い）
+	if (EnemyBase* enemy = findEnemy ? findEnemy(recruitEnemyId) : nullptr)
+	{
+		enemy->RecruitSuccess();
+
+		//お友達の一覧に追加
+		if (onRecruited) { onRecruited(enemy->GetEnemyName()); }
+	}
+
+	//消え終わるまで待つ
+	recruitStep = RECRUIT_STEP::Vanish;
+}
+
+void Player::RecruitFail(void)
+{
+	//敵の怯み値が全回復し、しばらく説得できない（MPは戻らない）
+	if (EnemyBase* enemy = findEnemy ? findEnemy(recruitEnemyId) : nullptr) { enemy->RecruitFail(); }
+	recruitCoolTime = RECRUIT_COOL_TIME;
+
+	ChangeState(STATE::Idle);
+}
+
+void Player::RecruitRelease(void)
+{
+	//止めていたすべての敵を再開
+	if (freezeAllEnemies) { freezeAllEnemies(false); }
+
+	//描画とカメラを元に戻す
+	ActorBase::ClearDrawFocus();
+	CurrentCamera::Get().EndEvent();
+
+	recruitStep = RECRUIT_STEP::None;
+	recruitEnemyId = EnemyBase::INVALID_ID;
+	recruitTalks = nullptr;
+}
+
+#pragma endregion

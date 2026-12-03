@@ -67,6 +67,8 @@ public:
 		GunBullet,				// ’eŠÛ
 		GunBulletEmpty,			// ‹ó’e
 
+		Shadow,					// ŠÛ‰e
+
 
 		Max
 	};
@@ -133,6 +135,8 @@ private:
 		"Data/Image/Gun/Aim.png",						// GunAim
 		"Data/Image/Gun/Bullet.png",					// Bullet
 		"Data/Image/Gun/Bullet_Empty.png",				// GunBulletEmpty
+
+		"Data/Image/Shadow.png",						// Shadow
 
 	};
 };

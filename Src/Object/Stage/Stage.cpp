@@ -7,9 +7,9 @@ Stage::Stage()
 
 void Stage::Load(void)
 {
-	//ƒ‚ƒfƒ‹“Ç‚İ‚İw
+	//ƒ‚ƒfƒ‹“Ç‚İ‚İ
 	trans.LoadModel("Stage/Stage2");
-	trans.pos = Vector3( 0,-100,0 );
+	trans.pos = Vector3( 0,-150,0 );
 	trans.scale = 3.0f;
 
 	//•`‰æON

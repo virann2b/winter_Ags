@@ -4,6 +4,8 @@
 
 #include <functional>
 
+#include "../../Manager/Recruit/RecruitTalkManager.h"
+
 
 #include "Wepon/Sword/Sword.h"
 
@@ -50,6 +52,9 @@ public:
 	//カメラ切り替え時の暗転を開始する関数を設定
 	void SetBlackout(std::function<void(void)> func) { startBlackout = func; }
 
+	//説得に成功したときに呼ぶ関数を設定（お友達の一覧に追加する）
+	void SetOnRecruited(std::function<void(const std::string&)> func) { onRecruited = func; }
+
 	//銃を構えているか
 	bool IsAiming(void) const;
 
@@ -66,6 +71,37 @@ public:
 
 	//銃の情報取得
 	const Gun& GetGun(void) const { return *gun; }
+
+#pragma region 説得（UIからの参照用）
+
+	//説得の段階
+	enum class RECRUIT_STEP
+	{
+		None = -1,
+
+		Mash,		//連打
+		Talk,		//会話
+		Vanish,		//成功：敵が消えるのを待つ
+
+		Max
+	};
+
+	//説得の段階を取得
+	RECRUIT_STEP GetRecruitStep(void) const { return recruitStep; }
+	//連打ゲージの溜まり具合（0～1）
+	float GetRecruitGaugeRate(void) const { return recruitGauge / RECRUIT_MASH_MAX; }
+	//連打の残り時間の割合（1～0）
+	float GetRecruitTimeRate(void) const { return 1.0f - recruitTimer / RECRUIT_MASH_TIME; }
+	//今の質問（会話中でなければnullptr）
+	const RecruitTalk* GetRecruitTalk(void) const;
+	//選んでいる選択肢の番号（0～2）
+	int GetRecruitChoice(void) const { return recruitChoice; }
+	//「MPが足りない」を表示する間か
+	bool IsRecruitMpShort(void) const { return recruitMpShortCounter > 0.0f; }
+	//ロックオン中の敵を説得できるか（MP以外の条件。発動アイコンの表示用）
+	bool CanRecruitLockOn(void) const;
+
+#pragma endregion
 
 private:
 
@@ -94,6 +130,8 @@ private:
 		Gun,			//銃
 
 		BreakFinish,	//必殺技（一閃）
+
+		Recruit,		//説得
 
 		Max
 	};
@@ -328,6 +366,28 @@ private:
 
 #pragma endregion
 
+#pragma region 説得
+
+	static constexpr int   RECRUIT_SKILL_SLOT = 1;			//説得に使うスキル枠（スキル2：Aボタンの位置）
+	static constexpr int   RECRUIT_MP_COST = 20;			//消費MP
+	static constexpr float RECRUIT_RANGE = 300.0f;			//説得できる距離
+	static constexpr float RECRUIT_MASH_MAX = 15.0f;		//会話に進む連打数
+	static constexpr float RECRUIT_MASH_DECAY = 0.04f;		//連打ゲージが1フレームで減る量
+	static constexpr float RECRUIT_MASH_TIME = 300.0f;		//連打の制限時間（5秒）
+	static constexpr int   RECRUIT_TALK_MAX = 2;			//質問の最大数
+	static constexpr float RECRUIT_COOL_TIME = 600.0f;		//失敗後に説得できない時間（10秒）
+	static constexpr float RECRUIT_MP_SHORT_FRAME = 90.0f;	//「MPが足りない」を表示する時間
+
+	//説得中のカメラ（プレイヤーの斜め後ろから敵とプレイヤーを映す）
+	static constexpr float RECRUIT_CAM_BACK = 300.0f;		//プレイヤーから後方への距離
+	static constexpr float RECRUIT_CAM_SIDE = 150.0f;		//横へのずらし
+	static constexpr float RECRUIT_CAM_HEIGHT = 150.0f;		//高さ
+	static constexpr float RECRUIT_CAM_LOOK_RATE = 0.6f;	//プレイヤー→敵のどのあたりを見るか（0：プレイヤー、1：敵）
+	static constexpr float RECRUIT_CAM_LOOK_HEIGHT = 100.0f;//見る高さ
+	static constexpr float RECRUIT_CAM_FOV = 60.0f;			//視野角（度）
+
+#pragma endregion
+
 #pragma region 空中攻撃
 
 	//プレイヤーからの高さ
@@ -366,6 +426,8 @@ private:
 	std::function<void(bool)> freezeAllEnemies;
 	//カメラ切り替え時の暗転を開始する関数ポインタ
 	std::function<void(void)> startBlackout;
+	//説得に成功したときに呼ぶ関数ポインタ（引数：敵の種類名）
+	std::function<void(const std::string&)> onRecruited;
 
 	//武器切り替え
 	bool swordIsActive;
@@ -397,6 +459,25 @@ private:
 	Vector3 finishEnemyOrigin;
 	//一閃のためにステージ中心へ移しているか
 	bool isFinishMoved_;
+
+	//説得の対象の敵
+	int recruitEnemyId = -1;
+	//説得の段階
+	RECRUIT_STEP recruitStep = RECRUIT_STEP::None;
+	//連打ゲージ
+	float recruitGauge = 0.0f;
+	//連打の経過時間
+	float recruitTimer = 0.0f;
+	//今の質問の番号
+	int recruitQuestion = 0;
+	//選んでいる選択肢
+	int recruitChoice = 0;
+	//対象の敵の会話一覧
+	const std::vector<RecruitTalk>* recruitTalks = nullptr;
+	//失敗後に説得できない残り時間
+	float recruitCoolTime = 0.0f;
+	//「MPが足りない」の表示残り時間
+	float recruitMpShortCounter = 0.0f;
 
 #pragma endregion
 
@@ -432,6 +513,27 @@ private:
 
 	//一閃の後、ステージ中心から元の場所へ戻す
 	void RestoreFinishPosition(void);
+
+#pragma region 説得
+
+	//説得の発動（条件を満たしていれば説得状態へ）
+	void TryStartRecruit(void);
+	//説得開始（敵を止める・描画を絞る・カメラ固定）
+	void RecruitStart(void);
+	//説得の更新（連打 → 会話 → 結果）
+	void RecruitUpdate(void);
+	//連打の更新
+	void RecruitMashUpdate(void);
+	//会話の更新
+	void RecruitTalkUpdate(void);
+	//説得成功
+	void RecruitSuccess(void);
+	//説得失敗
+	void RecruitFail(void);
+	//説得の後始末（途中で抜けた場合も）
+	void RecruitRelease(void);
+
+#pragma endregion
 
 	// ステート切り替え時の処理
 	void OnChangeState(int prevState, int nextState) override;

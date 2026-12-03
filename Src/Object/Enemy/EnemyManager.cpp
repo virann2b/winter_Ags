@@ -108,6 +108,40 @@ void EnemyManager::SetTargetPos(const Vector3* pos)
 }
 
 
+void EnemyManager::SubUpdate(void)
+{
+	if (targetPos == nullptr) { return; }
+
+	//¢Š«’†‚Ì‚¨—F’B
+	const std::vector<const EnemyBase*> friends = findFriends ? findFriends() : std::vector<const EnemyBase*>();
+
+	//…•½‚Ì‹——£‚Ì2æ
+	auto distSq = [](const Vector3& a, const Vector3& b)
+	{
+		const float dx = a.x - b.x;
+		const float dz = a.z - b.z;
+		return dx * dx + dz * dz;
+	};
+
+	for (EnemyBase* enemy : enemies)
+	{
+		if (enemy == nullptr || enemy->IsDead()) { continue; }
+
+		//ƒvƒŒƒCƒ„[‚Æ‚¨—F’B‚Ì‚¤‚¿‹ß‚¢‚Ù‚¤‚ğ‘_‚¤
+		const Vector3& pos = enemy->GetTrans().pos;
+		const Vector3* nearest = targetPos;
+		float minDistSq = distSq(pos, *targetPos);
+
+		for (const EnemyBase* f : friends)
+		{
+			const float d = distSq(pos, f->GetTrans().pos);
+			if (d < minDistSq) { minDistSq = d; nearest = &f->GetTrans().pos; }
+		}
+
+		enemy->SetTargetPos(nearest);
+	}
+}
+
 void EnemyManager::SetAllFinishFreeze(bool isStop)
 {
 	for (EnemyBase* enemy : enemies)

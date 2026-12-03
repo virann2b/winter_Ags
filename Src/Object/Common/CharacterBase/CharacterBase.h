@@ -99,6 +99,16 @@ private:
 	void BaseUpdate(void) override final;
 	// キャラクターベース固有の解放処理
 	void BaseRelease(void) override final;
+	// キャラクターベース固有の描画処理（丸影）
+	void BaseDraw(void) override final;
+
+	// 丸影の描画
+	void DrawShadow(void);
+
+	// 丸影を落とす地面の高さ（空中では最後に接地した高さを使う）
+	float shadowGroundY = 0.0f;
+	// 丸影の地面の高さを一度でも設定したか
+	bool isShadowGroundSet_ = false;
 
 protected:
 
@@ -118,6 +128,28 @@ protected:
 
 	//被弾後の無敵時間
 	float invincibleCounter;
+
+#pragma region 丸影
+
+	static constexpr float DEFAULT_SHADOW_SIZE = 150.0f;	// 丸影の直径（初期値）
+	static constexpr int SHADOW_ALPHA = 160;				// 丸影の濃さ（0～255）
+	static constexpr float SHADOW_OFFSET_Y = 1.0f;			// 地面とのちらつき防止で少し浮かせる高さ
+	static constexpr float SHADOW_FADE_HEIGHT = 500.0f;		// この高さまで離れると一番小さく・薄くなる
+	static constexpr float SHADOW_MIN_RATE = 0.4f;			// 離れたときの最小の大きさ・濃さの割合
+
+	// 丸影の直径
+	float shadowSize = DEFAULT_SHADOW_SIZE;
+
+	// 丸影の直径を設定（キャラの大きさに合わせて派生先で設定）
+	void SetShadowSize(float size) { shadowSize = size; }
+
+	// 丸影を落とす足元の高さ（キャラ中心からの差。コライダーの下端に合わせて派生先で設定）
+	float shadowFootY = 0.0f;
+
+	// 丸影を落とす足元の高さを設定
+	void SetShadowFootY(float offsetY) { shadowFootY = offsetY; }
+
+#pragma endregion
 
 #pragma region ステート管理関数
 

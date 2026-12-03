@@ -110,7 +110,8 @@ bool SkillBase::IsTarget(COLLIDER_TAG otherTag) const
 		return otherTag == COLLIDER_TAG::Enemy;
 
 	case SKILL_USER::Enemy:
-		return otherTag == COLLIDER_TAG::Player;
+		//敵のスキルはプレイヤーとお友達に当たる
+		return otherTag == COLLIDER_TAG::Player || otherTag == COLLIDER_TAG::Friend;
 
 	default:
 		return false;

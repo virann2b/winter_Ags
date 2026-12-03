@@ -15,12 +15,15 @@
 
 #include <DxLib.h>
 
-EnemyBase::EnemyBase(const Vector3& initPos)
+EnemyBase::EnemyBase(const Vector3& initPos, bool isFriend)
 	:
 	CharacterBase("Data/Parameter/Enemy/"),
 	initPos(initPos),
 	attackCoolTime(0.0f)
 {
+	//お友達か（Loadでコライダーのタグなどを決める前に必要）
+	isFriend_ = isFriend;
+
 	//初期耐性
 	resistTable.fill(ELEMENT_RESIST::Normal);
 }
@@ -30,13 +33,12 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 
 	COLLIDER_TAG otherTag = other.GetTag();
 
-	//プレイヤーの攻撃以外は無視
-	if (otherTag != COLLIDER_TAG::PlayerSword &&
-		otherTag != COLLIDER_TAG::PlayerLargeAttack &&
-		otherTag != COLLIDER_TAG::PlayerSkill)
-	{
-		return;
-	}
+	//お友達は敵の攻撃だけ、敵はプレイヤー側（お友達を含む）の攻撃だけ受ける
+	const bool isAttack_ = isFriend_
+		? (otherTag == COLLIDER_TAG::Enemy_ChilbiPunch || otherTag == COLLIDER_TAG::EnemySkill)
+		: (otherTag == COLLIDER_TAG::PlayerSword || otherTag == COLLIDER_TAG::PlayerLargeAttack ||
+		   otherTag == COLLIDER_TAG::PlayerSkill || otherTag == COLLIDER_TAG::FriendPunch);
+	if (!isAttack_) { return; }
 
 	//同じ攻撃は１回以上当たらない
 	auto it = lastHitSerial.find(&other);
@@ -58,7 +60,7 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	}
 
 	//スキルは着弾エフェクトをスキル側で出すので、共通のヒットは出さない
-	if (otherTag != COLLIDER_TAG::PlayerSkill) { Eff::GetIns().Play(Eff::EFFECT_TAG::Hit, trans.pos + hitEffectPos); }
+	if (otherTag != COLLIDER_TAG::PlayerSkill && otherTag != COLLIDER_TAG::EnemySkill) { Eff::GetIns().Play(Eff::EFFECT_TAG::Hit, trans.pos + hitEffectPos); }
 	
 	//ダメージ処理
 	TakeDamage(WeakDamage(other.GetDamage()));
@@ -68,6 +70,14 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 
 	// 最後に受けた攻撃の属性取得
 	lastHitElement = other.GetElement();
+
+	//お友達は怯み・弱点の処理をせず、倒れたら光って消える
+	if (isFriend_)
+	{
+		if (IsDead()) { StartVanish(); }
+		else { OnHit(); }
+		return;
+	}
 
 	//攻撃被弾時の処理
 	if (IsDead()) 
@@ -267,8 +277,9 @@ void EnemyBase::SubInit(void)
 	//敵専用初期化
 	EnemyInit();
 
-	//出現演出開始
-	StartSpawn();
+	//出現演出開始（お友達は召喚されるまで隠しておく）
+	if (isFriend_) { FriendHide(); }
+	else { StartSpawn(); }
 }
 
 
@@ -276,6 +287,9 @@ void EnemyBase::SubUpdate(void)
 {
 	//出現演出更新
 	UpdateSpawn();
+
+	//仲間になって消える演出の更新
+	UpdateRecruitVanish();
 
 	//無敵時間の更新
 	if (invincibleCounter > 0.0f)
@@ -321,6 +335,17 @@ void EnemyBase::StartWeakGlow(ELEMENT element)
 void EnemyBase::UpdateWeakGlow(void)
 {
 	if (weakGlowShader == nullptr) { return; }
+
+	//仲間になって消えていく間は白く光らせながら透明にする（出現演出の逆）
+	if (isRecruited_)
+	{
+		const float rate = (recruitVanishCounter - RECRUIT_HIDE_FRAME) / (RECRUIT_VANISH_FRAME - RECRUIT_HIDE_FRAME);
+		const float alpha = std::clamp(rate, 0.0f, 1.0f);
+
+		weakGlowShader->SetGlow(Vector3(1.0f, 1.0f, 1.0f), 1.0f - alpha);
+		weakGlowShader->SetAlpha(alpha);
+		return;
+	}
 
 	//当てた瞬間の強い光を少しずつ弱める
 	if (weakGlowFlash > 0.0f)
@@ -417,6 +442,9 @@ bool EnemyBase::TryUseSkill(void)
 	const Vector3 dir = GetDirectionToTarget();
 	if (dir != 0.0f) { trans.SetRotation(Quaternion::FromRotationY(atan2f(dir.x, dir.z))); }
 
+	//お友達のスキルはプレイヤーのMPを使う（足りなければ使わない）
+	if (useMpFunc && !useMpFunc(use->skill->GetMpCost())) { return false; }
+
 	if (!use->skill->Activate()) { return false; }
 
 	use->coolCount = use->coolTime;
@@ -468,7 +496,7 @@ int EnemyBase::WeakDamage(int damage) const
 void EnemyBase::StartSpawn(void)
 {
 	//出現演出カウントをリセット
-	spawnCounter = SHAKE_FRAME;
+	spawnCounter = SPAWN_FRAME;
 
 	//出現エフェクトを再生
 	if (!Eff::GetIns().IsPlaying(spawnEffectHandle))
@@ -600,3 +628,102 @@ void EnemyBase::TakeFinishDamage(int damage)
 		StartShake();
 	}
 }
+
+#pragma region 説得
+
+bool EnemyBase::CanRecruit(void) const
+{
+	if (IsDead() || isRecruited_ || IsSpawning()) { return false; }
+
+	//HPが半分以下
+	return status.hp * 2 <= status.maxHp;
+}
+
+void EnemyBase::RecruitSuccess(void)
+{
+	//死亡アニメーションなしで倒れた扱い
+	status.hp = 0;
+
+	//光って消える
+	StartVanish();
+}
+
+void EnemyBase::StartVanish(void)
+{
+	//仲間フラグ
+	isRecruited_ = true;
+
+	//当たり判定・重力止める
+	SetJudgeFlg(false);
+	SetGravityFlg(false);
+	velocity = Vector3();
+
+	//光って消える演出開始
+	recruitVanishCounter = RECRUIT_VANISH_FRAME;
+	Eff::GetIns().Play(Eff::EFFECT_TAG::EnemySpawn, trans.pos);
+}
+
+void EnemyBase::RecruitFail(void)
+{
+	//怯み値を全回復
+	stagger = staggerMax;
+	staggerWaitCounter = 0.0f;
+}
+
+void EnemyBase::UpdateRecruitVanish(void)
+{
+	if (!isRecruited_ || isDieEnd_) { return; }
+
+	recruitVanishCounter -= TimeScale::Get();
+
+	//演出が終わったら画面から消す
+	if (recruitVanishCounter <= 0.0f)
+	{
+		recruitVanishCounter = 0.0f;
+		DieEnd();
+	}
+}
+
+#pragma endregion
+
+#pragma region お友達
+
+void EnemyBase::FriendAppear(const Vector3& pos, int hp)
+{
+	isFriendActive_ = true;
+
+	//前に消えたときの状態を戻す
+	isRecruited_ = false;
+	isDieEnd_ = false;
+	recruitVanishCounter = 0.0f;
+	if (weakGlowShader) { weakGlowShader->SetAlpha(1.0f); }
+
+	//指定の位置に置く
+	trans.pos = pos;
+	velocity = Vector3();
+
+	//初召喚の場合はHPはMAXの状態で、取り消した場合はそのHPを引き継ぐ
+	status.hp = (hp < 0) ? status.maxHp : (std::min)(hp, status.maxHp);
+
+	//表示・当たり判定・重力ON
+	SetIsDraw(true);
+	SetJudgeFlg(true);
+	SetGravityFlg(true);
+
+	//待機から始めて、出現演出（終わるまで行動しない）
+	EnemyInit();
+	StartSpawn();
+}
+
+void EnemyBase::FriendHide(void)
+{
+	isFriendActive_ = false;
+
+	//画面から隠して当たり判定・重力も止める（隠れている間に落ち続けないように）
+	SetIsDraw(false);
+	SetJudgeFlg(false);
+	SetGravityFlg(false);
+	velocity = Vector3();
+}
+
+#pragma endregion

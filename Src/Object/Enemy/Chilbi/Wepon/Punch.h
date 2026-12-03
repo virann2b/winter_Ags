@@ -7,7 +7,8 @@ class Punch : public ActorBase
 {
 public:
 
-	Punch(const Transform& chilbiTrans);
+	//isFriend：お友達のパンチ（敵に当たる）ならtrue
+	Punch(const Transform& chilbiTrans, bool isFriend = false);
 
 	~Punch() override = default;
 
@@ -28,6 +29,12 @@ private:
 
 	// プレイヤーのモデル制御情報の参照
 	const Transform& chilbiTrans;
+
+	//お友達のパンチか
+	bool isFriend_;
+
+	//パンチのコライダー（1回の攻撃ごとに通し番号を進める）
+	SphereCollider* punchColl;
 
 	void SubUpdate(void) override;
 	//void SubDraw(void)override;

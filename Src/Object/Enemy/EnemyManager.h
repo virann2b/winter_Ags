@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <functional>
 
 #include "../Common/ActorBase/ActorBase.h"
 
@@ -40,6 +41,9 @@ public:
 	//必殺技の演出中、すべての敵を止める（true）・再開する（false）
 	void SetAllFinishFreeze(bool isStop);
 
+	//召喚中のお友達を取得する関数を設定（敵はプレイヤーとお友達の近いほうを狙う）
+	void SetFriendFinder(std::function<std::vector<const EnemyBase*>(void)> finder) { findFriends = finder; }
+
 private:
 
 	//敵の種類・座標を指定して敵を生成する
@@ -51,5 +55,11 @@ private:
 	int nextId = 0;
 
 	const Vector3* targetPos = nullptr;
+
+	//召喚中のお友達を取得する関数
+	std::function<std::vector<const EnemyBase*>(void)> findFriends;
+
+	//毎フレーム、敵ごとに狙う相手（プレイヤーかお友達の近いほう）を決める
+	void SubUpdate(void) override;
 };
 

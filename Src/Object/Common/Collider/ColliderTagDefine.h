@@ -32,4 +32,7 @@ enum class COLLIDER_TAG
 	Stage,
 
 	DebugObject,
+
+	Friend,			//お友達の体（プレイヤー系）
+	FriendPunch,	//お友達のパンチ（プレイヤー系）
 };
