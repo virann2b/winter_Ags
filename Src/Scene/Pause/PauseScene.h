@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "../SceneBase.h"
 
 class FriendManager;
@@ -21,6 +23,8 @@ private:
 
 		Friend,		//お友達
 
+		Control,	//操作説明
+
 		Title,		//タイトル
 
 		Max
@@ -30,7 +34,24 @@ private:
 	enum class MODE
 	{
 		Main,		//メインの項目
-		Friend,		//お友達の一覧
+		Slot,		//お友達の枠の一覧
+		Friend,		//枠に呼ぶお友達の一覧
+		Control,	//操作説明
+	};
+
+	//お友達の一覧の行の種類
+	enum class FRIEND_LINE
+	{
+		Friend,		//お友達
+		Clear,		//この枠を空ける
+		Back,		//戻る
+	};
+
+	//お友達の一覧の1行
+	struct FriendLine
+	{
+		FRIEND_LINE type;	//行の種類
+		int index;			//お友達の番号（お友達の行のみ）
 	};
 
 #pragma region 主要関数再定義
@@ -68,6 +89,12 @@ private:
 	static constexpr int FRIEND_LEFT = 400;
 	static constexpr int FRIEND_TOP = 200;
 
+	//操作説明の列の左端（操作・キーボードとマウス・コントローラー）
+	static constexpr int CONTROL_COL_X[3] = { 200, 520, 940 };
+	//操作説明の1行目の上端・行の間隔
+	static constexpr int CONTROL_TOP = 120;
+	static constexpr int CONTROL_LINE_SPACE = 42;
+
 	//色
 	static constexpr unsigned int COLOR_SELECT = 0xffff00;	//選択中
 	static constexpr unsigned int COLOR_NORMAL = 0xffffff;	//通常
@@ -81,7 +108,10 @@ private:
 	//今の画面
 	MODE mode;
 
-	//お友達の一覧で選択中の行（お友達の数の次は「戻る」）
+	//枠の一覧で選択中の行（枠の数の次は「戻る」）
+	int slotSelect;
+
+	//お友達の一覧で選択中の行
 	int friendSelect;
 
 	//お友達の管理
@@ -91,7 +121,21 @@ private:
 	void UpdateMain(void);
 	void DrawMain(void) const;
 
+	//枠の一覧の更新・描画
+	void UpdateSlot(void);
+	void DrawSlot(void) const;
+
 	//お友達の一覧の更新・描画
 	void UpdateFriend(void);
 	void DrawFriend(void) const;
+
+	//操作説明の更新・描画
+	void UpdateControl(void);
+	void DrawControl(void) const;
+
+	//お友達の一覧の行を作る（お友達・この枠を空ける・戻る）
+	std::vector<FriendLine> MakeFriendLines(void) const;
+
+	//お友達1体分の表示（名前・HP）
+	void MakeFriendText(int index, char* text, int size) const;
 };

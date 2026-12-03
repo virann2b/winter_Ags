@@ -20,7 +20,7 @@ public:
 		std::string name;		//種類名（"Chilbi"など）
 		int hp = -1;			//今のHP（-1は満タン）
 		bool isLost_ = false;	//HPが0になっていなくなったか
-		int body = -1;			//召喚中の本体の番号（-1は召喚していない）
+		int body = -1;			//召喚中の枠（＝本体）の番号（-1は召喚していない）
 	};
 
 	FriendManager(void);
@@ -32,16 +32,25 @@ public:
 	//お友達を一覧に追加（説得成功時）
 	void AddFriend(const std::string& name);
 
-	//召喚（成功したらtrue）
+	//召喚（空いている枠に呼ぶ。成功したらtrue）
 	bool Summon(int index);
+	//指定の枠に召喚（枠に別のお友達がいれば戻してから呼ぶ。成功したらtrue）
+	bool SummonToSlot(int slot, int index);
+	//指定の枠を空ける（いたお友達のHPは一覧に残す）
+	bool ClearSlot(int slot);
+	//指定の枠にいるお友達の番号（いなければ-1）
+	int GetSlotFriend(int slot) const;
 	//召喚の取り消し（HPは一覧に残す）
 	bool Dismiss(int index);
 	//召喚中か
 	bool IsSummoned(int index) const;
 	//お友達の最大HP（一覧の表示用）
 	int GetFriendMaxHp(void) const;
-	//同時に出せる数
-	static constexpr int GetSummonMax(void) { return SUMMON_MAX; }
+	//枠の数（同時に出せる数）
+	static constexpr int GetSlotMax(void) { return BODY_MAX; }
+
+	//表示用の名前（種類名 "Chilbi" → "チルビー"）
+	static const char* GetDisplayName(const std::string& name);
 
 	//捕まえたお友達の一覧
 	const std::vector<FriendData>& GetFriends(void) const { return friends; }
@@ -68,11 +77,9 @@ private:
 
 #pragma region 定数
 
-	//事前に作っておく本体の数（同時に出せる最大）
+	//枠の数（事前に作っておく本体の数・同時に出せる数。枠iには本体iを使う）
 	static constexpr int BODY_MAX = 2;
-	//今、同時に出せる数
-	static constexpr int SUMMON_MAX = 1;
-	//プレイヤーの横に出す距離
+	//プレイヤーの横に出す距離（枠1は右、枠2は左）
 	static constexpr float SUMMON_SIDE = 150.0f;
 
 #pragma endregion
@@ -94,6 +101,4 @@ private:
 
 	//お友達が狙う敵（ロックオン中の敵、いなければ近い敵）
 	const EnemyBase* FindTarget(const EnemyBase& body) const;
-	//召喚中の数
-	int CountSummoned(void) const;
 };

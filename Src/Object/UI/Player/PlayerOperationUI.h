@@ -27,10 +27,10 @@ private:
 	static constexpr int DRAW_SIZE = 300;
 
 	// 各スロットの丸の中心
-	// 並びはスキルスロットの番号順・操作のキーに合わせて並べる
-	// Y, X, B, A
-	static constexpr int SLOT_CENTER_X[4] = { 150,  55, 245, 150 };
-	static constexpr int SLOT_CENTER_Y[4] = { 55, 150, 150, 245 };
+	// 並びはスキルスロットの番号順・入力（PlayerSkill1～4）のボタンに合わせる
+	// Y, A, B, X
+	static constexpr int SLOT_CENTER_X[4] = { 150, 150, 245,  55 };
+	static constexpr int SLOT_CENTER_Y[4] = {  55, 245, 150, 150 };
 	// 丸の中に描くアイコンの大きさ
 	static constexpr int ICON_SIZE = 68;
 

@@ -35,25 +35,64 @@ void FriendManager::AddFriend(const std::string& name)
 
 bool FriendManager::Summon(int index)
 {
+	//空いている枠に呼ぶ
+	for (int slot = 0; slot < BODY_MAX; ++slot)
+	{
+		if (GetSlotFriend(slot) < 0) { return SummonToSlot(slot, index); }
+	}
+	return false;
+}
+
+bool FriendManager::SummonToSlot(int slot, int index)
+{
+	if (slot < 0 || slot >= BODY_MAX || bodies[slot] == nullptr) { return false; }
 	if (index < 0 || index >= (int)friends.size() || playerPos == nullptr) { return false; }
 
 	FriendData& data = friends[index];
 
-	//いなくなった・召喚中・同時に出せる数に達しているなら呼べない
-	if (data.isLost_ || data.body >= 0 || CountSummoned() >= SUMMON_MAX) { return false; }
+	//いなくなったお友達は呼べない
+	if (data.isLost_) { return false; }
 
-	//空いている本体を探す
-	for (int i = 0; i < BODY_MAX; ++i)
+	//すでにこの枠にいるなら何もしない
+	if (data.body == slot) { return true; }
+
+	//ほかの枠で召喚中なら呼べない（同じお友達が2つの枠に入らないように）
+	if (data.body >= 0) { return false; }
+
+	//枠に別のお友達がいれば戻してから呼ぶ（HPは引き継ぐ）
+	ClearSlot(slot);
+
+	//プレイヤーの横に出す（枠1は右、枠2は左）
+	const float side = (slot == 0) ? SUMMON_SIDE : -SUMMON_SIDE;
+	const Vector3 pos = *playerPos + Vector3(side, 0.0f, 0.0f);
+	bodies[slot]->FriendAppear(pos, data.hp);
+	data.body = slot;
+	return true;
+}
+
+bool FriendManager::ClearSlot(int slot)
+{
+	const int index = GetSlotFriend(slot);
+	if (index < 0) { return false; }
+
+	return Dismiss(index);
+}
+
+int FriendManager::GetSlotFriend(int slot) const
+{
+	for (int i = 0; i < (int)friends.size(); ++i)
 	{
-		if (bodies[i] == nullptr || bodies[i]->IsFriendActive()) { continue; }
-
-		//プレイヤーの横に出す
-		const Vector3 pos = *playerPos + Vector3(SUMMON_SIDE, 0.0f, 0.0f);
-		bodies[i]->FriendAppear(pos, data.hp);
-		data.body = i;
-		return true;
+		if (friends[i].body == slot) { return i; }
 	}
-	return false;
+	return -1;
+}
+
+const char* FriendManager::GetDisplayName(const std::string& name)
+{
+	//種類名と表示名の対応（敵が増えたらここに足す）
+	if (name == "Chilbi") { return "チルビー"; }
+
+	return name.c_str();
 }
 
 bool FriendManager::Dismiss(int index)
@@ -167,14 +206,4 @@ const EnemyBase* FriendManager::FindTarget(const EnemyBase& body) const
 		if (nearest == nullptr || d < minDistSq) { nearest = enemy; minDistSq = d; }
 	}
 	return nearest;
-}
-
-int FriendManager::CountSummoned(void) const
-{
-	int count = 0;
-	for (const FriendData& data : friends)
-	{
-		if (data.body >= 0) { ++count; }
-	}
-	return count;
 }

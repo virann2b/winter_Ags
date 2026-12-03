@@ -330,7 +330,7 @@ private:
 	
 #pragma region 必殺技（一閃)
 
-	//一閃を始める位置（敵からの距離）
+	//一閃を始める位置
 	static constexpr float FINISH_START_DIST = 600.0f;			//一閃を始める位置（敵からの距離）	
 	static constexpr float FINISH_PASS_DIST = 400.0f;			//敵の背後に抜ける距離
 	static constexpr int   FINISH_DAMAGE = 30;					//ダメージ
@@ -350,18 +350,17 @@ private:
 	static constexpr float FINISH_RETURN_MAX_FRAME = 90.0f;		//最大で待つフレーム数（保険）
 
 	//一閃：移動中のカメラ
-	//（プレイヤーの斜め後ろから敵とプレイヤーを映す）
 	static constexpr float FINISH_PASS_CAM_BACK = 350.0f;		//プレイヤーから後方への距離
 	static constexpr float FINISH_PASS_CAM_SIDE = 200.0f;		//横へのずらし（プレイヤーが画面右に来る向き）
 	static constexpr float FINISH_PASS_CAM_HEIGHT = 150.0f;		//高さ
-	static constexpr float FINISH_PASS_LOOK_RATE = 0.6f;		//プレイヤー→敵のどのあたりを見るか（0：プレイヤー、1：敵）
+	static constexpr float FINISH_PASS_LOOK_RATE = 0.6f;		//プレイヤー→敵のどのあたりを見るか
 	static constexpr float FINISH_PASS_LOOK_HEIGHT = 100.0f;	//見る高さ
 	static constexpr float FINISH_PASS_CAM_FOV = 60.0f;			//視野角（度）
 
 	//一閃：演出を行う場所（ステージの中心）
 	static constexpr float FINISH_ARENA_X = 0.0f;
 	static constexpr float FINISH_ARENA_Z = 0.0f;
-	//元の場所に戻すとき、ステージの外に出ないようにする範囲（±）
+	//元の場所に戻すとき、ステージの外に出ないようにする範囲
 	static constexpr float FINISH_STAGE_LIMIT = 9700.0f;
 
 #pragma endregion
@@ -375,14 +374,14 @@ private:
 	static constexpr float RECRUIT_MASH_DECAY = 0.04f;		//連打ゲージが1フレームで減る量
 	static constexpr float RECRUIT_MASH_TIME = 300.0f;		//連打の制限時間（5秒）
 	static constexpr int   RECRUIT_TALK_MAX = 2;			//質問の最大数
-	static constexpr float RECRUIT_COOL_TIME = 600.0f;		//失敗後に説得できない時間（10秒）
+	static constexpr float RECRUIT_COOL_TIME = 600.0f;		//失敗後に説得できない時間
 	static constexpr float RECRUIT_MP_SHORT_FRAME = 90.0f;	//「MPが足りない」を表示する時間
 
-	//説得中のカメラ（プレイヤーの斜め後ろから敵とプレイヤーを映す）
+	//説得中のカメラ
 	static constexpr float RECRUIT_CAM_BACK = 300.0f;		//プレイヤーから後方への距離
 	static constexpr float RECRUIT_CAM_SIDE = 150.0f;		//横へのずらし
 	static constexpr float RECRUIT_CAM_HEIGHT = 150.0f;		//高さ
-	static constexpr float RECRUIT_CAM_LOOK_RATE = 0.6f;	//プレイヤー→敵のどのあたりを見るか（0：プレイヤー、1：敵）
+	static constexpr float RECRUIT_CAM_LOOK_RATE = 0.6f;	//プレイヤー→敵のどのあたりを見るか
 	static constexpr float RECRUIT_CAM_LOOK_HEIGHT = 100.0f;//見る高さ
 	static constexpr float RECRUIT_CAM_FOV = 60.0f;			//視野角（度）
 
