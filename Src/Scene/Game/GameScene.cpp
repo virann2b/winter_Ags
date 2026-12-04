@@ -191,19 +191,18 @@ void GameScene::SubPostUpdate(void)
 	// 暗転を進める（スロー・ヒットストップに関係なく実フレームで進める）
 	if (blackoutCounter > 0) { --blackoutCounter; }
 
-#ifdef _DEBUG
-	// デバッグ：1キーで1番目のお友達を召喚・取り消し（ポーズメニューができるまでの仮）
-	const bool isDebugSummonKey_ = CheckHitKey(KEY_INPUT_1) != 0;
-	if (isDebugSummonKey_ && !wasDebugSummonKey_)
+
+	// お友達の召喚演出中は、召喚したお友達以外（プレイヤー・敵）を止める
+	if (FriendManager* friendManager = ActorSerch<FriendManager>(actors))
 	{
-		if (FriendManager* friendManager = ActorSerch<FriendManager>(actors))
+		const bool isSummoning_ = friendManager->IsSummoning();
+		if (isSummoning_ != wasSummoning_)
 		{
-			if (friendManager->IsSummoned(0)) { friendManager->Dismiss(0); }
-			else { friendManager->Summon(0); }
+			if (EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors)) { enemyManager->SetAllSummonHold(isSummoning_); }
+			if (Player* player = ActorSerch<Player>(actors)) { player->SetSummonHold(isSummoning_); }
+			wasSummoning_ = isSummoning_;
 		}
 	}
-	wasDebugSummonKey_ = isDebugSummonKey_;
-#endif
 
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
 	Player* player = ActorSerch<Player>(actors);
@@ -261,21 +260,6 @@ void GameScene::SubPostUpdate(void)
 	}
 
 
-	// 制限時間の更新
-	if (!isChanging)
-	{
-		elapsedSec += 1.0f / 60.0f * TimeScale::Get();
-
-		if (elapsedSec >= TIME_LIMIT_SEC)
-		{
-			isChanging = true;
-			SceneManager::GetIns().ChangeSceneFade(SCENE_ID::GameOver);
-			return;
-		}
-	}
-
-	
-
 	// ロックオン中の敵（このフレームの中だけで使う）
 	const EnemyBase* lockedEnemy = enemyManager->FindEnemy(lockedEnemyId);
 
@@ -320,26 +304,15 @@ void GameScene::SubPostUpdate(void)
 
 void GameScene::SubUiDraw(void)
 {
-	DrawStringToHandle(0, 0, "ゲームシーンってやつ", 0xffffff, Font::GetIns().GetFont(FontKinds::Gokusyou32));
+	DrawStringToHandle(0, 0, "ゲームシーン", 0xffffff, Font::GetIns().GetFont(FontKinds::Comand36));
+
+	DrawStringToHandle(0, 50, "操作方法はポーズから見れます", 0xffffff, Font::GetIns().GetFont(FontKinds::Comand24));
+	DrawStringToHandle(0, 80, "召喚ははポーズから可能です", 0xffffff, Font::GetIns().GetFont(FontKinds::Comand24));
+
 
 	int remain = (int)(TIME_LIMIT_SEC - elapsedSec);
 	if (remain < 0) { remain = 0; }
-	DrawFormatString(0, 50, 0xffffff, "残り %d:%02d", remain / 60, remain % 60);
 
-#pragma region 操作デバッグ表示
-
-	/*DrawString(0, 120, "操作：WASD・左スティック", 0xffffff);
-	DrawString(0, 140, "ジャンプ：スペース・Aボタン【最大２回】", 0xffffff);
-	DrawString(0, 160, "回避：Rキー・Bボタン", 0xffffff);
-	DrawString(0, 180, "ロックオン：Eキー・右スティック押し込み", 0xffffff);
-	DrawString(0, 200, "通常攻撃：左クリック・Xボタン", 0xffffff);
-	DrawString(0, 220, "スキル：Shift + Qキー・LB + Y", 0xffffff);
-	DrawString(0, 240, "【 銃モード 】構え：右クリック・LT　長押し(ロックオンしている時のみ)", 0xffffff);
-	DrawString(0, 260, "【 銃モード 】発射：左クリック・RT (弾に当たり判定はないです）", 0xffffff);
-	DrawString(0, 340, "強攻撃：Fキー ・ Yボタン　長押し【タメ】離すと【攻撃】", 0xffffff);
-	DrawString(0, 360, "空中攻撃：ジャンプ２回目中に【 強攻撃 】　", 0xffffff);*/
-
-#pragma endregion
 
 	// 説得のUI
 	if (recruitUI) { recruitUI->Draw(); }
@@ -376,10 +349,17 @@ void GameScene::FaceToEnemies(Player* player, EnemyManager* enemyManager)
 	const std::vector<EnemyBase*>& enemies = enemyManager->GetEnemies();
 	if (enemies.empty()) { return; }
 
-	// 全ての敵の中心位置
+	// 全ての敵の中心位置（出番待ちのボスは除く）
 	Vector3 center;
-	for (const EnemyBase* enemy : enemies) { center += enemy->GetTrans().pos; }
-	center = center * (1.0f / static_cast<float>(enemies.size()));
+	int count = 0;
+	for (const EnemyBase* enemy : enemies)
+	{
+		if (enemy->IsWaiting()) { continue; }
+		center += enemy->GetTrans().pos;
+		count++;
+	}
+	if (count == 0) { return; }
+	center = center * (1.0f / static_cast<float>(count));
 
 	// プレイヤーから見た敵の方向（水平のみ）
 	Vector3 dir = center - player->GetTrans().pos;

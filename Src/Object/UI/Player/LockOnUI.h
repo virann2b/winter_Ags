@@ -24,8 +24,6 @@ private:
 
 #pragma region 定数
 
-	// マーカーを出す高さ
-	static constexpr float LOCK_OFFSET_Y = -30.0f;
 
 	// この距離のとき
 	static constexpr float LOCK_BASE_DIST = 500.0f;

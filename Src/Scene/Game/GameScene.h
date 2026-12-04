@@ -81,6 +81,9 @@ private:
 	// デバッグ：お友達の召喚キーを前のフレームで押していたか
 	bool wasDebugSummonKey_ = false;
 
+	// 前のフレームでお友達の召喚演出中だったか
+	bool wasSummoning_ = false;
+
 	void CreateCamera(void)override;
 
 	// 開始時に敵の出現が見えるよう、プレイヤーとカメラを敵の方向へ向ける

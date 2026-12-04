@@ -55,6 +55,9 @@ public:
 	//説得に成功したときに呼ぶ関数を設定（お友達の一覧に追加する）
 	void SetOnRecruited(std::function<void(const std::string&)> func) { onRecruited = func; }
 
+	//お友達の召喚演出中は止める（true）・再開する（false）
+	void SetSummonHold(bool isHold) { isSummonHold_ = isHold; if (isHold) { velocity = Vector3(); } }
+
 	//銃を構えているか
 	bool IsAiming(void) const;
 
@@ -458,6 +461,13 @@ private:
 	Vector3 finishEnemyOrigin;
 	//一閃のためにステージ中心へ移しているか
 	bool isFinishMoved_;
+
+	//お友達の召喚演出で止まっているか
+	bool isSummonHold_ = false;
+
+	//召喚演出中はステートとアニメを止める
+	bool IsActionStop(void) const override { return isSummonHold_; }
+	bool IsAnimeStop(void) const override { return isSummonHold_; }
 
 	//説得の対象の敵
 	int recruitEnemyId = -1;

@@ -237,8 +237,30 @@ void Sword::SetAttackParam(const std::string& id)
 	//Œ•‚Éƒpƒ‰ƒ[ƒ^‚ð’Ç‰Á
 	AttackParamManager::GetIns().Apply(*swordColl, id);
 
+	//’ÊíUŒ‚‚Ì‚Æ‚«‚¾‚¯MP‚ð‰ñ•œ‚·‚é
+	isMpRecover_ = (id == MP_RECOVER_ATTACK_ID);
+
 	StartNewAttack();
 	
+}
+
+void Sword::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
+{
+	//’ÊíUŒ‚ˆÈŠO‚Í‰ñ•œ‚µ‚È‚¢
+	if (!isMpRecover_) { return; }
+
+	//“G‚Ì‘Ì‚É“–‚½‚Á‚½‚Æ‚«‚¾‚¯
+	if (other.GetTag() != COLLIDER_TAG::Enemy) { return; }
+	if (swordColl == nullptr) { return; }
+
+	//“¯‚¶U‚è‚Å“¯‚¶“G‚©‚ç‚Í1‰ñ‚¾‚¯‰ñ•œ
+	const int serial = swordColl->GetAttackSerial();
+	auto it = lastMpSerial.find(&other);
+	if (it != lastMpSerial.end() && it->second == serial) { return; }
+	lastMpSerial[&other] = serial;
+
+	//MP‰ñ•œ
+	if (addMp) { addMp(HIT_ADD_MP); }
 }
 
 void Sword::AttachToHand(const Vector3& rotOffsetDeg, const Vector3& posOffset)

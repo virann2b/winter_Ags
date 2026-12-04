@@ -76,6 +76,9 @@ public:
 	// スキルアイコンのタグ
 	Img::IMAGE_TAG GetIconTag(void) const { return iconTag; }
 
+	//スキルを出す位置を設定（使う側の正面基準。ボスなど体の大きい敵用）
+	void SetStartOffset(const Vector3& pos) { startOffset = pos; }
+
 protected:
 
 	enum class STEP
@@ -139,6 +142,9 @@ protected:
 	static constexpr float SKILL_OFFSET_POS_Z = 100.0f;
 
 #pragma endregion
+
+	//スキルを出す位置（使う側の正面基準）
+	Vector3 startOffset = Vector3(0.0f, SKILL_OFFSET_POS_Y, SKILL_OFFSET_POS_Z);
 
 #pragma region 変数
 

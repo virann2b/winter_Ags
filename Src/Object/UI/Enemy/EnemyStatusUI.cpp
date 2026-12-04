@@ -20,7 +20,7 @@ void EnemyStatusUI::Draw(void)
 	for (const EnemyBase* enemy : enemies)
 	{
 		//“G‚ª‚¢‚È‚¢AŽ€–S‚µ‚Ä‚¢‚éê‡‚Í‰½‚à‚µ‚È‚¢
-		if (enemy == nullptr || enemy->IsDead()) { continue; }
+		if (enemy == nullptr || enemy->IsDead() || enemy->IsWaiting()) { continue; }
 
 		DrawEnemy(*enemy);
 	}

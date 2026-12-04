@@ -57,7 +57,7 @@ void SkillIce::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const
 void SkillIce::SkillStart(void)
 {
 	//正面の方向に位置を調整
-	const Vector3 offset = userTrans.rotation.Rotate(Vector3(0.0f, SKILL_OFFSET_POS_Y, SKILL_OFFSET_POS_Z));
+	const Vector3 offset = userTrans.rotation.Rotate(startOffset);
 	//位置を更新
 	trans.pos = userTrans.pos + offset;
 

@@ -1,4 +1,8 @@
 #pragma once
+#include <functional>
+#include <unordered_map>
+#include <string>
+
 #include "../../../Common/ActorBase/ActorBase.h"
 #include "../../../Common/Collider/ColliderBase.h"
 
@@ -59,6 +63,12 @@ public:
 	//次の攻撃へ
 	void StartNewAttack(void) { if (swordColl) { swordColl->NextAttackSerial(); } }
 
+	//MP回復の関数を設定（Playerから渡す）
+	void SetAddMp(std::function<void(int)> func) { addMp = func; }
+
+	//当たり判定の通知（通常攻撃が敵に当たったらMP回復）
+	void OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result) override;
+
 private:
 
 #pragma region 定数
@@ -85,6 +95,11 @@ private:
 	//右手のフレーム番号
 	static constexpr int RIGHT_HAND_FLAME_INDEX = 17;
 
+	//通常攻撃が当たったときのMP回復量
+	static constexpr int HIT_ADD_MP = 1;
+	//MPを回復する攻撃のID（通常攻撃のみ）
+	static constexpr const char* MP_RECOVER_ATTACK_ID = "SwordNormal";
+
 #pragma endregion
 
 	//コライダー
@@ -107,6 +122,13 @@ private:
 
 	bool isActive;
 	bool isJudge;
+
+	//MP回復の関数
+	std::function<void(int)> addMp;
+	//今の攻撃でMPを回復するか（通常攻撃のみtrue）
+	bool isMpRecover_ = true;
+	//敵のコライダーごとに、最後にMPを回復した攻撃の通し番号（1振りで1回だけ回復）
+	std::unordered_map<const ColliderBase*, int> lastMpSerial;
 
 
 	void SubUpdate(void) override;

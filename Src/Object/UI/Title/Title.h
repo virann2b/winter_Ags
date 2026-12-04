@@ -8,7 +8,7 @@ class Title : public UIBase
 {
 public:
 
-	Title(void);
+	Title(const bool& isControlOpen);
 	~Title(void) override = default;
 
 	//初期化
@@ -60,6 +60,9 @@ private:
 	int selectIndex = 0;	// 選択中の番号
 
 	SELECT select;
+
+	//オプション選択判定
+	const bool& isControlOpen;
 
 };
 

@@ -20,6 +20,8 @@ CharacterBase::CharacterBase() :
 	invincibleCounter(0.0f),
 	anime(nullptr)
 {
+	// キャラクターは移動範囲を制限する
+	isMoveLimit_ = true;
 }
 
 CharacterBase::CharacterBase(const std::string& parameterPath):
@@ -30,6 +32,8 @@ CharacterBase::CharacterBase(const std::string& parameterPath):
 	invincibleCounter(0.0f),
 	anime(nullptr)
 {
+	// キャラクターは移動範囲を制限する
+	isMoveLimit_ = true;
 }
 
 void CharacterBase::InitStatus(int maxHp, int maxMp)

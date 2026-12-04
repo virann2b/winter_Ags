@@ -4,7 +4,13 @@
 
 #include "../../../Application/Application.h"
 
-Title::Title(void)
+#include "../../../Scene/Title/TitleScene.h"
+
+
+Title::Title(const bool& isControlOpen)
+	:
+	UIBase(),
+	isControlOpen(isControlOpen)
 {
 }
 
@@ -16,8 +22,10 @@ void Title::Init(void)
 
 void Title::Update(void)
 {
-	const int max = (int)SELECT::Max;
+	//オプション中は受付けない
+	if (isControlOpen) { return; }
 
+	const int max = (int)SELECT::Max;
 	//上
 	if (Input::GetIns().GetInfo(KEY_TYPE::Up).down) { selectIndex = (selectIndex + max - 1) % max; }
 	//下

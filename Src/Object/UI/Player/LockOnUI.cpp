@@ -24,8 +24,8 @@ void LockOnUI::Draw(void)
 	//敵がいない・死亡した場合は何もしない
 	if (target == nullptr || target->IsDead()) { return; }
 
-	//マーカーを出すワールド座標（敵の体の中心あたり）
-	const VECTOR lockPos = VAdd(target->GetTrans().pos.ToVECTOR(), VGet(0.0f, LOCK_OFFSET_Y, 0.0f));
+	//マーカーを出すワールド座標（敵ごとに決めたロックオン位置）
+	const VECTOR lockPos = target->GetLockOnPos().ToVECTOR();
 
 	//画面座標に変換
 	const VECTOR screen = ConvWorldPosToScreenPos(lockPos);

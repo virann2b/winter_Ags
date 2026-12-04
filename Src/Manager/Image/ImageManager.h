@@ -51,6 +51,8 @@ public:
 		Element_Wind,			// 風アイコン
 		Element_Thunder,		// 雷アイコン
 
+		Recruit,				// 説得アイコン
+
 		HpFrame,				// HPの枠
 		HpFill,					// HPバーの中身
 		HpDelay,				// HPが遅れて減る部分
@@ -119,6 +121,9 @@ private:
 		"Data/Image/Skill/Ice.png",						// Element_Ice
 		"Data/Image/Skill/Wind.png",					// Element_Wind
 		"Data/Image/Skill/Thunder.png",					// Element_Thunder
+
+		"Data/Image/Skill/Recruit.png",					// Recruit
+
 
 		"Data/Image/Player/HPFrame.png",				// HpFrame
 		"Data/Image/Player/hp_bar_fill_yellow.png",		// HpFill

@@ -89,7 +89,7 @@ void InputManager::Init(void)
 	SET_KEYBOARD(KEY_TYPE::PlayerSkill4, KEY_INPUT_F);
 	SET_C_BUTTON(KEY_TYPE::PlayerSkill4, XINPUT_BUTTON_X);
 
-	//必殺技（怯みチャンス中のみ発動・通常攻撃と同じボタン）
+	//必殺技
 	SET_MOUSE_BUTTON(KEY_TYPE::PlayerBreakFinish, MOUSE_INPUT_LEFT);
 	SET_C_BUTTON(KEY_TYPE::PlayerBreakFinish, XINPUT_BUTTON_X);
 

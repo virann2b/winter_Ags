@@ -69,7 +69,7 @@ void Punch::JudgeEnd(void)
 void Punch::SubUpdate(void)
 {
 	//Р│Ц╩В╠Х√М№В╔И╩ТuВЁТ▓Ро
-	const Vector3 offset = chilbiTrans.rotation.Rotate(Vector3(0.0f, PUNCH_OFFSET_POS_Y, PUNCH_OFFSET_POS_Z));
+	const Vector3 offset = chilbiTrans.rotation.Rotate(offsetPos);
 
 	trans.pos = chilbiTrans.pos + offset;
 

@@ -148,6 +148,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Src\Object\Enemy\Chilbi\Chilbi_Boss.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Chilbi\Chilbi_2.cpp" />
     <ClCompile Include="Src\Scene\Pause\PauseScene.cpp" />
     <ClCompile Include="Src\Manager\AttackParam\AttackParamManager.cpp" />
     <ClCompile Include="Src\Manager\Recruit\RecruitTalkManager.cpp" />
@@ -250,6 +252,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\UI\Title\Title.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Src\Object\Enemy\Chilbi\Chilbi_Boss.h" />
+    <ClInclude Include="Src\Object\Enemy\Chilbi\Chilbi_2.h" />
     <ClInclude Include="Src\Scene\Pause\PauseScene.h" />
     <ClInclude Include="Src\Manager\AttackParam\AttackParamManager.h" />
     <ClInclude Include="Src\Manager\Recruit\RecruitTalkManager.h" />

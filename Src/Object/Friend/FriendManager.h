@@ -44,6 +44,8 @@ public:
 	bool Dismiss(int index);
 	//召喚中か
 	bool IsSummoned(int index) const;
+	//召喚演出中か（出現が終わるまで、召喚したお友達以外を止める）
+	bool IsSummoning(void) const { return summoningSlot >= 0; }
 	//お友達の最大HP（一覧の表示用）
 	int GetFriendMaxHp(void) const;
 	//枠の数（同時に出せる数）
@@ -86,6 +88,8 @@ private:
 
 	//捕まえたお友達の一覧
 	std::vector<FriendData> friends;
+	//出現演出中の枠（-1はなし）
+	int summoningSlot = -1;
 	//お友達の本体（召喚まで隠しておく）
 	EnemyBase* bodies[BODY_MAX];
 

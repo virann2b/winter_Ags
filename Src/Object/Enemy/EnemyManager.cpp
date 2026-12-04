@@ -3,6 +3,8 @@
 #include "EnemyManager.h"
 
 #include "Chilbi/Chilbi.h"
+#include "Chilbi/Chilbi_2.h"
+#include "Chilbi/Chilbi_Boss.h"
 
 EnemyManager::EnemyManager()
 {
@@ -10,9 +12,15 @@ EnemyManager::EnemyManager()
 
 void EnemyManager::Load(void)
 {
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(-900, 50,1300));
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(0, 50, 1300));
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(400, 50, 1300));
+	//通常の敵（4体）
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(-900, 50, 1300));
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_2, Vector3(-300, 50, 1300));
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(300, 50, 1300));
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_2, Vector3(900, 50, 1300));
+
+	//5体目：ボス（残りの4体を倒すまで出番待ち）
+	boss = CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_Boss, Vector3(0, 50, 1300));
+	if (boss) { boss->SetWaiting(); }
 
 }
 
@@ -50,8 +58,8 @@ int EnemyManager::GetNearestEnemyId(const Vector3& from) const
 
 	for (const EnemyBase* enemy : enemies)
 	{
-		//敵が死亡している場合は次へ
-		if (enemy->IsDead()) { continue; }
+		//敵が死亡・出番待ちの場合は次へ
+		if (enemy->IsDead() || enemy->IsWaiting()) { continue; }
 
 		Vector3 d = enemy->GetTrans().pos - from;
 		float distSq = d.x * d.x + d.y * d.y + d.z * d.z;
@@ -72,7 +80,7 @@ int EnemyManager::GetNextNearestEnemyId(const Vector3& from, int currentId) cons
 	std::vector<const EnemyBase*> alive;
 	for (const EnemyBase* enemy : enemies)
 	{
-		if (!enemy->IsDead()) { alive.push_back(enemy); }
+		if (!enemy->IsDead() && !enemy->IsWaiting()) { alive.push_back(enemy); }
 	}
 	
 	if (alive.empty()) { return EnemyBase::INVALID_ID; }
@@ -110,6 +118,9 @@ void EnemyManager::SetTargetPos(const Vector3* pos)
 
 void EnemyManager::SubUpdate(void)
 {
+	//ボスの出現判定
+	UpdateBossAppear();
+
 	if (targetPos == nullptr) { return; }
 
 	//召喚中のお友達
@@ -139,6 +150,30 @@ void EnemyManager::SubUpdate(void)
 		}
 
 		enemy->SetTargetPos(nearest);
+	}
+}
+
+void EnemyManager::UpdateBossAppear(void)
+{
+	//ボスがいない・もう出現している
+	if (boss == nullptr || !boss->IsWaiting()) { return; }
+
+	//ボス以外に生きている敵がいる間は出さない
+	for (const EnemyBase* enemy : enemies)
+	{
+		if (enemy == nullptr || enemy == boss) { continue; }
+		if (!enemy->IsDead()) { return; }
+	}
+
+	//出現
+	boss->AppearFromWait();
+}
+
+void EnemyManager::SetAllSummonHold(bool isHold)
+{
+	for (EnemyBase* enemy : enemies)
+	{
+		if (enemy) { enemy->SetSummonHold(isHold); }
 	}
 }
 
@@ -183,6 +218,9 @@ bool EnemyManager::IsAllDieAnimEnd(void) const
 
 EnemyBase* EnemyManager::CreateEnemy(EnemyBase::ENEMY_TYPE type, const Vector3& pos)
 {
+	//最大数を超えては生成しない
+	if (static_cast<int>(enemies.size()) >= ENEMY_MAX) { return nullptr; }
+
 	EnemyBase* enemy = nullptr;
 
 	switch (type)
@@ -190,6 +228,16 @@ EnemyBase* EnemyManager::CreateEnemy(EnemyBase::ENEMY_TYPE type, const Vector3& 
 	case EnemyBase::ENEMY_TYPE::Chilbi:
 	{
 		enemy = new Chilbi(pos);
+		break;
+	}
+	case EnemyBase::ENEMY_TYPE::Chilbi_2:
+	{
+		enemy = new Chilbi_2(pos);
+		break;
+	}
+	case EnemyBase::ENEMY_TYPE::Chilbi_Boss:
+	{
+		enemy = new Chilbi_Boss(pos);
 		break;
 	}
 	default:

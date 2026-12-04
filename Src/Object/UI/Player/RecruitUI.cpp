@@ -35,7 +35,7 @@ void RecruitUI::DrawMash(void) const
 	const int bottom = MASH_GAUGE_Y + MASH_GAUGE_HEIGHT;
 
 	//「連打！」と操作
-	DrawStringCenter(centerX, MASH_LABEL_Y, "連打！", COLOR_WHITE, Font::GetIns().GetFont(FontKinds::DelasukoGothic45));
+	DrawStringCenter(centerX, MASH_LABEL_Y, "連打！", COLOR_WHITE, Font::GetIns().GetFont(FontKinds::Comand48));
 
 	//ゲージの背景
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, BACK_ALPHA);
@@ -55,7 +55,7 @@ void RecruitUI::DrawMash(void) const
 	DrawBox(left, timeTop, left + (int)(MASH_GAUGE_WIDTH * time), timeTop + MASH_TIME_HEIGHT, COLOR_TIME, true);
 
 	//操作
-	DrawStringCenter(centerX, timeTop + MASH_TIME_HEIGHT + 14, "A / Space / 左クリック", COLOR_WHITE, Font::GetIns().GetFont(FontKinds::Default20));
+	DrawStringCenter(centerX, timeTop + MASH_TIME_HEIGHT + 14, "A / Space / 左クリック", COLOR_WHITE, Font::GetIns().GetFont(FontKinds::Comand48));
 }
 
 void RecruitUI::DrawTalk(void) const
@@ -63,7 +63,7 @@ void RecruitUI::DrawTalk(void) const
 	const RecruitTalk* talk = player.GetRecruitTalk();
 	if (talk == nullptr) { return; }
 
-	const int font = Font::GetIns().GetFont(FontKinds::DelasukoGothic45);
+	const int font = Font::GetIns().GetFont(FontKinds::Comand48);
 
 	//枠の背景
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, BACK_ALPHA);
@@ -87,12 +87,12 @@ void RecruitUI::DrawTalk(void) const
 	}
 
 	//操作
-	DrawStringToHandle(TALK_RIGHT - 300, TALK_BOTTOM - 30, "上下：選択　A / Space：決定", COLOR_WHITE, Font::GetIns().GetFont(FontKinds::Default20));
+	DrawStringToHandle(TALK_RIGHT - 300, TALK_BOTTOM - 30, "上下：選択　B / Space：決定", COLOR_WHITE, Font::GetIns().GetFont(FontKinds::Comand24));
 }
 
 void RecruitUI::DrawMpShort(void) const
 {
-	DrawStringCenter(Application::SCREEN_SIZE_X_HALF, MP_SHORT_Y, "MPが足りない", COLOR_WARN, Font::GetIns().GetFont(FontKinds::DelasukoGothic45));
+	DrawStringCenter(Application::SCREEN_SIZE_X_HALF, MP_SHORT_Y, "MPが足りない", COLOR_WARN, Font::GetIns().GetFont(FontKinds::Comand48));
 }
 
 void RecruitUI::DrawStringCenter(int centerX, int y, const char* str, unsigned int color, int font)

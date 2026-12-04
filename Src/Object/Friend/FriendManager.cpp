@@ -67,6 +67,13 @@ bool FriendManager::SummonToSlot(int slot, int index)
 	const Vector3 pos = *playerPos + Vector3(side, 0.0f, 0.0f);
 	bodies[slot]->FriendAppear(pos, data.hp);
 	data.body = slot;
+
+	//出現が終わるまで、ほかの召喚中のお友達を止める
+	summoningSlot = slot;
+	for (int i = 0; i < BODY_MAX; ++i)
+	{
+		if (i != slot && bodies[i] && bodies[i]->IsFriendActive()) { bodies[i]->SetSummonHold(true); }
+	}
 	return true;
 }
 
@@ -156,6 +163,16 @@ void FriendManager::SetUseMp(std::function<bool(int)> func)
 
 void FriendManager::SubUpdate(void)
 {
+	//召喚したお友達の出現演出が終わったら、ほかのお友達を再開
+	if (summoningSlot >= 0 && (bodies[summoningSlot] == nullptr || !bodies[summoningSlot]->IsAppearing()))
+	{
+		summoningSlot = -1;
+		for (EnemyBase* body : bodies)
+		{
+			if (body) { body->SetSummonHold(false); }
+		}
+	}
+
 	for (FriendData& data : friends)
 	{
 		if (data.body < 0) { continue; }
@@ -197,7 +214,7 @@ const EnemyBase* FriendManager::FindTarget(const EnemyBase& body) const
 	float minDistSq = 0.0f;
 	for (const EnemyBase* enemy : enemyManager->GetEnemies())
 	{
-		if (enemy == nullptr || enemy->IsDead()) { continue; }
+		if (enemy == nullptr || enemy->IsDead() || enemy->IsWaiting()) { continue; }
 
 		const float dx = enemy->GetTrans().pos.x - body.GetTrans().pos.x;
 		const float dz = enemy->GetTrans().pos.z - body.GetTrans().pos.z;

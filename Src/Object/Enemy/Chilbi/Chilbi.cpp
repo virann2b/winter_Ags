@@ -32,7 +32,7 @@ void Chilbi::Load(void)
 #pragma region モデル設定
 
 	//オブジェクト初期設定
-	SetupEnemyObject(CHILIBI_WEIGHT);
+	SetupEnemyObject(50);
 
 	//敵の種類名（説得の会話の検索用）
 	SetEnemyName("Chilbi");
@@ -61,7 +61,11 @@ void Chilbi::Load(void)
 	//加速度を調整
 	ACCEL_MAX = 5.5f;
 
-	uiOffsetY = 100.0f;
+	//HPバー
+	uiOffsetY = 50.0f * trans.scale.y;
+
+	//ロックオン
+	lockOnOffsetY = -15.0f * trans.scale.y;
 
 #pragma endregion
 
@@ -262,16 +266,6 @@ void Chilbi::EnemyUpdate(void)
 
 void Chilbi::EnemyDraw(void)
 {
-	DrawFormatString(0, 80, 0xffffff, "EnemyHp : %d", status.hp);
-
-	DrawFormatString(0, 500, 0xffffff, "LastElement : %d", (int)lastHitElement);
-
-	DrawFormatString(0, 520, 0xffffff, "IsWeak : %d", (int)IsWeak(lastHitElement));
-
-	DrawFormatString(0, 540, 0xffffff, "WeakStun : %d", (int)IsWeakStun());
-
-	DrawFormatString(0, 560, 0xffffff, "Stagger : %.1f", GetStagger());
-
 
 }
 

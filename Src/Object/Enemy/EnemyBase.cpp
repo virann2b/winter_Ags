@@ -279,6 +279,14 @@ void EnemyBase::SubInit(void)
 
 	//出現演出開始（お友達は召喚されるまで隠しておく）
 	if (isFriend_) { FriendHide(); }
+	else if (isWaiting_)
+	{
+		//出番待ちの敵は出現するまで隠しておく（当たり判定・重力も止める）
+		SetIsDraw(false);
+		SetJudgeFlg(false);
+		SetGravityFlg(false);
+		velocity = Vector3();
+	}
 	else { StartSpawn(); }
 }
 
@@ -633,6 +641,9 @@ void EnemyBase::TakeFinishDamage(int damage)
 
 bool EnemyBase::CanRecruit(void) const
 {
+	//仲間にできない種類（ボスなど）
+	if (!IsRecruitable()) { return false; }
+
 	if (IsDead() || isRecruited_ || IsSpawning()) { return false; }
 
 	//HPが半分以下
@@ -712,6 +723,21 @@ void EnemyBase::FriendAppear(const Vector3& pos, int hp)
 
 	//待機から始めて、出現演出（終わるまで行動しない）
 	EnemyInit();
+	StartSpawn();
+}
+
+void EnemyBase::AppearFromWait(void)
+{
+	if (!isWaiting_) { return; }
+	isWaiting_ = false;
+
+	//表示・当たり判定・重力ON
+	SetIsDraw(true);
+	SetJudgeFlg(true);
+	SetGravityFlg(true);
+	velocity = Vector3();
+
+	//出現演出（終わるまで行動しない）
 	StartSpawn();
 }
 

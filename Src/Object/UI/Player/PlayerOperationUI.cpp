@@ -58,6 +58,12 @@ void PlayerOperationUI::DrawSkillMenu(void) const
 
 	const int mp = player.GetStatus().mp;
 
+	//ê‡ìæ
+	const int recruitX = DRAW_POS_X + SLOT_CENTER_X[1];
+	const int recruitY = DRAW_POS_Y + SLOT_CENTER_Y[1];
+	DrawImageCenter(recruitX, recruitY, ICON_SIZE, ICON_SIZE,
+		Img::GetIns().GetImage(Img::IMAGE_TAG::Recruit));
+
 	for (int i = 0; i < Player::GetSkillSlotMax(); ++i)
 	{
 		const SkillBase* skill = player.GetSkill(i);

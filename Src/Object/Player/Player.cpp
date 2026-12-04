@@ -151,6 +151,9 @@ void Player::Load(void)
 	sword = new Sword(trans,swordIsActive);
 	AddChildActor(sword);
 
+	//通常攻撃が当たったらMP回復
+	sword->SetAddMp([this](int recovery) { AddMp(recovery); });
+
 	//範囲攻撃の生成
 	rangeAttack = new RangeAttack(trans);
 	AddChildActor(rangeAttack);
@@ -755,6 +758,9 @@ void Player::SubUpdate(void)
 		isMaxJump = false;
 	}
 
+	//お友達の召喚演出中は、銃・スキル・ロックオン・一閃などの入力を受け付けない
+	if (isSummonHold_) { return; }
+
 #pragma region 銃関連
 
 	
@@ -1102,7 +1108,6 @@ void Player::SubDraw(void)
 	{
 		gun->DrawAimUI();
 	}
-
 }
 
 #pragma region 説得
@@ -1251,7 +1256,7 @@ void Player::RecruitTalkUpdate(void)
 	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitDown).down) { recruitChoice = (recruitChoice + 1) % choiceMax; }
 
 	//決定
-	if (!Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruit).down) { return; }
+	if (!Input::GetIns().GetInfo(KEY_TYPE::Enter).down) { return; }
 
 	//正解ならその時点で成功
 	if (recruitChoice == talk->answer) { RecruitSuccess(); return; }

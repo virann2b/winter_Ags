@@ -105,6 +105,9 @@ void ActorBase::Update(void)
 		// 加速度更新
 		VelocityUpdate(velocity == prevVelocity);
 
+		// 移動範囲の制限
+		if (isMoveLimit_) { MoveLimit(); }
+
 		// 接地判定のリセット
 		isGroundMaster = false;
 	}
@@ -256,6 +259,17 @@ void ActorBase::VelocityUpdate(bool	deceleration)
 
 	// 加速度を座標に反映
 	if (velocity != 0.0f) { trans.pos += velocity * TimeScale::Get(); }
+}
+
+void ActorBase::MoveLimit(void)
+{
+	// X方向：範囲外なら端に戻し、外向きの速度を消す
+	if (trans.pos.x < MOVE_LIMIT_MIN_X) { trans.pos.x = MOVE_LIMIT_MIN_X; if (velocity.x < 0.0f) { velocity.x = 0.0f; } }
+	if (trans.pos.x > MOVE_LIMIT_MAX_X) { trans.pos.x = MOVE_LIMIT_MAX_X; if (velocity.x > 0.0f) { velocity.x = 0.0f; } }
+
+	// Z方向
+	if (trans.pos.z < MOVE_LIMIT_MIN_Z) { trans.pos.z = MOVE_LIMIT_MIN_Z; if (velocity.z < 0.0f) { velocity.z = 0.0f; } }
+	if (trans.pos.z > MOVE_LIMIT_MAX_Z) { trans.pos.z = MOVE_LIMIT_MAX_Z; if (velocity.z > 0.0f) { velocity.z = 0.0f; } }
 }
 
 void ActorBase::AddCollider(ColliderBase* newCollider)

@@ -17,7 +17,12 @@ public:
 	{
 		None = -1,
 
-		Chilbi,	//チルビー
+		Chilbi,		//チルビー
+
+		Chilbi_2,	//チルビー2(β用)
+
+		Chilbi_Boss,	//チルビー2(β用)
+
 
 		Max
 	};
@@ -86,6 +91,9 @@ public:
 	//頭上にUIを出す位置
 	Vector3 GetUIPos(void) const { return trans.pos + Vector3::Yonly(uiOffsetY); }
 
+	//ロックオンのマーカーを出す位置（体の中心からのずれ）
+	Vector3 GetLockOnPos(void) const { return trans.pos + Vector3::Yonly(lockOnOffsetY); }
+
 	//必殺技を発動できるか
 	bool IsBreakChance(void) const { return breakChanceCounter > 0.0f; }
 
@@ -98,6 +106,19 @@ public:
 	void ReleaseFinishFreeze(void) { isBreakFinished_ = false; }
 	//必殺技の終了（演出が終わったら行動再開）
 	void EndBreakFinished(void) { isBreakFinished_ = false; isFinishHold_ = false; }
+
+	//お友達の召喚演出中は止める（true）・再開する（false）（一閃の停止とは別に持つ）
+	void SetSummonHold(bool isHold) { isSummonHold_ = isHold; if (isHold) { velocity = Vector3(); } }
+
+	//出現演出中か（お友達の召喚が終わるのを待つ用）
+	bool IsAppearing(void) const { return IsSpawning(); }
+
+	//出番待ち中か（ボスなど、条件を満たすまで隠れている）
+	bool IsWaiting(void) const { return isWaiting_; }
+	//出番待ちにする（Initより前に呼ぶ。出現するまで隠して行動・当たり判定を止める）
+	void SetWaiting(void) { isWaiting_ = true; }
+	//出番待ちから出現させる（出現演出つき）
+	void AppearFromWait(void);
 	//必殺技の演出用に位置を移す（ステージ中心への移動・元の場所への復帰）
 	void WarpTo(const Vector3& pos) { trans.pos = pos; }
 
@@ -144,13 +165,16 @@ protected:
 	//派生先で専用の状態へ
 	virtual void OnBreakFinished(void) {}
 
+	//この種類の敵を仲間にできるか（ボスなどは派生先でfalseにする）
+	virtual bool IsRecruitable(void) const { return true; }
+
 	//必殺技・出現の演出中、仲間になった後は行動停止（ステートが止まる）
-	bool IsActionStop(void) const override { return isFinishHold_ || IsSpawning() || isRecruited_ || (isFriend_ && !isFriendActive_); }
+	bool IsActionStop(void) const override { return isFinishHold_ || isSummonHold_ || IsSpawning() || isRecruited_ || (isFriend_ && !isFriendActive_) || isWaiting_; }
 
 	//敵の種類名を設定（派生先のLoadで呼ぶ）
 	void SetEnemyName(const std::string& name) { enemyName = name; }
 	//斬られるまではアニメーションも停止（その場で固まる）
-	bool IsAnimeStop(void) const override { return isBreakFinished_; }
+	bool IsAnimeStop(void) const override { return isBreakFinished_ || isSummonHold_; }
 
 #pragma region 定数
 
@@ -221,6 +245,9 @@ protected:
 	// UIを出す高さ
 	float uiOffsetY = 200.0f;
 
+	//ロックオンのマーカーの高さ（体の中心から。派生先のLoadで設定）
+	float lockOnOffsetY = 0.0f;
+
 	// カウント用攻撃クールタイム
 	float attackCoolTime;
 
@@ -230,6 +257,9 @@ protected:
 	bool isBreakFinished_ = false;		
 	//必殺技の演出が終わるまで行動を止めるか
 	bool isFinishHold_ = false;
+
+	//お友達の召喚演出で止まっているか
+	bool isSummonHold_ = false;
 
 	//最後に受けた攻撃属性
 	ELEMENT lastHitElement = ELEMENT::None;
@@ -448,6 +478,9 @@ private:
 	bool isFriend_ = false;
 	//お友達として召喚中か
 	bool isFriendActive_ = false;
+
+	//出番待ち中か（ボスなど）
+	bool isWaiting_ = false;
 	//スキルのMPを払う関数（お友達のみ。空なら払わない）
 	std::function<bool(int)> useMpFunc;
 	//消える演出の残りフレーム

@@ -41,10 +41,22 @@ public:
 	//必殺技の演出中、すべての敵を止める（true）・再開する（false）
 	void SetAllFinishFreeze(bool isStop);
 
+	//お友達の召喚演出中、すべての敵を止める（true）・再開する（false）
+	void SetAllSummonHold(bool isHold);
+
 	//召喚中のお友達を取得する関数を設定（敵はプレイヤーとお友達の近いほうを狙う）
 	void SetFriendFinder(std::function<std::vector<const EnemyBase*>(void)> finder) { findFriends = finder; }
 
 private:
+
+	//生成できる敵の最大数（5体目がボス）
+	static constexpr int ENEMY_MAX = 5;
+
+	//ボス（残りの敵を全て倒すと出現する）
+	EnemyBase* boss = nullptr;
+
+	//ボス以外の敵が全て倒されたらボスを出現させる
+	void UpdateBossAppear(void);
 
 	//敵の種類・座標を指定して敵を生成する
 	EnemyBase* CreateEnemy(EnemyBase::ENEMY_TYPE type, const Vector3& pos);
@@ -59,7 +71,6 @@ private:
 	//召喚中のお友達を取得する関数
 	std::function<std::vector<const EnemyBase*>(void)> findFriends;
 
-	//毎フレーム、敵ごとに狙う相手（プレイヤーかお友達の近いほう）を決める
+	//更新処理
 	void SubUpdate(void) override;
 };
-

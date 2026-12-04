@@ -163,6 +163,18 @@ protected:
 	// 接地判定(派生先で参照用)
 	const bool& isGround = isGroundMaster;
 
+	// 移動制限を行うか（キャラクターのみtrue）
+	bool isMoveLimit_ = false;
+
+	// 移動範囲を制限する
+	void MoveLimit(void);
+
+	// ステージの移動可能範囲
+	static constexpr float MOVE_LIMIT_MIN_X = -2316.0f;
+	static constexpr float MOVE_LIMIT_MAX_X = 2268.0f;
+	static constexpr float MOVE_LIMIT_MIN_Z = -2250.0f;
+	static constexpr float MOVE_LIMIT_MAX_Z = 2274.0f;
+
 #pragma region 初期設定
 
 	// コライダー追加

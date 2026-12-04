@@ -101,6 +101,8 @@
     <ClCompile Include="Src\Object\UI\Title\Title.cpp" />
     <ClCompile Include="Src\Object\UI\Player\LockOnUI.cpp" />
     <ClCompile Include="Src\Scene\Pause\PauseScene.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Chilbi\Chilbi_2.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Chilbi\Chilbi_Boss.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -228,6 +230,8 @@
     <ClInclude Include="Src\Object\UI\Player\LockOnUI.h" />
     <ClInclude Include="Src\Object\Common\Shader\WeakGlowShader.h" />
     <ClInclude Include="Src\Scene\Pause\PauseScene.h" />
+    <ClInclude Include="Src\Object\Enemy\Chilbi\Chilbi_2.h" />
+    <ClInclude Include="Src\Object\Enemy\Chilbi\Chilbi_Boss.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />
