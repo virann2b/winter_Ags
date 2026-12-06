@@ -7,7 +7,7 @@ ChilbiIdleState::ChilbiIdleState(
 	std::function<void(void)> changeMoveState,
 	std::function<void(void)> changeAttackState,
 	std::function<bool(void)> isDistanceNear,
-	float attackCoolTime
+	const float& attackCoolTime
 ):
 	playAnimeIdle(playAnimeIdle),
 	changeMoveState(changeMoveState),
@@ -28,17 +28,15 @@ void ChilbiIdleState::Enter(void)
 
 void ChilbiIdleState::Update(void)
 {
-	//クールタイム中かつ攻撃範囲の場合
-	if (!attackCoolTime && isDistanceNear()) return;
-	
-	//攻撃範囲にいない場合移動状態へ
+	//攻撃範囲にいない場合は移動状態へ
 	if (!isDistanceNear())
 	{
 		changeMoveState();
 		return;
 	}
 
-	if(attackCoolTime == 0.0f)
+	//攻撃範囲にいて、クールタイムが明けていれば攻撃へ（クールタイム中は待機のまま）
+	if (attackCoolTime <= 0.0f)
 	{
 		changeAttackState();
 	}

@@ -11,7 +11,7 @@ public:
 		std::function<void(void)> changeMoveState,
 		std::function<void(void)> changeAttackState,
 		std::function<bool(void)> isDistanceNear,
-		float attackCoolTime
+		const float& attackCoolTime
 	);
 
 	~ChilbiIdleState()override = default;
@@ -38,8 +38,8 @@ private:
 	const std::function<void(void)> changeAttackState;
 	// 攻撃対象との距離判定関数ポインタ
 	const std::function<bool(void)> isDistanceNear;
-	//攻撃クールタイム
-	const float attackCoolTime;
+	//攻撃クールタイム（参照で持ち、敵側で減っていく値をそのまま見る）
+	const float& attackCoolTime;
 
 #pragma endregion
 

@@ -117,7 +117,7 @@ void Chilbi_Boss::Load(void)
 		STATE::Move,
 		new ChilbiMoveState(
 			[&]() { AnimePlay((int)ANIME_TYPE::Move); },
-			[&]() { ChangeState(STATE::Attack); },
+			[&]() { ChangeState(STATE::Idle); },
 			std::bind(&Chilbi_Boss::MoveAccel, this, std::placeholders::_1),
 			[&]() { return GetDirectionToTarget(); },
 			[&]() { return IsNear(); }
@@ -164,7 +164,11 @@ void Chilbi_Boss::Load(void)
 
 			},
 			std::bind(&Chilbi_Boss::IsAnimeEnd, this),
-			[&](){	punch->JudgeEnd(); }
+			[&](){	punch->JudgeEnd(); },
+			//予備動作：待機アニメーションで止まって構える
+			[&]() { AnimePlay((int)ANIME_TYPE::Idle); },
+			//攻撃対象の方を向く
+			[&]() { FaceToTarget(); }
 		)
 	);
 
