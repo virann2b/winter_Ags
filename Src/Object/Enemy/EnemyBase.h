@@ -343,6 +343,9 @@ protected:
 	// プレイヤーへの単位ベクトル
 	Vector3 GetDirectionToTarget(void) const;
 
+	// 攻撃対象の方を向く（水平のみ）
+	void FaceToTarget(void);
+
 	//ヒットエフェクト位置設定
 	void SetHitEffectPos(Vector3 setPos){ hitEffectPos = setPos; }
 

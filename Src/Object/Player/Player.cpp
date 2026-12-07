@@ -63,6 +63,60 @@ Player::Player()
 {
 }
 
+bool Player::UseItem(ITEM_TYPE type)
+{
+	const int index = (int)type;
+	if (index < 0 || index >= (int)ITEM_TYPE::Max) { return false; }
+
+	//持っていない
+	if (itemCounts[index] <= 0) { return false; }
+
+	const CharacterStatus& st = GetStatus();
+	switch (type)
+	{
+	case ITEM_TYPE::HpPotion:
+	{
+		//HPが満タンなら使わない
+		if (st.hp >= st.maxHp) { return false; }
+		AddHp(ITEM_HP_RECOVERY);
+		break;
+	}
+	case ITEM_TYPE::MpPotion:
+	{
+		//MPが満タンなら使わない
+		if (st.mp >= st.maxMp) { return false; }
+		AddMp(ITEM_MP_RECOVERY);
+		break;
+	}
+	default:
+		return false;
+	}
+
+	//1つ減らす
+	itemCounts[index]--;
+	return true;
+}
+
+const char* Player::GetItemName(ITEM_TYPE type)
+{
+	switch (type)
+	{
+	case ITEM_TYPE::HpPotion:	return "回復薬";
+	case ITEM_TYPE::MpPotion:	return "魔力薬";
+	default:					return "";
+	}
+}
+
+int Player::GetItemRecovery(ITEM_TYPE type)
+{
+	switch (type)
+	{
+	case ITEM_TYPE::HpPotion:	return ITEM_HP_RECOVERY;
+	case ITEM_TYPE::MpPotion:	return ITEM_MP_RECOVERY;
+	default:					return 0;
+	}
+}
+
 void Player::Load(void)
 {
 

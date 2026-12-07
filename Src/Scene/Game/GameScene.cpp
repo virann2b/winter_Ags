@@ -14,6 +14,7 @@
 #include "../SceneManager.h"
 
 #include "../Pause/PauseScene.h"
+#include "../Command/CommandScene.h"
 
 #include "../ActorUseDefine.h"
 
@@ -211,11 +212,15 @@ void GameScene::SubPostUpdate(void)
 	// 敵が絶滅していない・プレイヤーが死亡していない場合のみ
 	if(!enemyManager->IsAllDead() && !player->IsDead())
 	{
-		//ポーズ画面
+		//ポーズ画面（ゲームに戻る・操作説明・ゲーム終了）
 		if (Input::GetIns().GetInfo(KEY_TYPE::End).down)
 		{
-			//お友達の召喚・取り消しができるように、お友達の管理を渡す
-			SceneManager::GetIns().PushScene(std::make_unique<PauseScene>(ActorSerch<FriendManager>(actors)));
+			SceneManager::GetIns().PushScene(std::make_unique<PauseScene>());
+		}
+		//コマンド（召喚・アイテム）：お友達の召喚・帰還とアイテムが使えるように、お友達の管理とプレイヤーを渡す
+		else if (Input::GetIns().GetInfo(KEY_TYPE::GameCommand).down)
+		{
+			SceneManager::GetIns().PushScene(std::make_unique<CommandScene>(ActorSerch<FriendManager>(actors), player));
 		}
 	}
 

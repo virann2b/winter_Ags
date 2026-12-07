@@ -208,6 +208,12 @@ Vector3 EnemyBase::GetDirectionToTarget(void) const
 	return Vector3(dx / len, 0.0f, dz / len);
 }
 
+void EnemyBase::FaceToTarget(void)
+{
+	const Vector3 dir = GetDirectionToTarget();
+	if (dir != 0.0f) { trans.SetRotation(Quaternion::FromRotationY(atan2f(dir.x, dir.z))); }
+}
+
 void EnemyBase::LoadResistTable(const std::string& enemyName)
 {
 	// ‚»‚Ì‰ñ‚Ìƒpƒ‰ƒ[ƒ^

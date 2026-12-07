@@ -9,7 +9,7 @@ public:
 
 	ChilbiMoveState(
 		std::function<void(void)> playAnimeMove,
-		std::function<void(void)> changeAttackState,
+		std::function<void(void)> changeIdleState,
 		std::function<void(const Vector3&)> moveAccel,
 		std::function<Vector3(void)> getTargetPos,
 		std::function<bool(void)> isDistanceNear);
@@ -31,8 +31,8 @@ private:
 
 	// 移動アニメーションの再生関数ポインタ
 	const std::function<void(void)> playAnimeMove;
-	// 攻撃状態に遷移する関数ポインタ
-	const std::function<void(void)> changeAttackState;
+	// 待機状態に遷移する関数ポインタ（攻撃するかは待機状態で判断する）
+	const std::function<void(void)> changeIdleState;
 	// 攻撃対象との距離判定関数ポインタ
 	const std::function<bool(void)> isDistanceNear;
 

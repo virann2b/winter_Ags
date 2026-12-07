@@ -29,8 +29,26 @@ public:
 		Max
 	};
 
+	//アイテムの種類
+	enum class ITEM_TYPE
+	{
+		HpPotion,	//回復薬（HP回復）
+		MpPotion,	//魔力薬（MP回復）
+
+		Max
+	};
+
 	Player();
 	~Player()override = default;
+
+	//アイテムを使う（使えたらtrue。所持数が0・回復するものが満タンなら使わない）
+	bool UseItem(ITEM_TYPE type);
+	//アイテムの所持数
+	int GetItemCount(ITEM_TYPE type) const { return itemCounts[(int)type]; }
+	//アイテムの表示名
+	static const char* GetItemName(ITEM_TYPE type);
+	//アイテムの回復量
+	static int GetItemRecovery(ITEM_TYPE type);
 
 	// 読み込み
 	void Load(void)override;
@@ -487,6 +505,21 @@ private:
 	float recruitCoolTime = 0.0f;
 	//「MPが足りない」の表示残り時間
 	float recruitMpShortCounter = 0.0f;
+
+#pragma endregion
+
+#pragma region アイテム
+
+	//回復量
+	static constexpr int ITEM_HP_RECOVERY = 40;	//回復薬
+	static constexpr int ITEM_MP_RECOVERY = 40;	//魔力薬
+
+	//最初の所持数
+	static constexpr int ITEM_HP_START = 3;		//回復薬
+	static constexpr int ITEM_MP_START = 3;		//魔力薬
+
+	//アイテムの所持数
+	int itemCounts[(int)ITEM_TYPE::Max] = { ITEM_HP_START, ITEM_MP_START };
 
 #pragma endregion
 

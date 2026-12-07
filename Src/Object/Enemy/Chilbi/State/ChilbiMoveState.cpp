@@ -4,13 +4,13 @@
 
 ChilbiMoveState::ChilbiMoveState(
 	std::function<void(void)> playAnimeMove,
-	std::function<void(void)> changeAttackState, 
+	std::function<void(void)> changeIdleState, 
 	std::function<void(const Vector3&)> moveAccel,
 	std::function<Vector3(void)> getTargetPos,
 	std::function<bool(void)> isDistanceNear
 ):
 	playAnimeMove(playAnimeMove),
-	changeAttackState(changeAttackState),
+	changeIdleState(changeIdleState),
 	moveAccel(moveAccel),
 	getTargetPos(getTargetPos),
 	isDistanceNear(isDistanceNear)
@@ -29,10 +29,10 @@ void ChilbiMoveState::Enter(void)
 
 void ChilbiMoveState::Update(void)
 {
-	//UŒ‚‘ÎÛ‚Æ‚Ì‹——£‚ªˆê’èˆÈ‰º‚È‚çUŒ‚‚É‘JˆÚ
+	//UŒ‚‘ÎÛ‚Æ‚Ì‹——£‚ªˆê’èˆÈ‰º‚È‚ç‘Ò‹@‚É‘JˆÚiƒN[ƒ‹ƒ^ƒCƒ€‚ğŒ©‚ÄUŒ‚‚·‚éj
 	if (isDistanceNear())
 	{
-		changeAttackState();
+		changeIdleState();
 		return;
 	}
 
