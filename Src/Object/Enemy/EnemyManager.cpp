@@ -5,6 +5,9 @@
 #include "Chilbi/Chilbi.h"
 #include "Chilbi/Chilbi_2.h"
 #include "Chilbi/Chilbi_Boss.h"
+#include "Dragon/Dragon.h"
+
+
 
 EnemyManager::EnemyManager()
 {
@@ -13,16 +16,61 @@ EnemyManager::EnemyManager()
 void EnemyManager::Load(void)
 {
 	//通常の敵（4体）
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(-900, 50, 1300));
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_2, Vector3(-300, 50, 1300));
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(300, 50, 1300));
-	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_2, Vector3(900, 50, 1300));
+	/*CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(-900, 50, 1300));*/
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Dragon, Vector3(-300, 50, 1300));
+	//CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(300, 50, 1300));
+	//CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_2, Vector3(900, 50, 1300));
 
 	//5体目：ボス（残りの4体を倒すまで出番待ち）
 	boss = CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_Boss, Vector3(0, 50, 1300));
 	if (boss) { boss->SetWaiting(); }
 
 }
+
+EnemyBase* EnemyManager::CreateEnemy(EnemyBase::ENEMY_TYPE type, const Vector3& pos)
+{
+	//最大数を超えては生成しない
+	if (static_cast<int>(enemies.size()) >= ENEMY_MAX) { return nullptr; }
+
+	EnemyBase* enemy = nullptr;
+
+	switch (type)
+	{
+	case EnemyBase::ENEMY_TYPE::Chilbi:
+	{
+		enemy = new Chilbi(pos);
+		break;
+	}
+	case EnemyBase::ENEMY_TYPE::Chilbi_2:
+	{
+		enemy = new Chilbi_2(pos);
+		break;
+	}
+	case EnemyBase::ENEMY_TYPE::Chilbi_Boss:
+	{
+		enemy = new Chilbi_Boss(pos);
+		break;
+	}
+	case EnemyBase::ENEMY_TYPE::Dragon:
+	{
+		enemy = new Dragon(pos);
+		break;
+	}
+	default:
+		return nullptr;
+	}
+
+	//番号を振る
+	enemy->id = nextId++;
+
+	//敵の生成
+	AddChildActor(enemy);
+	enemies.push_back(enemy);
+
+	enemy->SetTargetPos(targetPos);
+	return enemy;
+}
+
 
 const EnemyBase* EnemyManager::FindEnemy(int id) const
 {
@@ -216,41 +264,3 @@ bool EnemyManager::IsAllDieAnimEnd(void) const
 	return true;
 }
 
-EnemyBase* EnemyManager::CreateEnemy(EnemyBase::ENEMY_TYPE type, const Vector3& pos)
-{
-	//最大数を超えては生成しない
-	if (static_cast<int>(enemies.size()) >= ENEMY_MAX) { return nullptr; }
-
-	EnemyBase* enemy = nullptr;
-
-	switch (type)
-	{
-	case EnemyBase::ENEMY_TYPE::Chilbi:
-	{
-		enemy = new Chilbi(pos);
-		break;
-	}
-	case EnemyBase::ENEMY_TYPE::Chilbi_2:
-	{
-		enemy = new Chilbi_2(pos);
-		break;
-	}
-	case EnemyBase::ENEMY_TYPE::Chilbi_Boss:
-	{
-		enemy = new Chilbi_Boss(pos);
-		break;
-	}
-	default:
-		return nullptr;
-	}
-
-	//番号を振る（使い回さない）
-	enemy->id = nextId++;
-
-	//敵の生成
-	AddChildActor(enemy);
-	enemies.push_back(enemy);
-
-	enemy->SetTargetPos(targetPos);
-	return enemy;
-}

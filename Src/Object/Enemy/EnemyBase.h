@@ -23,6 +23,7 @@ public:
 
 		Chilbi_Boss,	//チルビー2(β用)
 
+		Dragon,		//ドラゴン
 
 		Max
 	};

@@ -51,6 +51,8 @@ void TitleScene::SubPostLoad(void)
 {
 	// âπê∫ÇÃÉVÅ[ÉìêÿÇËë÷Ç¶
 	Snd::GetIns().ChangeScene("Title");
+	Snd::GetIns().AddScene("All");
+
 
 	AddActor(new UIManager);
 }
@@ -88,15 +90,25 @@ void TitleScene::SubPostUpdate(void)
 	if (input.GetInfo(KEY_TYPE::Up).down)
 	{
 		select_ = (SELECT)(((int)select_ + (int)SELECT::Max - 1) % (int)SELECT::Max);
+		Snd::GetIns().Play("Comand_Select");
 	}
 	//â∫
 	if (input.GetInfo(KEY_TYPE::Down).down)
 	{
 		select_ = (SELECT)(((int)select_ + 1) % (int)SELECT::Max);
+		Snd::GetIns().Play("Comand_Select");
+
 	}
 
 	//åàíË
-	if (!input.GetInfo(KEY_TYPE::Enter).down) { return; }
+	if (!input.GetInfo(KEY_TYPE::Enter).down) 
+	{
+		return;
+	}
+	else
+	{
+		Snd::GetIns().Play("Comand_Decision");
+	}
 
 	switch (select_)
 	{

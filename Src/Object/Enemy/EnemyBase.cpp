@@ -389,11 +389,11 @@ Vector3 EnemyBase::GetElementGlowColor(ELEMENT element)
 {
 	switch (element)
 	{
-	case ELEMENT::Fire:		return Vector3(1.0f, 0.15f, 0.1f);	//火：赤
-	case ELEMENT::Wind:		return Vector3(0.2f, 1.0f, 0.3f);	//風：緑
-	case ELEMENT::Thunder:	return Vector3(1.0f, 0.9f, 0.1f);	//雷：黄色
-	case ELEMENT::Ice:		return Vector3(0.4f, 0.85f, 1.0f);	//氷：水色
-	default:				return Vector3();					//それ以外は光らない
+	case ELEMENT::Fire:		return Vector3(1.0f, 0.15f, 0.1f);	//火
+	case ELEMENT::Wind:		return Vector3(0.2f, 1.0f, 0.3f);	//風
+	case ELEMENT::Thunder:	return Vector3(1.0f, 0.9f, 0.1f);	//雷
+	case ELEMENT::Ice:		return Vector3(0.4f, 0.85f, 1.0f);	//氷
+	default:				return Vector3();				
 	}
 }
 
@@ -502,7 +502,7 @@ int EnemyBase::WeakDamage(int damage) const
 	//弱点硬直してない場合は何もしない
 	if (!isWeakStun_) { return damage; }
 
-	//ダメージ倍率をかけ、四捨五入
+	//ダメージ倍率
 	return (int)std::round(damage * WEAK_DAMAGE_RATE);
 
 }

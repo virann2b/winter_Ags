@@ -148,6 +148,13 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Src\Object\Enemy\Dragon\State\DragonAttackState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Dragon\State\DragonHitState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Dragon\State\DragonMoveState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Dragon\State\DragonStunState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Dragon\State\DragonIdleState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Dragon\Dragon.cpp" />
+    <ClCompile Include="Src\Object\Enemy\Dragon\State\DragonDieState.cpp" />
     <ClCompile Include="Src\Object\Enemy\Chilbi\Chilbi_Boss.cpp" />
     <ClCompile Include="Src\Object\Enemy\Chilbi\Chilbi_2.cpp" />
     <ClCompile Include="Src\Scene\Pause\PauseScene.cpp" />
@@ -253,6 +260,13 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\UI\Title\Title.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Src\Object\Enemy\Dragon\State\DragonAttackState.h" />
+    <ClInclude Include="Src\Object\Enemy\Dragon\State\DragonHitState.h" />
+    <ClInclude Include="Src\Object\Enemy\Dragon\State\DragonMoveState.h" />
+    <ClInclude Include="Src\Object\Enemy\Dragon\State\DragonStunState.h" />
+    <ClInclude Include="Src\Object\Enemy\Dragon\State\DragonIdleState.h" />
+    <ClInclude Include="Src\Object\Enemy\Dragon\Dragon.h" />
+    <ClInclude Include="Src\Object\Enemy\Dragon\State\DragonDieState.h" />
     <ClInclude Include="Src\Object\Enemy\Chilbi\Chilbi_Boss.h" />
     <ClInclude Include="Src\Object\Enemy\Chilbi\Chilbi_2.h" />
     <ClInclude Include="Src\Scene\Pause\PauseScene.h" />
