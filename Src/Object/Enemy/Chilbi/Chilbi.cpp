@@ -34,7 +34,7 @@ void Chilbi::Load(void)
 	//オブジェクト初期設定
 	SetupEnemyObject(50);
 
-	//敵の種類名（説得の会話の検索用）
+	//敵の種類名
 	SetEnemyName("Chilbi");
 
 	//属性耐性の読み込み
@@ -93,7 +93,7 @@ void Chilbi::Load(void)
 		)
 	);
 
-	//丸影：カプセルの下端に合わせ、体の大きさに合わせて大きくする
+	//影、体の大きさに合わせて大きくする
 	SetShadowFootY(-(60.0f + 35.0f) * trans.scale.y);
 	SetShadowSize(250.0f);
 

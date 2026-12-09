@@ -64,7 +64,7 @@ private:
 
 		0.8f,	// Move
 
-		0.7f,	// Attack_1
+		1.0f,	// Attack_1
 
 		0.6f,	// Hit
 
@@ -90,15 +90,15 @@ private:
 	// アニメーションパステーブル
 	const char* ANIME_PATH_TABLE[(int)ANIME_TYPE::Max] =
 	{
-		"Data/Model/Enemy/Dragon/Idle.mv1",	//Idle
+		"Data/Model/Enemy/Dragon/Idle.mv1",		//Idle
 
-		"Data/Model/Enemy/Dragon/Walk.mv1",	//Move（歩き）
+		"Data/Model/Enemy/Dragon/Walk.mv1",		//Move
 
 		"Data/Model/Enemy/Dragon/Attack.mv1",	//Attack_1
 
-		"Data/Model/Enemy/Dragon/Hit.mv1",	//Hit
+		"Data/Model/Enemy/Dragon/Hit.mv1",		//Hit
 
-		"Data/Model/Enemy/Dragon/Die.mv1",	//Die
+		"Data/Model/Enemy/Dragon/Die.mv1",		//Die
 
 	};
 
@@ -124,13 +124,10 @@ private:
 	//ドラゴンの重さ
 	static constexpr int DRAGON_WEIGHT = 100;
 
-	//表示したいドラゴンの高さ（モデルの元の大きさから倍率を計算する）
+	//表示したいドラゴンの高さ
 	static constexpr float DRAW_HEIGHT = 300.0f;
-	//当たり判定（カプセル）の半径
-	static constexpr float BODY_RADIUS = 100.0f;
-
-	//モデルの大きさを測り、DRAW_HEIGHT の高さになるよう倍率と足元の位置を決める
-	void FitModelSize(void);
+	//当たり判定の半径
+	static constexpr float BODY_RADIUS = 160.0f;
 
 	//状態
 	STATE state;

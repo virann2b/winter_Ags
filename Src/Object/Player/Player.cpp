@@ -561,10 +561,14 @@ void Player::Load(void)
 
 						//カメラ：プレイヤーの斜め後ろから、敵とプレイヤーが同時に映る画角
 						const Vector3 right(toEnemy.z, 0.0f, -toEnemy.x);
+						
+						//カメラの位置
 						const Vector3 camPos = trans.pos
 							- toEnemy * FINISH_PASS_CAM_BACK
 							- right * FINISH_PASS_CAM_SIDE
 							+ Vector3::Yonly(FINISH_PASS_CAM_HEIGHT);
+
+						//カメラの注視点
 						const Vector3 lookPos = trans.pos
 							+ toEnemy * (enemyDist * FINISH_PASS_LOOK_RATE)
 							+ Vector3::Yonly(FINISH_PASS_LOOK_HEIGHT);
@@ -591,15 +595,18 @@ void Player::Load(void)
 
 				if (EnemyBase* enemy = findEnemy ? findEnemy(finishEnemyId) : nullptr)
 				{
-					//斬られた瞬間にアニメーションだけ再開してからダメージ（のけぞり・死亡を見せる）
+					//斬られた瞬間にアニメーションだけ再開してからダメージ
 					//行動はカメラが戻るまで止めたまま
 					enemy->ReleaseFinishFreeze();
 					enemy->TakeFinishDamage(FINISH_DAMAGE);
+
 				}
+
+				//MP回復
+				AddMp(FINISH_MP_RECOVERY);
+
 				TimeScale::GetIns().TemporaryScale(FINISH_HITSTOP_SCALE, FINISH_HITSTOP_TIME);
-				//SoundTable.csvに登録後に有効化
-				//Snd::GetIns().Play("FinishSlash");
-				//TODO：専用の残心アニメーションを再生（今は斬り抜けアニメーションの続きで代用）
+		
 			},
 			std::bind(&Player::IsAnimeEnd, this),
 			[&]()
@@ -1184,9 +1191,10 @@ bool Player::CanRecruitLockOn(void) const
 const RecruitTalk* Player::GetRecruitTalk(void) const
 {
 	if (recruitStep != RECRUIT_STEP::Talk || recruitTalks == nullptr) { return nullptr; }
-	if (recruitQuestion >= static_cast<int>(recruitTalks->size())) { return nullptr; }
+	if (recruitQuestion >= static_cast<int>(recruitOrder.size())) { return nullptr; }
 
-	return &recruitTalks->at(recruitQuestion);
+	//ランダムに選んだ順で質問を出す
+	return &recruitTalks->at(recruitOrder[recruitQuestion]);
 }
 
 void Player::TryStartRecruit(void)
@@ -1216,6 +1224,8 @@ void Player::RecruitStart(void)
 	recruitTimer = 0.0f;
 	recruitQuestion = 0;
 	recruitChoice = 0;
+	recruitCorrect = 0;
+	recruitOrder.clear();
 	recruitTalks = nullptr;
 
 	//その場で止まって敵の方を向く
@@ -1292,6 +1302,14 @@ void Player::RecruitMashUpdate(void)
 		recruitStep = RECRUIT_STEP::Talk;
 		recruitQuestion = 0;
 		recruitChoice = 0;
+		recruitCorrect = 0;
+
+		//会話の一覧をシャッフルして、先頭から RECRUIT_TALK_MAX 問を使う
+		const int talkCount = static_cast<int>(recruitTalks->size());
+		recruitOrder.resize(talkCount);
+		for (int i = 0; i < talkCount; ++i) { recruitOrder[i] = i; }
+		for (int i = talkCount - 1; i > 0; --i) { std::swap(recruitOrder[i], recruitOrder[GetRand(i)]); }
+		recruitOrder.resize((std::min)(RECRUIT_TALK_MAX, talkCount));
 		return;
 	}
 
@@ -1304,7 +1322,7 @@ void Player::RecruitTalkUpdate(void)
 	const RecruitTalk* talk = GetRecruitTalk();
 	if (talk == nullptr) { RecruitFail(); return; }
 
-	//上下で選択肢を選ぶ（端は反対側へ回る）
+	//上下で選択肢を選ぶ
 	const int choiceMax = RecruitTalkManager::CHOICE_MAX;
 	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitUp).down) { recruitChoice = (recruitChoice + choiceMax - 1) % choiceMax; }
 	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitDown).down) { recruitChoice = (recruitChoice + 1) % choiceMax; }
@@ -1312,15 +1330,29 @@ void Player::RecruitTalkUpdate(void)
 	//決定
 	if (!Input::GetIns().GetInfo(KEY_TYPE::Enter).down) { return; }
 
-	//正解ならその時点で成功
-	if (recruitChoice == talk->answer) { RecruitSuccess(); return; }
+	//MPが足りない選択肢は選べない
+	const int mpCost = talk->mpCost[recruitChoice];
+	if (mpCost > 0 && !UseMp(mpCost))
+	{
+		recruitMpShortCounter = RECRUIT_MP_SHORT_FRAME;
+		return;
+	}
 
-	//外れたら次の質問へ。2問とも外れたら失敗
+	//HPを支払う
+	const int hpCost = talk->hpCost[recruitChoice];
+	if (hpCost > 0) { TakeDamage(hpCost); }
+
+	//正解の数を数えて、次の質問へ（正解・不正解に関係なく全問聞く）
+	if (recruitChoice == talk->answer) { ++recruitCorrect; }
 	++recruitQuestion;
 	recruitChoice = 0;
 
-	const int talkMax = (std::min)(RECRUIT_TALK_MAX, static_cast<int>(recruitTalks->size()));
-	if (recruitQuestion >= talkMax) { RecruitFail(); }
+	//全問答え終わるまでは続ける
+	if (recruitQuestion < static_cast<int>(recruitOrder.size())) { return; }
+
+	//正解数で判定
+	if (recruitCorrect >= RECRUIT_NEED_CORRECT) { RecruitSuccess(); }
+	else { RecruitFail(); }
 }
 
 void Player::RecruitSuccess(void)
@@ -1360,5 +1392,6 @@ void Player::RecruitRelease(void)
 	recruitEnemyId = EnemyBase::INVALID_ID;
 	recruitTalks = nullptr;
 }
+
 
 #pragma endregion

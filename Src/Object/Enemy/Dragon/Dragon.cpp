@@ -45,16 +45,18 @@ void Dragon::Load(void)
 	// モデルの読み込み
 	trans.LoadModel("Enemy/Dragon/Dragon");
 
-	// モデルの大きさを測り、倍率（scale）と中心点のズレ（centerDiff）を決める
-	FitModelSize();
+	//初期座標登録
+	trans.pos = GetInitPos();
+
+	// モデルの中心点のズレの補正
+	trans.centerDiff = Vector3(0.0f, 0.0f, DRAW_HEIGHT * 0.5f);
+
+	trans.scale = 90.0f;
 
 	// モデルの角度のズレの補正
 	trans.SetLocalRotation(Quaternion::FromEulerXZY(Deg2Rad(Vector3(90.0f, 180.0f, 0.0f))));
 
-
-	//初期座標登録
-	trans.pos = GetInitPos();
-
+	
 	//加速度を調整
 	ACCEL_MAX = 5.5f;
 
@@ -89,6 +91,8 @@ void Dragon::Load(void)
 			BODY_RADIUS
 		)
 	);
+
+
 
 	//丸影：足元（カプセルの下端）に合わせる
 	SetShadowFootY(-DRAW_HEIGHT * 0.5f);
@@ -223,31 +227,10 @@ void Dragon::Load(void)
 }
 
 
-void Dragon::FitModelSize(void)
-{
-	if (trans.model == -1) { return; }
-
-	//モデル全体（-1）の頂点から、一番小さい座標と一番大きい座標を求める
-	MV1SetupReferenceMesh(trans.model, -1, TRUE);
-	const MV1_REF_POLYGONLIST ref = MV1GetReferenceMesh(trans.model, -1, TRUE);
-	const VECTOR minPos = ref.MinPosition;
-	const VECTOR maxPos = ref.MaxPosition;
-	MV1TerminateReferenceMesh(trans.model, -1, TRUE);
-
-	//高さが DRAW_HEIGHT になる倍率
-	const float height = maxPos.y - minPos.y;
-	const float scale = (height > 0.0f) ? DRAW_HEIGHT / height : 1.0f;
-	trans.scale = scale;
-
-	//モデルの一番下（足元）を、当たり判定の下端（中心から DRAW_HEIGHT の半分だけ下）に合わせる
-	trans.centerDiff = Vector3(0.0f, -DRAW_HEIGHT * 0.5f - minPos.y * scale, 0.0f);
-}
-
 void Dragon::EnemyInit(void)
 {
 	//初期状態
 	ChangeState(STATE::Idle);
-
 }
 
 void Dragon::EnemyUpdate(void)

@@ -384,6 +384,10 @@ private:
 	//元の場所に戻すとき、ステージの外に出ないようにする範囲
 	static constexpr float FINISH_STAGE_LIMIT = 9700.0f;
 
+	//一閃：MP回復量
+	static constexpr int  FINISH_MP_RECOVERY = 30.0f;
+
+
 #pragma endregion
 
 #pragma region 説得
@@ -395,6 +399,7 @@ private:
 	static constexpr float RECRUIT_MASH_DECAY = 0.04f;		//連打ゲージが1フレームで減る量
 	static constexpr float RECRUIT_MASH_TIME = 300.0f;		//連打の制限時間（5秒）
 	static constexpr int   RECRUIT_TALK_MAX = 2;			//質問の最大数
+	static constexpr int   RECRUIT_NEED_CORRECT = 1;		//成功に必要な正解数（2問中）
 	static constexpr float RECRUIT_COOL_TIME = 600.0f;		//失敗後に説得できない時間
 	static constexpr float RECRUIT_MP_SHORT_FRAME = 90.0f;	//「MPが足りない」を表示する時間
 
@@ -499,6 +504,10 @@ private:
 	int recruitQuestion = 0;
 	//選んでいる選択肢
 	int recruitChoice = 0;
+	//正解した数
+	int recruitCorrect = 0;
+	//今回聞く質問の番号（会話の一覧からランダムに選んだ順）
+	std::vector<int> recruitOrder;
 	//対象の敵の会話一覧
 	const std::vector<RecruitTalk>* recruitTalks = nullptr;
 	//失敗後に説得できない残り時間
@@ -574,7 +583,6 @@ private:
 	void RecruitFail(void);
 	//説得の後始末（途中で抜けた場合も）
 	void RecruitRelease(void);
-
 #pragma endregion
 
 	// ステート切り替え時の処理
@@ -586,5 +594,7 @@ private:
 	void SetWeapon(Sword::SWORD_POSITION pos, Sword::ACTIVE active, bool isGunActive);
 	// 剣の判定ON/OFF
 	void SwordJudge(bool isOn);
+
+
 
 };

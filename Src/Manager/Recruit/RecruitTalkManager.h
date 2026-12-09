@@ -10,6 +10,8 @@ struct RecruitTalk
 	std::string question;		//質問
 	std::string choices[3];		//選択肢
 	int answer = 0;				//正解の番号（0～2）
+	int hpCost[3] = {};		//選んだら減るHP
+	int mpCost[3] = {};		//選んだら減るMP
 };
 
 class RecruitTalkManager
@@ -40,10 +42,10 @@ private:
 	void Init(void);
 
 	//CSVの列番号
-	enum COLUMN { ENEMY_TYPE, NO, QUESTION, CHOICE1, CHOICE2, CHOICE3, ANSWER, COLUMN_MAX };
+	enum COLUMN { ENEMY_TYPE, NO, QUESTION, CHOICE1, CHOICE2, CHOICE3, ANSWER, COST1, COST2, COST3, COLUMN_MAX };
 
 	//CSVのパス
-	static constexpr const char* FILE_PATH = "Data/Recruit/RecruitTalk.csv";
+	static constexpr const char* FILE_PATH = "Data/Parameter/Recruit/RecruitTalk.csv";
 
 	//敵の種類名ごとの会話（CSVに書いた順）
 	std::unordered_map<std::string, std::vector<RecruitTalk>> talks;
