@@ -136,6 +136,10 @@ private:
 	// 通常時の視野角（カメラモードから切り替わる時に戻す先）
 	float baseFov;
 
+	//ロックオンしていない状態で構えたために、自動でロックオンしたか
+	//（構えを解いたらフリーモードに戻す）
+	bool isAutoLock_ = false;
+
 	Vector3 gunOffset;
 
 	Vector3 focusPosValue;       

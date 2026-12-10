@@ -81,6 +81,9 @@ bool GameCamera::SetMode(Mode m)
 
 void GameCamera::ChangeTargetMode(void)
 {
+	//自分でロックオンを切り替えたら、自動ロックオンの扱いはやめる
+	isAutoLock_ = false;
+
 	//フリーモード 
 	SetMode(mode == Mode::Remote ? Mode::LockOn : Mode::Remote);
 }
@@ -95,9 +98,30 @@ void GameCamera::ChangeGunMode(void)
 
 void GameCamera::SetAiming(bool aiming)
 {
-	if (aiming && mode == Mode::LockOn) { SetMode(Mode::Gun); }
-	else if (!aiming && mode == Mode::Gun) { SetMode(Mode::LockOn); }
-	// フリーモード（ロックオン解除中）なら何もしない
+	if (aiming)
+	{
+		// ロックオンしていない（フリーモード）で構えたら、一番近い敵に自動でロックオンする
+		// （敵がいなければ SetMode が失敗し、フリーモードのまま構える）
+		if (mode == Mode::Remote && SetMode(Mode::LockOn)) { isAutoLock_ = true; }
+
+		if (mode == Mode::LockOn) { SetMode(Mode::Gun); }
+		return;
+	}
+
+	// 構えを解いたとき
+	if (mode == Mode::Gun) { SetMode(Mode::LockOn); }
+
+	// 自動でロックオンしていた場合はフリーモードに戻す（今のカメラの向きを引き継ぐ）
+	if (isAutoLock_)
+	{
+		isAutoLock_ = false;
+		if (mode != Mode::Remote)
+		{
+			const float angleY = angle.y;
+			SetMode(Mode::Remote);
+			SetRemoteAngleY(angleY);
+		}
+	}
 }
 
 void GameCamera::SetFocusProvider(FocusProvider provider)

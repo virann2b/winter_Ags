@@ -18,7 +18,7 @@ void EnemyManager::Load(void)
 	//通常の敵（4体）
 	/*CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(-900, 50, 1300));*/
 	CreateEnemy(EnemyBase::ENEMY_TYPE::Dragon, Vector3(-300, 50, 1300));
-	//CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(300, 50, 1300));
+	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(300, 50, 1300));
 	//CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_2, Vector3(900, 50, 1300));
 
 	//5体目：ボス（残りの4体を倒すまで出番待ち）

@@ -26,12 +26,10 @@ PlayerGunState::PlayerGunState(
 
 void PlayerGunState::OwnStateConditionUpdate(void)
 {
-	//ロックオンをしている時のみ銃に遷移可能
-	if (IsLockOn())
-	{
-		if (Input::GetIns().GetInfo(KEY_TYPE::PlayerGunMode).down
-			|| Input::GetIns().GetTriggerInfo(TRIGGER_TYPE::Left).down){ OwnChangeState(); }
-	}
+	//ロックオンしていなくても銃を構えられる
+	//（照準はロックオン中の敵にだけ置かれるので、ロックオンしていない間は構えるだけ）
+	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerGunMode).down
+		|| Input::GetIns().GetTriggerInfo(TRIGGER_TYPE::Left).down){ OwnChangeState(); }
 }
 
 void PlayerGunState::Enter(void)
@@ -42,12 +40,7 @@ void PlayerGunState::Enter(void)
 
 void PlayerGunState::Update(void)
 {
-	//ロックオンが外れた（Eで解除・敵がいなくなった）ら構えを解く
-	if (!IsLockOn())
-	{
-		ChangeStateIdle();
-		return;
-	}
+	//ロックオンが外れても構えは解かない（照準は Gun::UpdateAim 側でリセットされる）
 
 	//待機状態に遷移
 	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerGunMode).up || Input::GetIns().GetTriggerInfo(TRIGGER_TYPE::Left).up)
