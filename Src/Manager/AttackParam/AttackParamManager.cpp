@@ -62,6 +62,7 @@ void AttackParamManager::Apply(ColliderBase& coll, const std::string& id) const
 	coll.SetDamage(param.damage);
 	coll.SetStagger(param.stagger);
 	coll.SetHitSE(param.hitSE);
+	coll.SetKnockback(param.knockback_Pow);
 }
 
 ELEMENT AttackParamManager::ToElement(const std::string& name)

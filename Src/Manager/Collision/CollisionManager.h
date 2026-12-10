@@ -295,6 +295,11 @@ private:
 	/// <param name="aWeightRatio">（out） 重みの割合</param>
 	/// <param name="bWeightRatio">（out） 重みの割合</param>
 	void WeightRatioCalculation(unsigned char aWeight, unsigned char bWeight, float& aWeightRatio, float& bWeightRatio)const {
+		// 押されても動かない重さ（弱点硬直中など）は動かさず、相手を全部押し戻す
+		if (aWeight == ColliderBase::PUSH_WEIGHT_IMMOVABLE && bWeight == ColliderBase::PUSH_WEIGHT_IMMOVABLE) { aWeightRatio = bWeightRatio = 0.5f; return; }
+		if (aWeight == ColliderBase::PUSH_WEIGHT_IMMOVABLE) { aWeightRatio = 0.0f; bWeightRatio = 1.0f; return; }
+		if (bWeight == ColliderBase::PUSH_WEIGHT_IMMOVABLE) { aWeightRatio = 1.0f; bWeightRatio = 0.0f; return; }
+
 		// お互いの重みにおける割合を計算（相手の重み ÷ 自分と相手の重みの合計）
 
 		// 自分と相手の重みの合計

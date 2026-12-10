@@ -95,6 +95,15 @@ public:
 	//ロックオンのマーカーを出す位置（体の中心からのずれ）
 	Vector3 GetLockOnPos(void) const { return trans.pos + Vector3::Yonly(lockOnOffsetY); }
 
+	//HITエフェクトの位置（攻撃してきた方向に hitEffectFront だけ前に出す。体の大きい敵用）
+	Vector3 GetHitEffectPos(const Vector3& attackerPos) const
+	{
+		Vector3 dir = attackerPos - trans.pos;
+		dir.y = 0.0f;
+		if (dir != 0.0f) { dir.Normalize(); }
+		return trans.pos + hitEffectPos + dir * hitEffectFront;
+	}
+
 	//必殺技を発動できるか
 	bool IsBreakChance(void) const { return breakChanceCounter > 0.0f; }
 
@@ -249,6 +258,9 @@ protected:
 	//ロックオンのマーカーの高さ（体の中心から。派生先のLoadで設定）
 	float lockOnOffsetY = 0.0f;
 
+	//HITエフェクトを体の表面に出すために、攻撃側へ前に出す距離（体の大きい敵用）
+	float hitEffectFront = 0.0f;
+
 	// カウント用攻撃クールタイム
 	float attackCoolTime;
 
@@ -308,7 +320,13 @@ protected:
 	void CountStun(float frame);
 ;
 	//硬直終了
-	void EndStun(void) { isStunned_ = false; isWeakStun_ = false; }
+	void EndStun(void)
+	{
+		//弱点硬直が終わったら重さを元に戻す
+		if (isWeakStun_) { SetPushWeight(normalPushWeight); }
+		isStunned_ = false;
+		isWeakStun_ = false;
+	}
 
 	//無敵中か
 	bool IsInvincible(void) const { return invincibleCounter > 0.0f; }
@@ -441,6 +459,8 @@ private:
 
 	//弱点硬直フラグ
 	bool isWeakStun_ = false;
+	//弱点硬直の前の押し出しの重さ（硬直が終わったら戻す）
+	unsigned char normalPushWeight = 0;
 
 	// 硬直させる時間
 	float stunFrame = 0.0f;

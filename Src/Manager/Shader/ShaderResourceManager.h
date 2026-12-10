@@ -129,6 +129,12 @@ private:
 			VERTEX_SHADER_TYPE::Water,
 			"WaterVS"
 		},
+
+		// スカイボックス
+		{
+			VERTEX_SHADER_TYPE::SkyBox,
+			"SkyBoxVS"
+		},
 	};
 
 	// 頂点シェーダー
@@ -154,6 +160,12 @@ private:
 		{
 			PIXEL_SHADER_TYPE::WeakGlow,
 			"WeakGlowPS"
+		},
+
+		// スカイボックス
+		{
+			PIXEL_SHADER_TYPE::SkyBox,
+			"SkyBoxPS"
 		},
 
 

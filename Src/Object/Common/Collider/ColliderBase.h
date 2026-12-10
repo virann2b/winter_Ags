@@ -102,6 +102,9 @@ public:
 	// 当たった時に鳴らすSEのセット（SoundTable.csvのID）
 	void SetHitSE(const std::string& setHitSE) { hitSE = setHitSE; }
 
+	//コライダーのノックバックの強さを設定(攻撃用)
+	void SetKnockback(float setKnockback) { knockback = setKnockback; }
+
 	//今の攻撃コンボ番号（コンボのたびに増やす）
 	void NextAttackSerial(void) { ++attackSerial; }
 
@@ -170,6 +173,12 @@ public:
 	//攻撃番号取得
 	int GetAttackSerial(void) const { return attackSerial; }
 
+	//コライダーのノックバックの強さ(攻撃用・0なら飛ばさない)
+	float GetKnockback(void) const { return knockback; }
+
+	//この重さは「押されても動かない」扱い（弱点硬直中など）
+	static constexpr unsigned char PUSH_WEIGHT_IMMOVABLE = 255;
+
 #pragma endregion
 
 
@@ -204,6 +213,9 @@ private:
 
 	// 当たった時に鳴らすSE（設定しなければ鳴らさない）
 	std::string hitSE;
+
+	// 攻撃のノックバックの強さ（設定しなければ0＝飛ばさない）
+	float knockback = 0.0f;
 
 	// オブジェクト側から直接参照する情報
 	const bool* dynamicFlg;

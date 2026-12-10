@@ -98,6 +98,7 @@
     <ClCompile Include="Src\Manager\AttackParam\AttackParamManager.cpp" />
     <ClCompile Include="Src\Manager\Recruit\RecruitTalkManager.cpp" />
     <ClCompile Include="Src\Object\Stage\Stage.cpp" />
+    <ClCompile Include="Src\Object\Stage\SkyBox.cpp" />
     <ClCompile Include="Src\Object\UI\Title\Title.cpp" />
     <ClCompile Include="Src\Object\UI\Player\LockOnUI.cpp" />
     <ClCompile Include="Src\Scene\Pause\PauseScene.cpp" />
@@ -234,6 +235,7 @@
     <ClInclude Include="Src\Manager\AttackParam\AttackParamManager.h" />
     <ClInclude Include="Src\Manager\Recruit\RecruitTalkManager.h" />
     <ClInclude Include="Src\Object\Stage\Stage.h" />
+    <ClInclude Include="Src\Object\Stage\SkyBox.h" />
     <ClInclude Include="Src\Object\UI\Title\Title.h" />
     <ClInclude Include="Src\Object\UI\Player\LockOnUI.h" />
     <ClInclude Include="Src\Object\Common\Shader\WeakGlowShader.h" />
@@ -309,6 +311,8 @@
     <FxCompile Include="Src\Shader\Shadow\ShadowVS_NMap8Frame.hlsl" />
     <FxCompile Include="Src\Shader\Water\WaterPS.hlsl" />
     <FxCompile Include="Src\Shader\Water\WaterVS.hlsl" />
+    <FxCompile Include="Src\Shader\SkyBox\SkyBoxVS.hlsl" />
+    <FxCompile Include="Src\Shader\SkyBox\SkyBoxPS.hlsl" />
     <FxCompile Include="Src\Shader\Default\DefaultPS.hlsl" />
     <FxCompile Include="Src\Shader\Default\DefaultVS_1Frame.hlsl" />
     <FxCompile Include="Src\Shader\Default\DefaultVS_4Frame.hlsl" />

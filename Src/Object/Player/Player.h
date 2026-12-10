@@ -315,6 +315,9 @@ private:
 	//プレイヤーサイズ
 	static constexpr float PLAYER_SCALE = 1.3f;
 
+	//プレイヤーの中心のずれ調整
+	const Vector3 PLAYER_CENTER_DIFF = { 0.0f, -82.775f, 0.0f };
+
 	//移動加速度
 	static constexpr float MOVE_ACCEL_POW = 15.0f;
 	//ダッシュ速度倍率
@@ -340,6 +343,9 @@ private:
 	//ガードの消費MPコスト
 	static constexpr int   GUARD_MP_COST = 3;
 
+	//被弾後の無敵時間（フレーム）
+	static constexpr float INVINCIBLE_FRAME = 60.0f;
+
 	//ガード時のダメージ倍率
 	static constexpr float GUARD_DAMAGE_RATE = 0.5f;	
 
@@ -348,7 +354,6 @@ private:
 	static constexpr unsigned short BREAK_SLOW_TIME = 60;	// 長さ
 
 
-	
 #pragma region 必殺技（一閃)
 
 	//一閃を始める位置

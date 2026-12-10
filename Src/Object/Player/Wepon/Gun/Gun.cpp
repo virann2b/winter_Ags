@@ -5,6 +5,7 @@
 #include "../../../../Manager/TimeScale/TimeScale.h"
 #include "../../../../Manager/Image/ImageManager.h"
 #include "../../../../Manager/Sound/SoundManager.h"
+#include "../../../../Manager/Effect/EffectManager.h"
 
 
 #include "../../../Enemy/EnemyBase.h"
@@ -236,6 +237,13 @@ void Gun::UpdateHit(void)
 		//銃HIT効果音
 		Snd::GetIns().Play("GunHit");
 
+		//銃HITエフェクト（剣のHitより小さく、連続で当たったとき重ならないよう少しずらす）
+		const Vector3 spread(
+			static_cast<float>(GetRand(GUN_HIT_EFFECT_SPREAD * 2) - GUN_HIT_EFFECT_SPREAD),
+			static_cast<float>(GetRand(GUN_HIT_EFFECT_SPREAD * 2) - GUN_HIT_EFFECT_SPREAD),
+			static_cast<float>(GetRand(GUN_HIT_EFFECT_SPREAD * 2) - GUN_HIT_EFFECT_SPREAD));
+		Eff::GetIns().Play(Eff::EFFECT_TAG::GunHit, enemy->GetHitEffectPos(playerTrans.pos) + spread, Vector3(), GUN_HIT_EFFECT_SCALE);
+
 		//ダメージ処理
 		enemy->TakeGunDamege(damage);
 
@@ -348,7 +356,7 @@ void Gun::DrawAimUI(void) const
 	if (enemy == nullptr || enemy->IsDead()) { return; }
 
 	// 敵の中心を画面座標に変換（照準はここを基準に画面上で並べる）
-	const VECTOR center = ConvWorldPosToScreenPos(enemy->GetTrans().pos.ToVECTOR());
+	const VECTOR center = ConvWorldPosToScreenPos(enemy->GetLockOnPos().ToVECTOR());
 	// カメラの後ろ側なら描かない
 	if (center.z <= 0.0f || center.z >= 1.0f) { return; }
 

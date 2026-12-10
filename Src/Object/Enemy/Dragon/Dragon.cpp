@@ -66,6 +66,9 @@ void Dragon::Load(void)
 	//ロックオン（体の中心）
 	lockOnOffsetY = 0.0f;
 
+	//HITエフェクトは体の表面（プレイヤー側）に出す
+	hitEffectFront = BODY_RADIUS;
+
 #pragma endregion
 
 #pragma region アニメーション読み込み

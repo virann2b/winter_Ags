@@ -6,9 +6,11 @@
 #include "../../../Application/Application.h"
 
 #include "../../../Manager/Effect/EffectManager.h"
+#include "../../../Manager/TimeScale/TimeScale.h"
 #include "../../../Manager/Image/ImageManager.h"
 
 #include "CharacterStateBase.h"
+#include "../Collider/ColliderBase.h"
 
 #include "../AnimationController/AnimationController.h"
 
@@ -50,9 +52,16 @@ bool CharacterBase::TakeDamage(int damage)
 {
 	if (!GetJudgeFlg()) { return false; }
 
+	//無敵中はダメージを受けない
+	//無敵中はダメージを受けない（被弾後の無敵時間を使うキャラだけ。敵は今までどおり受ける）
+	if (invincibleFrame > 0.0f && IsInvincible()) { return false; }
+
 	//体力減少
 	status.hp = status.hp - damage;
 	if (status.hp <= 0) { status.hp = 0; }
+
+	//被弾後の無敵時間（設定しているキャラだけ）
+	if (invincibleFrame > 0.0f) { StartInvincible(invincibleFrame); }
 
 	return true;
 }
@@ -99,6 +108,26 @@ void CharacterBase::BaseUpdate(void)
 	if (anime && !IsAnimeStop()) {
 		anime->Update();
 		trans.animationOffset = anime->GetPositionCorrection();
+	}
+
+	//無敵時間の更新と点滅（無敵時間を使うキャラだけ）
+	if (invincibleFrame > 0.0f && trans.model != -1 && invincibleCounter > 0.0f)
+	{
+		invincibleCounter = (std::max)(invincibleCounter - TimeScale::Get(), 0.0f);
+
+		//一定間隔で薄くする・戻すを繰り返す（終わったら必ず元に戻す）
+		const bool isBlinkOff_ = static_cast<int>(invincibleCounter / INVINCIBLE_BLINK_INTERVAL) % 2 == 0;
+		MV1SetOpacityRate(trans.model, (isBlinkOff_ && invincibleCounter > 0.0f) ? INVINCIBLE_BLINK_ALPHA : 1.0f);
+	}
+
+	//ノックバックで動かして、少しずつ止める
+	if (knockbackVel != 0.0f)
+	{
+		trans.pos += knockbackVel * TimeScale::Get();
+
+		const float speed = knockbackVel.Length();
+		const float next = speed - KNOCKBACK_DECEL * TimeScale::Get();
+		knockbackVel = (next > 0.0f) ? knockbackVel * (next / speed) : Vector3();
 	}
 }
 
@@ -286,3 +315,22 @@ bool CharacterBase::SetPositionCorrectionFrame(const std::string& frameName) { r
 void CharacterBase::SetPositionCorrection(bool enabled) { anime->SetPositionCorrection(enabled); }
 
 #pragma endregion
+void CharacterBase::StartKnockback(const Vector3& attackerPos, float power)
+{
+	if (power <= 0.0f) { return; }
+
+	//押されても動かない状態（弱点硬直中など）は飛ばない
+	if (GetPushWeight() == ColliderBase::PUSH_WEIGHT_IMMOVABLE) { return; }
+
+	//水平のみ：攻撃してきた位置から離れる向き
+	Vector3 dir = trans.pos - attackerPos;
+	dir.y = 0.0f;
+	if (dir == 0.0f) { return; }
+	dir.Normalize();
+
+	//重さを反映（重いほど飛ばない。プレイヤー（重さ0）と通常の敵は弱めない）
+	const float weight = static_cast<float>(GetPushWeight());
+	const float rate = (weight > KNOCKBACK_BASE_WEIGHT) ? KNOCKBACK_BASE_WEIGHT / weight : 1.0f;
+
+	knockbackVel = dir * (power * rate);
+}

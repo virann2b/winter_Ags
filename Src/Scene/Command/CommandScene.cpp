@@ -293,7 +293,7 @@ bool CommandScene::HasEmptySlot(void) const
 void CommandScene::MakeFriendText(int index, char* text, int size) const
 {
 	const FriendManager::FriendData& data = friendManager->GetFriends()[index];
-	const int maxHp = friendManager->GetFriendMaxHp();
+	const int maxHp = friendManager->GetFriendMaxHp(index);
 	const int hp = (data.hp < 0) ? maxHp : data.hp;
 
 	snprintf(text, size, "%s  HP %d / %d", FriendManager::GetDisplayName(data.name), hp, maxHp);

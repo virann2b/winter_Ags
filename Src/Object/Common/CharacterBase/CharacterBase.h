@@ -70,6 +70,14 @@ public:
 	//死亡判定の取得
 	bool IsDead(void) const { return status.hp <= 0; };
 
+	//無敵時間を開始する（frame：無敵の長さ）
+	void StartInvincible(float frame) { invincibleCounter = frame; }
+	//無敵中か
+	bool IsInvincible(void) const { return invincibleCounter > 0.0f; }
+
+	//ノックバックを開始する（攻撃してきた位置から離れる向き・水平のみ。重さで弱める）
+	void StartKnockback(const Vector3& attackerPos, float power);
+
 #pragma endregion
 
 private:
@@ -99,13 +107,13 @@ private:
 	void BaseUpdate(void) override final;
 	// キャラクターベース固有の解放処理
 	void BaseRelease(void) override final;
-	// キャラクターベース固有の描画処理（丸影）
+	// キャラクターベース固有の描画処理
 	void BaseDraw(void) override final;
 
 	// 丸影の描画
 	void DrawShadow(void);
 
-	// 丸影を落とす地面の高さ（空中では最後に接地した高さを使う）
+	// 丸影を落とす地面の高さ
 	float shadowGroundY = 0.0f;
 	// 丸影の地面の高さを一度でも設定したか
 	bool isShadowGroundSet_ = false;
@@ -129,22 +137,43 @@ protected:
 	//被弾後の無敵時間
 	float invincibleCounter;
 
+	//被弾後の無敵時間の長さ（0なら無敵なし。使うキャラがLoadで設定する）
+	float invincibleFrame = 0.0f;
+
+	//無敵中の点滅の間隔（フレーム）
+	static constexpr float INVINCIBLE_BLINK_INTERVAL = 4.0f;
+	//点滅で薄くするときの透明度
+	static constexpr float INVINCIBLE_BLINK_ALPHA = 0.3f;
+
+	//ノックバックの速度（velocity とは別。移動の上限や移動入力に影響されない）
+	Vector3 knockbackVel;
+	//ノックバックの減速（1フレームで減る速さ）
+	static constexpr float KNOCKBACK_DECEL = 1.5f;
+	//この重さ以下は弱めない（重さ50の敵＝そのまま、ボス100＝半分）
+	static constexpr float KNOCKBACK_BASE_WEIGHT = 50.0f;
+	// 丸影の直径
+	static constexpr float DEFAULT_SHADOW_SIZE = 150.0f;
+	// 丸影の濃さ
+	static constexpr int SHADOW_ALPHA = 160;	
+	// 地面とのちらつき防止で少し浮かせる高さ
+	static constexpr float SHADOW_OFFSET_Y = 1.0f;	
+	// この高さまで離れると一番小さく・薄くなる
+	static constexpr float SHADOW_FADE_HEIGHT = 500.0f;	
+	// 離れたときの最小の大きさ・濃さの割合
+	static constexpr float SHADOW_MIN_RATE = 0.4f;			
+
+
 #pragma region 丸影
 
-	static constexpr float DEFAULT_SHADOW_SIZE = 150.0f;	// 丸影の直径（初期値）
-	static constexpr int SHADOW_ALPHA = 160;				// 丸影の濃さ（0～255）
-	static constexpr float SHADOW_OFFSET_Y = 1.0f;			// 地面とのちらつき防止で少し浮かせる高さ
-	static constexpr float SHADOW_FADE_HEIGHT = 500.0f;		// この高さまで離れると一番小さく・薄くなる
-	static constexpr float SHADOW_MIN_RATE = 0.4f;			// 離れたときの最小の大きさ・濃さの割合
-
+	
 	// 丸影の直径
 	float shadowSize = DEFAULT_SHADOW_SIZE;
 
+	// 丸影を落とす足元の高さ（コライダーの下端に合わせて派生先で設定）
+	float shadowFootY = 0.0f;
+
 	// 丸影の直径を設定（キャラの大きさに合わせて派生先で設定）
 	void SetShadowSize(float size) { shadowSize = size; }
-
-	// 丸影を落とす足元の高さ（キャラ中心からの差。コライダーの下端に合わせて派生先で設定）
-	float shadowFootY = 0.0f;
 
 	// 丸影を落とす足元の高さを設定
 	void SetShadowFootY(float offsetY) { shadowFootY = offsetY; }

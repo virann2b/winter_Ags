@@ -94,6 +94,11 @@ private:
 
 	static constexpr float AIM_DRAW_RADIUS = 32.0f;
 
+	//着弾エフェクトの大きさ（剣のHitエフェクトに対する倍率）
+	static constexpr float GUN_HIT_EFFECT_SCALE = 0.5f;
+	//着弾エフェクトを出す位置のばらつき（敵の中心からの最大のずれ）
+	static constexpr int GUN_HIT_EFFECT_SPREAD = 30;
+
 	// 着弾の時間差（フレーム）
 	float HIT_INTERVAL = 3.0f;	
 

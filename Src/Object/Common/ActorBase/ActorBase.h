@@ -203,6 +203,8 @@ protected:
 	/// </summary>
 	/// <param name="weight">0 ～ 100 で設定（数値が大きいほど重い）</param>
 	void SetPushWeight(unsigned char weight) { pushWeight = weight; }
+	//押し出しの重さを取得
+	unsigned char GetPushWeight(void) const { return pushWeight; }
 
 	// シェーダーを設定
 	void CreateShader(ShaderBase* newShader);

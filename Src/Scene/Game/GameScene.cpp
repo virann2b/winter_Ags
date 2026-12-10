@@ -34,6 +34,7 @@
 #include "../../Object/UI/Friend/FriendStatusUI.h"
 
 #include "../../Object/Stage/Stage.h"
+#include "../../Object/Stage/SkyBox.h"
 
 #include "../../Object/UI/UIManager.h"
 #include "../../Object/UI/Player/PlayerStatusUI.h"
@@ -63,6 +64,10 @@ GameScene::GameScene()
 void GameScene::SubPostLoad(void)
 {
 	Snd::GetIns().ChangeScene("Game");
+
+	// スカイボックス
+	skyBox = new SkyBox();
+	skyBox->Load();
 
 	//ステージ
 	AddActor(new Stage);
@@ -189,6 +194,9 @@ void GameScene::SubPostInit(void)
 
 void GameScene::SubPostUpdate(void)
 {
+	// 空の雲を流す
+	if (skyBox) { skyBox->Update(); }
+
 	// 暗転を進める（スロー・ヒットストップに関係なく実フレームで進める）
 	if (blackoutCounter > 0) { --blackoutCounter; }
 
@@ -307,6 +315,12 @@ void GameScene::SubPostUpdate(void)
 	}
 }
 
+void GameScene::SubPreDraw(void)
+{
+	// 空は一番最初に描く（深度は最奥なので他の物がすべて手前に来る）
+	if (skyBox) { skyBox->Draw(); }
+}
+
 void GameScene::SubUiDraw(void)
 {
 	DrawStringToHandle(0, 0, "ゲームシーン", 0xffffff, Font::GetIns().GetFont(FontKinds::Comand36));
@@ -347,6 +361,14 @@ void GameScene::SubPreRelease(void)
 
 	//説得のUIの解放
 	if (recruitUI) { delete recruitUI; recruitUI = nullptr; }
+
+	//スカイボックスの解放
+	if (skyBox)
+	{
+		skyBox->Release();
+		delete skyBox;
+		skyBox = nullptr;
+	}
 }
 
 void GameScene::FaceToEnemies(Player* player, EnemyManager* enemyManager)
@@ -413,7 +435,7 @@ void GameScene::CreateCamera(void)
 			}
 
 			if (!locked) { return false; }
-			out = locked->GetTrans().pos;
+			out = locked->GetLockOnPos();
 			return true;
 		});
 

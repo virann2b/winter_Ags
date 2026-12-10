@@ -146,7 +146,7 @@ void Player::Load(void)
 	trans.scale = PLAYER_SCALE;
 
 	// モデルの中心点のズレの補正
-	trans.centerDiff = Vector3(0.0f, -82.775f, 0.0f) * trans.scale;
+	trans.centerDiff = PLAYER_CENTER_DIFF * trans.scale;
 
 	// モデルの角度のズレの補正
 	trans.SetLocalRotation(Quaternion::FromRotationY(Deg2Rad(180.0f)));
@@ -750,6 +750,9 @@ void Player::Load(void)
 	//ステータス初期化
 	InitStatus(MAX_HP, MAX_MP);
 
+	//被弾後の無敵時間を使う
+	invincibleFrame = INVINCIBLE_FRAME;
+
 #pragma endregion
 	
 }
@@ -759,6 +762,9 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 	//必殺技中・説得中は無敵
 	if (static_cast<STATE>(GetState()) == STATE::BreakFinish) { return; }
 	if (static_cast<STATE>(GetState()) == STATE::Recruit) { return; }
+
+	//被弾後の無敵中は、ダメージ・ガードのMP消費・のけぞりを全部受けない
+	if (IsInvincible()) { return; }
 
 	switch (other.GetTag())
 	{
@@ -792,6 +798,9 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 
 		//スキル側のコライダーに設定されたダメージ
 		TakeDamage(damage);
+
+		//ノックバック（ガードできたときは飛ばない）
+		if (!isGuardAvailable) { StartKnockback(other.GetPos(), other.GetKnockback()); }
 
 		//空中攻撃中の場合はHIT状態に遷移しない
 		if (GetState() == (int)STATE::AttackAir) { return; }

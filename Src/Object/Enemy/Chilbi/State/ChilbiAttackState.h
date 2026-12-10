@@ -12,9 +12,9 @@ public:
 	{
 		None = -1,
 
-		Pattern_1,//攻撃パターン１
+		Pattern_1,	//攻撃パターン１
 
-		Pattern_2,//攻撃パターン２
+		Pattern_2,	//攻撃パターン２
 
 		Max
 	};

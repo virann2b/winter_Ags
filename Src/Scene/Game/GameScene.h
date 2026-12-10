@@ -7,6 +7,7 @@ class EnemyManager;
 class EnemyBase;
 class GameCamera;
 class RecruitUI;
+class SkyBox;
 
 class GameScene : public SceneBase
 {
@@ -26,6 +27,9 @@ private:
 
 	// 更新
 	void SubPostUpdate(void)override;
+
+	// 描画（Actorより前）
+	void SubPreDraw(void)override;
 
 	// UI描画
 	void SubUiDraw(void)override;
@@ -47,6 +51,8 @@ private:
 	// カメラ切り替え時の暗転
 	static constexpr int BLACKOUT_HOLD_FRAME = 4;	// 真っ黒のままのフレーム数
 	static constexpr int BLACKOUT_FADE_FRAME = 12;	// 明けるまでのフレーム数
+
+	static constexpr int FRIEND_WEIGHT = 50;
 
 #pragma endregion
 
@@ -77,6 +83,9 @@ private:
 
 	// 説得のUI（演出中も表示するため、UIManagerではなくここで描画する）
 	RecruitUI* recruitUI;
+
+	// スカイボックス
+	SkyBox* skyBox = nullptr;
 
 	// デバッグ：お友達の召喚キーを前のフレームで押していたか
 	bool wasDebugSummonKey_ = false;

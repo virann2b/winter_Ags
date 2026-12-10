@@ -60,13 +60,21 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	}
 
 	//スキルは着弾エフェクトをスキル側で出すので、共通のヒットは出さない
-	if (otherTag != COLLIDER_TAG::PlayerSkill && otherTag != COLLIDER_TAG::EnemySkill) { Eff::GetIns().Play(Eff::EFFECT_TAG::Hit, trans.pos + hitEffectPos); }
+	//剣などが実際に当たった点に出す（取れなければ体の中心から攻撃側へ前に出した位置）
+	if (otherTag != COLLIDER_TAG::PlayerSkill && otherTag != COLLIDER_TAG::EnemySkill)
+	{
+		const Vector3 hitPos = (result.point != 0.0f) ? result.point : GetHitEffectPos(other.GetPos());
+		Eff::GetIns().Play(Eff::EFFECT_TAG::Hit, hitPos);
+	}
 	
 	//ダメージ処理
 	TakeDamage(WeakDamage(other.GetDamage()));
 
 	//無敵判定開始
 	StartInvincible();
+
+	//ノックバック（弱点硬直中は動かない）
+	if (!IsDead() && !isWeakStun_) { StartKnockback(other.GetPos(), other.GetKnockback()); }
 
 	// 最後に受けた攻撃の属性取得
 	lastHitElement = other.GetElement();
@@ -133,6 +141,11 @@ void EnemyBase::WeakStun(void)
 
 	StartStun(WEAK_STUN_FRAME, true);
 
+	//弱点硬直中は押されても動かない（元の重さは覚えておく）
+	normalPushWeight = GetPushWeight();
+	SetPushWeight(ColliderBase::PUSH_WEIGHT_IMMOVABLE);
+	knockbackVel = Vector3();
+
 	//弱点硬直時のダメージ音
 	Snd::GetIns().Play("WeakPoint");
 
@@ -160,8 +173,8 @@ void EnemyBase::SetupEnemyObject(int pushWeight)
 	// 重力を有効
 	SetGravityFlg(true);
 
-	// 押し出しによる重みを設定
-	SetPushWeight(pushWeight);
+	// 押し出しによる重みを設定（お友達は重さ0：敵やプレイヤーにぶつかったら自分が避ける）
+	SetPushWeight(isFriend_ ? 50 : pushWeight);
 
 	// 当たり判定による押し出しを有効
 	SetPushFlg(true);

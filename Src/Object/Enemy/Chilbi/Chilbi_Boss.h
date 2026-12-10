@@ -135,6 +135,12 @@ private:
 	//チルビーの重さ
 	static constexpr int CHILIBI_WEIGHT = 100;
 
+	//BOSSチルビーの高さ
+	static constexpr int DRAW_HEIGHT = 100;
+
+	//当たり判定の半径
+	static constexpr float BODY_RADIUS = 35.0f;
+
 	//ファイアのクールタイム（フレーム）
 	static constexpr float FIRE_COOLTIME = 180.0f;
 

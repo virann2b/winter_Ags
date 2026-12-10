@@ -21,6 +21,9 @@ enum class VERTEX_SHADER_TYPE
 
 	// 水面
     Water,
+
+    // スカイボックス
+    SkyBox,
 };
 
 // ピクセルシェーダーの種類
@@ -34,6 +37,9 @@ enum class PIXEL_SHADER_TYPE
 
     // 弱点を突かれた時の発光
     WeakGlow,
+
+    // スカイボックス
+    SkyBox,
 
 #pragma region ポストエフェクト
 
