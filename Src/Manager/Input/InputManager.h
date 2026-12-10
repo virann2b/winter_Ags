@@ -138,6 +138,14 @@ public:
 
 #pragma endregion
 
+#pragma region タイトル
+
+		//タイトル選択・キャンセル
+		TitleSelect,
+
+#pragma endregion
+
+
 #pragma region デバッグキー
 		// デバッグオブジェクト操作（前）
 		DebugObjectFront,

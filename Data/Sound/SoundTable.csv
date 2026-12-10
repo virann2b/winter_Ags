@@ -1,5 +1,7 @@
-Comand_Select,Data/Sound/Default/Comand_Select.wav,All,SE,0.5,False,2
+Comand_Select,Data/Sound/Default/Comand_Select.wav,All,SE,0.5,False,3
 Comand_Decision,Data/Sound/Title/Comand_Decision.wav,Title,SE,0.6,False,1
+Comand_OptionCancel,Data/Sound/Title/Comand_OptionCancel.wav,Title,SE,0.5,False,1
+Comand_OptionSelect,Data/Sound/Title/Comand_OptionSelect.wav,Title,SE,0.5,False,1
 Fire,Data/Sound/Skill/Fire.wav,Game,SE,0.5,False,10
 GunAim,Data/Sound/Player/Gun/GunAim.wav,Game,SE,0.5,False,10
 GunHit,Data/Sound/Player/Gun/GunHit.wav,Game,SE,0.5,False,10

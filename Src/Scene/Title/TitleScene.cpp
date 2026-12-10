@@ -73,7 +73,11 @@ void TitleScene::SubPostUpdate(void)
 	//‘€ìà–¾‚ğ•\¦’†‚ÍAŒˆ’è‚©Esc‚Å•Â‚¶‚é‚¾‚¯
 	if (isControlOpen_)
 	{
-		if (input.GetInfo(KEY_TYPE::Enter).down || input.GetInfo(KEY_TYPE::End).down) { isControlOpen_ = false; }
+		if (input.GetInfo(KEY_TYPE::Enter).down || input.GetInfo(KEY_TYPE::End).down)
+		{
+			isControlOpen_ = false;
+			Snd::GetIns().Play("Comand_OptionCancel");
+		}
 		return;
 	}
 
@@ -101,14 +105,7 @@ void TitleScene::SubPostUpdate(void)
 	}
 
 	//Œˆ’è
-	if (!input.GetInfo(KEY_TYPE::Enter).down) 
-	{
-		return;
-	}
-	else
-	{
-		Snd::GetIns().Play("Comand_Decision");
-	}
+	if (!input.GetInfo(KEY_TYPE::Enter).down) { return; }
 
 	switch (select_)
 	{
@@ -116,6 +113,7 @@ void TitleScene::SubPostUpdate(void)
 	{
 		if (!isControlOpen_)
 		{
+			Snd::GetIns().Play("Comand_Decision");
 			SceneManager::GetIns().ChangeSceneFade(SCENE_ID::Game);
 		}
 		break;
@@ -124,6 +122,7 @@ void TitleScene::SubPostUpdate(void)
 	{
 		//‘€ìà–¾‚ğŠJ‚­
 		isControlOpen_ = true;
+		Snd::GetIns().Play("Comand_OptionSelect");
 		break;
 	}
 	case TitleScene::SELECT::End:
