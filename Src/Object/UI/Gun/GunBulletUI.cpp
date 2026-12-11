@@ -34,9 +34,9 @@ void GunBulletUI::Draw(void)
 	const int aimEnd = used + gun.GetAim();
 
 	//’eŠÛ‰æ‘œ
-	const Img::ImageData& bullet = Img::GetIns().GetImage(Img::IMAGE_TAG::GunBullet);
+	const Img::ImageData& bullet = Img::GetIns().GetImage("GunBullet");
 	//‹ó’e‰æ‘œ
-	const Img::ImageData& empty = Img::GetIns().GetImage(Img::IMAGE_TAG::GunBulletEmpty);
+	const Img::ImageData& empty = Img::GetIns().GetImage("GunBulletEmpty");
 
 	//‰~‚Ì’†‰›À•W
 	const float CENTER_X = (float)Application::SCREEN_SIZE_X_HALF;

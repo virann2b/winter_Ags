@@ -44,9 +44,9 @@ private:
 
 #pragma endregion
 
-	const Img::ImageData& title_Start = Img::GetIns().GetImage(Img::IMAGE_TAG::Title_Start);
-	const Img::ImageData& title_End = Img::GetIns().GetImage(Img::IMAGE_TAG::Title_End);
-	const Img::ImageData& title_Option = Img::GetIns().GetImage(Img::IMAGE_TAG::Title_Option);
+	const Img::ImageData& title_Start = Img::GetIns().GetImage("Title_Start");
+	const Img::ImageData& title_End = Img::GetIns().GetImage("Title_End");
+	const Img::ImageData& title_Option = Img::GetIns().GetImage("Title_Option");
 
 
 	// コマンド画像ハンドル

@@ -107,6 +107,8 @@ void GameScene::SubPostInit(void)
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
 	FriendManager* friendManager = ActorSerch<FriendManager>(actors);
 
+	Snd::GetIns().Play("GameBgm");
+
 	if (player && enemyManager)
 	{
 		enemyManager->SetTargetPos(&player->GetTrans().pos);
@@ -231,7 +233,8 @@ void GameScene::SubPostUpdate(void)
 		//コマンド（召喚・アイテム）：お友達の召喚・帰還とアイテムが使えるように、お友達の管理とプレイヤーを渡す
 		else if (Input::GetIns().GetInfo(KEY_TYPE::GameCommand).down)
 		{
-			Snd::GetIns().AllStop();
+			//BGMは止めずに、効果音だけ一時停止する
+			Snd::GetIns().Pause(true);
 			Snd::GetIns().Play("GameCommand_Open");
 			SceneManager::GetIns().PushScene(std::make_unique<CommandScene>(ActorSerch<FriendManager>(actors), player));
 		}

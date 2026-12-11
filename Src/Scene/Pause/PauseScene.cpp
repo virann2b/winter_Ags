@@ -46,7 +46,7 @@ PauseScene::PauseScene(void)
 void PauseScene::SubPostInit(void)
 {
 	//再生中のサウンドをすべて止める
-	Snd::GetIns().AllStop();
+	Snd::GetIns().Pause();
 
 	//エフェクト停止
 	Eff::GetIns().Pause();
@@ -57,8 +57,8 @@ void PauseScene::SubPostInit(void)
 
 void PauseScene::SubPostUpdate(void)
 {
-	//Escを押すとそのまま閉じる
-	if (Input::GetIns().GetInfo(KEY_TYPE::End).down)
+	//Escを押すとそのまま閉じる（操作説明を表示中は、操作説明を閉じるだけ）
+	if (mode == MODE::Main && Input::GetIns().GetInfo(KEY_TYPE::End).down)
 	{
 		SceneManager::GetIns().PopScene();
 		return;
@@ -79,11 +79,13 @@ void PauseScene::UpdateMain(void)
 	//上
 	if (input.GetInfo(KEY_TYPE::Up).down)
 	{
+		Snd::GetIns().Play("Comand_Select");
 		select = (SELECT)(((int)select + (int)SELECT::Max - 1) % (int)SELECT::Max);
 	}
 	//下
 	if (input.GetInfo(KEY_TYPE::Down).down)
 	{
+		Snd::GetIns().Play("Comand_Select");
 		select = (SELECT)(((int)select + 1) % (int)SELECT::Max);
 	}
 
@@ -96,12 +98,14 @@ void PauseScene::UpdateMain(void)
 	{
 		//そのままゲームに戻る
 		SceneManager::GetIns().PopScene();
+		Snd::GetIns().PausePlay();
 		break;
 	}
 	case PauseScene::SELECT::Control:
 	{
-		//操作説明へ
+		//操作説明を開く
 		mode = MODE::Control;
+		Snd::GetIns().Play("Comand_OptionSelect");
 		break;
 	}
 	case PauseScene::SELECT::End:
@@ -143,8 +147,14 @@ void PauseScene::DrawMain(void) const
 
 void PauseScene::UpdateControl(void)
 {
-	//決定でメインの項目へ戻る
-	if (Input::GetIns().GetInfo(KEY_TYPE::Enter).down) { mode = MODE::Main; }
+	Input& input = Input::GetIns();
+
+	//決定かEscでメインの項目へ戻る
+	if (input.GetInfo(KEY_TYPE::Enter).down || input.GetInfo(KEY_TYPE::End).down)
+	{
+		mode = MODE::Main;
+		Snd::GetIns().Play("Comand_OptionCancel");
+	}
 }
 
 void PauseScene::DrawControl(void) const

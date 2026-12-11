@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cctype>
 #include<vector>
 #include<map>
 #include<string>
@@ -67,8 +68,9 @@ public:
 
 	/// <summary>
 	/// 再生中のサウンドをすべて一時停止。「PausePlay()」で再生再開
+	/// isKeepBgm_ が true のときはBGMを止めない
 	/// </summary>
-	void Pause(void);
+	void Pause(bool isKeepBgm_ = false);
 
 	/// <summary>
 	/// 「Pause()」で一時停止したサウンドをすべて再生再開
@@ -151,6 +153,13 @@ private:
 		// 最大同時再生数
 		unsigned char maxDupli = 1;
 
+		// "TRUE" / "True" / "true" のどれでもtrueにする
+		static bool IsTrueText(std::string text)
+		{
+			for (char& c : text) { c = (char)toupper((unsigned char)c); }
+			return text == "TRUE";
+		}
+
 		// 生成
 		SoundTable(void) {}
 
@@ -166,7 +175,7 @@ private:
 			scene(scene),
 			type(type),
 			volume(std::stof(volume)),
-			loop((loop == "TRUE") ? true : false),
+			loop(IsTrueText(loop)),
 			maxDupli((unsigned char)std::stoi(maxDupli))
 		{
 		}

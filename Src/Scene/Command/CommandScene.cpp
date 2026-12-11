@@ -9,6 +9,7 @@
 
 #include "../../Application/Application.h"
 #include "../../Manager/Font/FontManager.h"
+#include "../../Manager/Image/ImageManager.h"
 
 #include "../../Object/Friend/FriendManager.h"
 #include "../../Object/Player/Player.h"
@@ -472,13 +473,24 @@ void CommandScene::DrawRow(int row, const char* text, bool isSelect_, bool isDis
 	const int x0 = App::SCREEN_SIZE_X - PANEL_WIDTH;
 	const int y0 = PANEL_TOP + (ROW_HEIGHT + ROW_SPACE) * row;
 
-	//帯
-	SetDrawBlendMode(DX_BLENDMODE_ALPHA, ROW_ALPHA);
-	DrawBox(x0, y0, App::SCREEN_SIZE_X, y0 + ROW_HEIGHT, isSelect_ ? COLOR_ROW_SELECT : COLOR_ROW_NORMAL, true);
-	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+	//コマンド枠の画像（選択中・非選択）
+	const Img::ImageData& frame = Img::GetIns().GetImage(isSelect_ ? "Command_Frame_Select" : "Command_Frame_Normal");
 
-	//選択中は左端に線
-	if (isSelect_) { DrawBox(x0, y0, x0 + SELECT_MARK_WIDTH, y0 + ROW_HEIGHT, COLOR_TEXT_SELECT, true); }
+	if (frame.handle != -1)
+	{
+		//枠（帯の大きさに合わせて描く）
+		DrawExtendGraph(x0, y0, App::SCREEN_SIZE_X, y0 + ROW_HEIGHT, frame.handle, true);
+	}
+	else
+	{
+		//画像が読み込めなかったときは今までの帯で描く
+		SetDrawBlendMode(DX_BLENDMODE_ALPHA, ROW_ALPHA);
+		DrawBox(x0, y0, App::SCREEN_SIZE_X, y0 + ROW_HEIGHT, isSelect_ ? COLOR_ROW_SELECT : COLOR_ROW_NORMAL, true);
+		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+		//選択中は左端に線
+		if (isSelect_) { DrawBox(x0, y0, x0 + SELECT_MARK_WIDTH, y0 + ROW_HEIGHT, COLOR_TEXT_SELECT, true); }
+	}
 
 	//文字（帯の高さの真ん中）
 	unsigned int color = isSelect_ ? COLOR_TEXT_SELECT : COLOR_TEXT_NORMAL;

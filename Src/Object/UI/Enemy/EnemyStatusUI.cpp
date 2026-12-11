@@ -26,16 +26,16 @@ void EnemyStatusUI::Draw(void)
 	}
 }
 
-Img::IMAGE_TAG EnemyStatusUI::GetElementTag(ELEMENT element)
+std::string EnemyStatusUI::GetElementTag(ELEMENT element)
 {
 	switch (element)
 	{
-	case ELEMENT::Physics:	return Img::IMAGE_TAG::Element_Physics;
-	case ELEMENT::Fire:		return Img::IMAGE_TAG::Element_Fire;
-	case ELEMENT::Ice:		return Img::IMAGE_TAG::Element_Ice;
-	case ELEMENT::Wind:		return Img::IMAGE_TAG::Element_Wind;
-	case ELEMENT::Thunder:	return Img::IMAGE_TAG::Element_Thunder;
-	default:				return Img::IMAGE_TAG::Max;	//属性無し
+	case ELEMENT::Physics:	return "Element_Physics";
+	case ELEMENT::Fire:		return "Element_Fire";
+	case ELEMENT::Ice:		return "Element_Ice";
+	case ELEMENT::Wind:		return "Element_Wind";
+	case ELEMENT::Thunder:	return "Element_Thunder";
+	default:				return "";	//属性無し
 	}
 }
 
@@ -64,9 +64,9 @@ void EnemyStatusUI::DrawEnemy(const EnemyBase& enemy) const
 	if (enemy.IsWeakStun())
 	{
 		//弱点画像
-		const Img::ImageData& weak = Img::GetIns().GetImage(Img::IMAGE_TAG::Weak);
-		const Img::ImageData& weakFrame = Img::GetIns().GetImage(Img::IMAGE_TAG::WeakFrame);
-		const Img::ImageData& weakFill = Img::GetIns().GetImage(Img::IMAGE_TAG::WeakFill);
+		const Img::ImageData& weak = Img::GetIns().GetImage("Weak");
+		const Img::ImageData& weakFrame = Img::GetIns().GetImage("WeakFrame");
+		const Img::ImageData& weakFill = Img::GetIns().GetImage("WeakFill");
 
 
 		//残り時間バー（HPバーの下・中身は枠の中央に置かれる）
@@ -75,8 +75,8 @@ void EnemyStatusUI::DrawEnemy(const EnemyBase& enemy) const
 			(int)screen.x, timeTop, WEAK_TIME_DRAW_WIDTH, enemy.GetWeakStunRate());
 
 		//弱点属性（残り時間バーの左隣・縦の中心をそろえる）
-		const Img::IMAGE_TAG elementTag = GetElementTag(enemy.GetWeakStunElement());
-		if (elementTag != Img::IMAGE_TAG::Max)
+		const std::string elementTag = GetElementTag(enemy.GetWeakStunElement());
+		if (!elementTag.empty())
 		{
 			const int timeLeft = (int)screen.x - WEAK_TIME_DRAW_WIDTH / 2;
 			const int iconX = timeLeft - ELEMENT_SPACE - ELEMENT_FRAME_SIZE / 2;
@@ -85,7 +85,7 @@ void EnemyStatusUI::DrawEnemy(const EnemyBase& enemy) const
 
 			//枠
 			DrawImageCenter(iconX, iconY, ELEMENT_FRAME_SIZE, ELEMENT_FRAME_SIZE,
-				Img::GetIns().GetImage(Img::IMAGE_TAG::WeakElementFrame));
+				Img::GetIns().GetImage("WeakElementFrame"));
 			//アイコン
 			DrawImageCenter(iconX, iconY, iconSize, iconSize,
 				Img::GetIns().GetImage(elementTag));

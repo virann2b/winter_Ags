@@ -1,8 +1,9 @@
 Comand_Decision,Data/Sound/Default/Comand_Decision.wav,All,SE,0.5,False,2
+Comand_OptionCancel,Data/Sound/Scene/Title/Comand_OptionCancel.wav,All,SE,0.5,False,1
+Comand_OptionSelect,Data/Sound/Scene/Title/Comand_OptionSelect.wav,All,SE,0.5,False,1
 Comand_Select,Data/Sound/Default/Comand_Select.wav,All,SE,0.5,False,4
-Comand_OptionCancel,Data/Sound/Scene/Title/Comand_OptionCancel.wav,Title,SE,0.5,False,1
-Comand_OptionSelect,Data/Sound/Scene/Title/Comand_OptionSelect.wav,Title,SE,0.5,False,1
 Comand_TitleDecision,Data/Sound/Scene/Title/Comand_TitleDecision.wav,Title,SE,0.6,False,1
+GameBgm,Data/Sound/Scene/Game/BGM/GameBgm.wav,Game,BGM,0.35,True,1
 Fire,Data/Sound/Skill/Fire.wav,Game,SE,0.5,False,10
 GameCommand_Back,Data/Sound/Scene/Game/GameCommand_Back.wav,Game,SE,0.6,False,2
 GameCommand_Close,Data/Sound/Scene/Game/GameCommand_Close.wav,Game,SE,0.6,False,1

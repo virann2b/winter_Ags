@@ -35,8 +35,8 @@ void Title::Update(void)
 void Title::Draw(void)
 {
 
-	const Img::ImageData& title_FrameOn = Img::GetIns().GetImage(Img::IMAGE_TAG::Title_Frame_On);
-	const Img::ImageData& title_FrameOff = Img::GetIns().GetImage(Img::IMAGE_TAG::Title_Frame_Off);
+	const Img::ImageData& title_FrameOn = Img::GetIns().GetImage("Title_Frame_On");
+	const Img::ImageData& title_FrameOff = Img::GetIns().GetImage("Title_Frame_Off");
 	
 	//タイトルフレーム
 	for (int i = 0; i < (int)SELECT::Max; i++)
@@ -52,6 +52,6 @@ void Title::Draw(void)
 	}
 
 	//タイトル画像
-	const Img::ImageData& title = Img::GetIns().GetImage(Img::IMAGE_TAG::Title);
+	const Img::ImageData& title = Img::GetIns().GetImage("Title");
 	DrawGraph(200, 50, title.handle, true);
 }

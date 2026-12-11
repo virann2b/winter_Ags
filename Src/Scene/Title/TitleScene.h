@@ -28,7 +28,7 @@ private:
 
 	SELECT select_;
 
-	//操作説明を表示中か（オプションで開く）
+	//操作説明を表示フラグ
 	bool isControlOpen_;
 
 #pragma region 操作説明の定数

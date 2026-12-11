@@ -60,6 +60,6 @@ private:
 	void DrawEnemy(const EnemyBase& enemy) const;
 
 	//‘®«‚É‘Î‰‚·‚é‰æ‘œæ“¾
-	static Img::IMAGE_TAG GetElementTag(ELEMENT element);
+	static std::string GetElementTag(ELEMENT element);
 };
 

@@ -206,10 +206,14 @@ void SoundManager::AllStop(void)
 	}
 }
 
-void SoundManager::Pause(void)
+void SoundManager::Pause(bool isKeepBgm_)
 {
 	// 配列を探索する
 	for (std::pair<const std::string, std::vector<SoundData>>& sound : sounds) {
+
+		// BGMを止めない指定ならBGMは飛ばす
+		if (isKeepBgm_ && SOUND_TABLE.at(sound.first).type == "BGM") { continue; }
+
 		for (SoundData& info : sound.second) {
 			// 再生中じゃなかったら次のを確認しに行く
 			if (!info.play()) { continue; }
@@ -234,6 +238,9 @@ void SoundManager::PausePlay(void)
 
 			// 途中から再生
 			PlaySoundMem(info.id, loop, false);
+
+			// 再開したので一時停止の印を消す
+			info.paused = false;
 		}
 	}
 }

@@ -27,7 +27,7 @@ void SkillIce::Load(void)
 	//‘®«“o˜^
 	element = ELEMENT::Ice;
 	//ƒXƒLƒ‹ƒAƒCƒRƒ““o˜^
-	iconTag = Img::IMAGE_TAG::Element_Ice;
+	iconTag = "Element_Ice";
 	//UŒ‚ID
 	attackId = "SkillFire";
 

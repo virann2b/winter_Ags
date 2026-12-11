@@ -74,7 +74,7 @@ public:
 	ELEMENT GetElement(void) const { return element; }
 
 	// スキルアイコンのタグ
-	Img::IMAGE_TAG GetIconTag(void) const { return iconTag; }
+	std::string GetIconTag(void) const { return iconTag; }
 
 	//スキルを出す位置を設定（使う側の正面基準。ボスなど体の大きい敵用）
 	void SetStartOffset(const Vector3& pos) { startOffset = pos; }
@@ -161,7 +161,7 @@ protected:
 	STEP step;
 
 	// スキルアイコン
-	Img::IMAGE_TAG iconTag = Img::IMAGE_TAG::Max;
+	std::string iconTag = "";
 
 	Eff::EFFECT_TAG hitEffect = Eff::EFFECT_TAG::Max;
 

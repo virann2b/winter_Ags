@@ -101,7 +101,7 @@ void Gun::Load(void)
 #pragma region 照準画像読み込み
 
 	//画像ハンドル読み込み
-	const Img::ImageData& aim = Img::GetIns().GetImage(Img::IMAGE_TAG::GunAim);
+	const Img::ImageData& aim = Img::GetIns().GetImage("GunAim");
 	aimImage = aim.handle;
 
 	// 画像の幅を、照準の直径（AIM_DRAW_RADIUS × 2）に合わせる

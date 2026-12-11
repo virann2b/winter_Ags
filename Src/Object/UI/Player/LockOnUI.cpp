@@ -41,7 +41,7 @@ void LockOnUI::Draw(void)
 	const float size = std::clamp(LOCK_BASE_SIZE * (LOCK_BASE_DIST / dist), LOCK_MIN_SIZE, LOCK_MAX_SIZE);
 
 	//ロックオン画像
-	const Img::ImageData& lock = Img::GetIns().GetImage(Img::IMAGE_TAG::LockOn);
+	const Img::ImageData& lock = Img::GetIns().GetImage("LockOn");
 	if (lock.handle == -1) { return; }
 
 	//縮小してもギザギザしないように

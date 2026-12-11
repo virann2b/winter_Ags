@@ -155,7 +155,7 @@ void CharacterBase::BaseDraw(void)
 
 void CharacterBase::DrawShadow(void)
 {
-	const int handle = Img::GetIns().GetImage(Img::IMAGE_TAG::Shadow).handle;
+	const int handle = Img::GetIns().GetImage("Shadow").handle;
 	if (handle == -1) { return; }
 
 	//足元の高さ（地面に接するコライダーの下端）

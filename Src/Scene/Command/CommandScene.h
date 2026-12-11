@@ -133,17 +133,17 @@ private:
 	void UpdateItem(void);
 	void DrawItem(void) const;
 
-	//お友達の数（お友達の管理がなければ0）
+	//お友達の数（
 	int GetFriendCount(void) const;
 	//空いている枠があるか
 	bool HasEmptySlot(void) const;
 
-	//お友達1体分の表示（名前・HP）
+	//お友達1体分の表示
 	void MakeFriendText(int index, char* text, int size) const;
-	//お友達の状態の表示（待機・召喚中・いなくなった）
+	//お友達の状態の表示
 	const char* GetFriendState(int index, bool& isDisable_) const;
 
-	//上下で選択を動かす（動いたら結果の表示を消す）
+	//上下で選択を動かす
 	void MoveSelect(int& selectIndex, int lineMax);
 
 	//1行分の帯を描く

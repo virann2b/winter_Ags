@@ -78,6 +78,8 @@ private:
 	//今の画面
 	MODE mode;
 
+
+
 	//メインの項目の更新・描画
 	void UpdateMain(void);
 	void DrawMain(void) const;

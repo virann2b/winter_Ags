@@ -16,7 +16,7 @@ PlayerStatusUI::PlayerStatusUI(
 
 void PlayerStatusUI::Init(void)
 {
-	hpDelay = Img::GetIns().GetImage(Img::IMAGE_TAG::HpDelay);
+	hpDelay = Img::GetIns().GetImage("HpDelay");
 
 	//ê‘Ç¢ÉoÅ[ÇÕç°ÇÃHPÇ©ÇÁénÇﬂÇÈ
 	delayHp = (float)status.hp;
@@ -50,11 +50,11 @@ void PlayerStatusUI::Draw(void)
 {
 #pragma region âÊëúì«Ç›çûÇ›
 
-	const Img::ImageData& hpFrame = Img::GetIns().GetImage(Img::IMAGE_TAG::HpFrame);
-	const Img::ImageData& hpFill = Img::GetIns().GetImage(Img::IMAGE_TAG::HpFill);
+	const Img::ImageData& hpFrame = Img::GetIns().GetImage("HpFrame");
+	const Img::ImageData& hpFill = Img::GetIns().GetImage("HpFill");
 
-	const Img::ImageData& mpFrame = Img::GetIns().GetImage(Img::IMAGE_TAG::MpFrame);
-	const Img::ImageData& mpFill = Img::GetIns().GetImage(Img::IMAGE_TAG::MpFill);
+	const Img::ImageData& mpFrame = Img::GetIns().GetImage("MpFrame");
+	const Img::ImageData& mpFill = Img::GetIns().GetImage("MpFill");
 
 #pragma endregion
 

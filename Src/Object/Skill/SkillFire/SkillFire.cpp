@@ -27,7 +27,7 @@ void SkillFire::Load(void)
 	//属性登録
 	element = ELEMENT::Fire;
 	//スキルアイコン登録
-	iconTag = Img::IMAGE_TAG::Element_Fire;
+	iconTag = "Element_Fire";
 	//攻撃ID
 	attackId = "SkillFire";
 	//着弾エフェクト
