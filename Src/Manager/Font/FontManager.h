@@ -193,10 +193,10 @@ private:
 		0x02,	// DelasukoGothic45
 		0x02,	// DelasukoGothic64
 
-		0x01,	// Comand24
-		0x01,	// Comand36
-		0x01,	// Comand48
-		0x01,	// Comand72
+		0x02,	// Comand24
+		0x02,	// Comand36
+		0x02,	// Comand48
+		0x02,	// Comand72
 	};
 
 

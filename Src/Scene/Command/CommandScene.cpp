@@ -36,9 +36,6 @@ CommandScene::CommandScene(FriendManager* friendManager, Player* player)
 
 void CommandScene::SubPostInit(void)
 {
-	//再生中のサウンドをすべて止める
-	Snd::GetIns().AllStop();
-
 	//エフェクト停止
 	Eff::GetIns().Pause();
 
@@ -51,6 +48,7 @@ void CommandScene::SubPostUpdate(void)
 	//Tabでいつでも戦闘再開
 	if (Input::GetIns().GetInfo(KEY_TYPE::GameCommand).down)
 	{
+		Snd::GetIns().Play("GameCommand_Close");
 		SceneManager::GetIns().PopScene();
 		return;
 	}
@@ -71,8 +69,19 @@ void CommandScene::MoveSelect(int& selectIndex, int lineMax)
 	Input& input = Input::GetIns();
 
 	const int prev = selectIndex;
-	if (input.GetInfo(KEY_TYPE::Up).down) { selectIndex = (selectIndex + lineMax - 1) % lineMax; }
-	if (input.GetInfo(KEY_TYPE::Down).down) { selectIndex = (selectIndex + 1) % lineMax; }
+	//上入力
+	if (input.GetInfo(KEY_TYPE::Up).down)
+	{ 
+		Snd::GetIns().Play("Comand_Select");
+		selectIndex = (selectIndex + lineMax - 1) % lineMax;
+	}
+	//下入力
+	if (input.GetInfo(KEY_TYPE::Down).down) 
+	{ 
+		Snd::GetIns().Play("Comand_Select");
+
+		selectIndex = (selectIndex + 1) % lineMax; 
+	}
 
 	//選択が動いたら結果の表示を消す
 	if (prev != selectIndex) { resultMessage.clear(); }
@@ -92,12 +101,16 @@ void CommandScene::UpdateMain(void)
 	//戻る：戦闘再開
 	if (input.GetInfo(KEY_TYPE::Cancel).down)
 	{
+		Snd::GetIns().Play("GameCommand_Close");
 		SceneManager::GetIns().PopScene();
 		return;
 	}
 
 	//決定
 	if (!input.GetInfo(KEY_TYPE::Enter).down) { return; }
+
+	//決定SE
+	Snd::GetIns().Play("GameCommand_Decision");
 
 	resultMessage.clear();
 
@@ -150,7 +163,15 @@ void CommandScene::UpdateSummon(void)
 	MoveSelect(summonSelect, friendCount + 1);
 
 	//戻る：メインの項目へ
-	if (input.GetInfo(KEY_TYPE::Cancel).down) { mode = MODE::Main; resultMessage.clear(); return; }
+	if (input.GetInfo(KEY_TYPE::Cancel).down)
+	{ 
+		//戻るSE
+		Snd::GetIns().Play("GameCommand_Back");
+		mode = MODE::Main; 
+		resultMessage.clear(); 
+
+		return; 
+	}
 
 	//決定
 	if (!input.GetInfo(KEY_TYPE::Enter).down) { return; }
@@ -158,10 +179,15 @@ void CommandScene::UpdateSummon(void)
 	//「戻る」ならメインの項目へ
 	if (summonSelect >= friendCount)
 	{
+		//戻るSE
+		Snd::GetIns().Play("GameCommand_Back");
 		mode = MODE::Main;
 		resultMessage.clear();
 		return;
 	}
+
+	//決定SE
+	Snd::GetIns().Play("GameCommand_Decision");
 
 	const FriendManager::FriendData& data = friendManager->GetFriends()[summonSelect];
 
@@ -183,7 +209,12 @@ void CommandScene::UpdateSummon(void)
 	//空いている枠があればそこに呼んで、そのまま戦闘再開
 	if (HasEmptySlot())
 	{
-		if (friendManager->Summon(summonSelect)) { SceneManager::GetIns().PopScene(); }
+		if (friendManager->Summon(summonSelect))
+		{ 
+			Snd::GetIns().Play("GameCommand_Close");
+			SceneManager::GetIns().PopScene();
+
+		}
 		else { resultMessage = "このお友達は呼べません"; }
 		return;
 	}
@@ -228,21 +259,38 @@ void CommandScene::UpdateSlot(void)
 	MoveSelect(slotSelect, lineMax);
 
 	//戻る：お友達の一覧へ
-	if (input.GetInfo(KEY_TYPE::Cancel).down) { mode = MODE::Summon; resultMessage.clear(); return; }
+	if (input.GetInfo(KEY_TYPE::Cancel).down) 
+	{
+		//戻るSE
+		Snd::GetIns().Play("GameCommand_Back");
 
-	//決定
+		mode = MODE::Summon;
+		resultMessage.clear();
+
+		return; 
+	}
+
 	if (!input.GetInfo(KEY_TYPE::Enter).down) { return; }
 
 	//「戻る」ならお友達の一覧へ
 	if (slotSelect >= FriendManager::GetSlotMax())
 	{
+		//戻るSE
+		Snd::GetIns().Play("GameCommand_Back");
 		mode = MODE::Summon;
 		resultMessage.clear();
 		return;
 	}
 
+	//決定SE
+	Snd::GetIns().Play("GameCommand_Decision");
+
 	//選んだ枠のお友達と入れ替えて、そのまま戦闘再開
-	if (friendManager->SummonToSlot(slotSelect, summonSelect)) { SceneManager::GetIns().PopScene(); }
+	if (friendManager->SummonToSlot(slotSelect, summonSelect)) 
+	{ 
+		Snd::GetIns().Play("GameCommand_Close");
+		SceneManager::GetIns().PopScene();
+	}
 	else { resultMessage = "このお友達は呼べません"; }
 }
 
@@ -323,7 +371,16 @@ void CommandScene::UpdateItem(void)
 	MoveSelect(itemSelect, ITEM_MAX + 1);
 
 	//戻る：メインの項目へ
-	if (input.GetInfo(KEY_TYPE::Cancel).down) { mode = MODE::Main; resultMessage.clear(); return; }
+	if (input.GetInfo(KEY_TYPE::Cancel).down) 
+	{ 
+		//戻るSE
+		Snd::GetIns().Play("GameCommand_Back");
+
+		mode = MODE::Main;
+		resultMessage.clear(); 
+
+		return; 
+	}
 
 	//決定
 	if (!input.GetInfo(KEY_TYPE::Enter).down) { return; }
@@ -331,10 +388,15 @@ void CommandScene::UpdateItem(void)
 	//「戻る」ならメインの項目へ
 	if (itemSelect >= ITEM_MAX)
 	{
+		//戻るSE
+		Snd::GetIns().Play("GameCommand_Back");
 		mode = MODE::Main;
 		resultMessage.clear();
 		return;
 	}
+
+	//決定SE
+	Snd::GetIns().Play("GameCommand_Decision");
 
 	const Player::ITEM_TYPE type = (Player::ITEM_TYPE)itemSelect;
 

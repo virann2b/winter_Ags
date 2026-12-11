@@ -22,7 +22,7 @@ namespace
 
 	const ControlLine CONTROL_LINES[] =
 	{
-		{ "移動",				"W A S D",					"左スティック・十字キー" },
+		{ "移動",				"W A S D",					"左スティック" },
 		{ "カメラ",				"マウス",					"右スティック" },
 		{ "攻撃",				"左クリック",				"X" },
 		{ "強攻撃",				"F",						"Y" },
@@ -113,7 +113,7 @@ void TitleScene::SubPostUpdate(void)
 	{
 		if (!isControlOpen_)
 		{
-			Snd::GetIns().Play("Comand_Decision");
+			Snd::GetIns().Play("Comand_TitleDecision");
 			SceneManager::GetIns().ChangeSceneFade(SCENE_ID::Game);
 		}
 		break;

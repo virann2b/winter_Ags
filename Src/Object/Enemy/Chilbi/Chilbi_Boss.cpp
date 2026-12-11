@@ -63,6 +63,7 @@ void Chilbi_Boss::Load(void)
 
 	//HPバー：頭の上へ
 	uiOffsetY = 30.0f * trans.scale.y;
+
 	//ロックオン位置
 	lockOnOffsetY = -60.0f * trans.scale.y;
 

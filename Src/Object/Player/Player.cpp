@@ -290,7 +290,8 @@ void Player::Load(void)
 				SetGravityFlg(false);
 				SetJudgeFlg(false);
 				//回避SE再生
-				Snd::GetIns().Play("Roll");
+				Snd::GetIns().Play("Roll"); 
+
 			},
 			std::bind(&Player::IsAnimeEnd, this),
 			std::bind(&Player::MoveAccel, this, std::placeholders::_1),
@@ -962,7 +963,13 @@ void Player::UpdateBreakChanceEffect(void)
 		//怯みチャンスのスロー再生
 		TimeScale::GetIns().TemporaryScale(BREAK_SLOW_SCALE, BREAK_SLOW_TIME);
 	
+		//チャンスSE
+		Snd::GetIns().Play("Special_Input");
+
+		//チャンスエフェクト
 		breakChanceEffect = Eff::GetIns().Play(Eff::EFFECT_TAG::Test, trans.pos);
+
+
 	}
 	else if (!isChance && wasBreakChance_)
 	{
@@ -1297,7 +1304,11 @@ void Player::RecruitMashUpdate(void)
 	recruitTimer += 1.0f;
 
 	//押すたびに溜まり、放っておくと少しずつ減る
-	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruit).down) { recruitGauge += 1.0f; }
+	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruit).down) 
+	{ 
+		Snd::GetIns().Play("Recruit_CountUp");
+		recruitGauge += 1.0f; 
+	}
 	recruitGauge = (std::max)(recruitGauge - RECRUIT_MASH_DECAY, 0.0f);
 
 	//満タンになったら会話へ
@@ -1331,13 +1342,28 @@ void Player::RecruitTalkUpdate(void)
 	const RecruitTalk* talk = GetRecruitTalk();
 	if (talk == nullptr) { RecruitFail(); return; }
 
-	//上下で選択肢を選ぶ
+	//選択肢を選ぶ
 	const int choiceMax = RecruitTalkManager::CHOICE_MAX;
-	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitUp).down) { recruitChoice = (recruitChoice + choiceMax - 1) % choiceMax; }
-	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitDown).down) { recruitChoice = (recruitChoice + 1) % choiceMax; }
+	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitUp).down)
+	{ 
+		Snd::GetIns().Play("Comand_Select");
+		recruitChoice = (recruitChoice + choiceMax - 1) % choiceMax;
+	}
+	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerRecruitDown).down) 
+	{ 
+		Snd::GetIns().Play("Comand_Select");
+		recruitChoice = (recruitChoice + 1) % choiceMax;
+	}
 
 	//決定
-	if (!Input::GetIns().GetInfo(KEY_TYPE::Enter).down) { return; }
+	if (!Input::GetIns().GetInfo(KEY_TYPE::Enter).down) 
+	{ 
+		return; 
+	}
+	else
+	{
+		Snd::GetIns().Play("Comand_Decision");
+	}
 
 	//MPが足りない選択肢は選べない
 	const int mpCost = talk->mpCost[recruitChoice];

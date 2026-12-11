@@ -64,7 +64,7 @@ GameScene::GameScene()
 void GameScene::SubPostLoad(void)
 {
 	Snd::GetIns().ChangeScene("Game");
-
+	Snd::GetIns().AddScene("All");
 	// スカイボックス
 	skyBox = new SkyBox();
 	skyBox->Load();
@@ -99,6 +99,9 @@ void GameScene::SubPostInit(void)
 
 	// 前のシーンのスローが残っていても通常速度から始める
 	TimeScale::GetIns().ChangeDefaultTimeScale();
+
+	//マウスの固定
+	Input::GetIns().SetMouseFixed(true);
 
 	Player* player = ActorSerch<Player>(actors);
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
@@ -228,6 +231,8 @@ void GameScene::SubPostUpdate(void)
 		//コマンド（召喚・アイテム）：お友達の召喚・帰還とアイテムが使えるように、お友達の管理とプレイヤーを渡す
 		else if (Input::GetIns().GetInfo(KEY_TYPE::GameCommand).down)
 		{
+			Snd::GetIns().AllStop();
+			Snd::GetIns().Play("GameCommand_Open");
 			SceneManager::GetIns().PushScene(std::make_unique<CommandScene>(ActorSerch<FriendManager>(actors), player));
 		}
 	}
