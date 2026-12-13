@@ -18,6 +18,8 @@ struct AttackParam
 	std::string hitSE;					//当たった時のサウンド
 
 	float knockback_Pow = 0.0f;			//ノックバックの強さ
+
+	std::string skillName;				//スキル名（プレイヤー以外が使ったときに表示する。空なら表示しない）
 };
 
 class AttackParamManager
@@ -38,13 +40,16 @@ public:
 	//IDのパラメータをコライダーにまとめて適用
 	void Apply(ColliderBase& coll, const std::string& id) const;
 
+	//IDのスキル名を取得（IDが無い・スキル名が空なら空文字）
+	const std::string& GetSkillName(const std::string& id) const;
+
 private:
 
 	//読み込むCSV
 	static constexpr const char* FILE_PATH = "Data/Attack/AttackTable.csv";
 
 	//CSVの列番号
-	enum COLUMN { ID, ELEMENT_NAME,DAMAGE,STAGGER,HIT_SE,KNOCKBACK_POW,COLUMN_MAX};
+	enum COLUMN { ID, ELEMENT_NAME,DAMAGE,STAGGER,HIT_SE,KNOCKBACK_POW,SKILL_NAME,COLUMN_MAX};
 
 
 	static AttackParamManager* ins;

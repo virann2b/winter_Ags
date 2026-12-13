@@ -19,6 +19,9 @@ public:
 
 	void Draw(void) override;
 
+	//スキル名の表示（centerX：横の中心 / bottomY：下端）お友達のUIからも使う
+	static void DrawSkillName(const EnemyBase& enemy, int centerX, int bottomY);
+
 private:
 
 #pragma region 定数
@@ -48,6 +51,18 @@ private:
 
 	// HPバーと残り時間バーの隙間
 	static constexpr int WEAK_TIME_BAR_SPACE = 5;
+
+	// スキル名をHPバーの上端からどれだけ上に出すか
+	static constexpr int SKILL_NAME_SPACE = 6;
+	// スキル名の背景の余白
+	static constexpr int SKILL_NAME_PAD_X = 14;
+	static constexpr int SKILL_NAME_PAD_Y = 4;
+	// スキル名の背景の濃さ（0～255）
+	static constexpr int SKILL_NAME_BACK_ALPHA = 170;
+	// スキル名の色
+	static constexpr unsigned int SKILL_NAME_COLOR = 0xffe060;			// 敵
+	static constexpr unsigned int SKILL_NAME_FRIEND_COLOR = 0x80e0ff;	// お友達
+	static constexpr unsigned int SKILL_NAME_BACK_COLOR = 0x101018;
 
 
 #pragma endregion

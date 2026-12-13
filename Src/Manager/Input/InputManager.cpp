@@ -33,24 +33,20 @@ void InputManager::Init(void)
 
 #pragma region プレイヤー操作
 
-	// 移動（前）
+	// 移動（前）（十字キーはアイテム・召喚に使うので移動には割り当てない）
 	SET_KEYBOARD(KEY_TYPE::PlayerMoveFront, KEY_INPUT_W);
-	SET_C_BUTTON(KEY_TYPE::PlayerMoveFront, XINPUT_BUTTON_DPAD_UP);
 	SET_C_OTHERS(KEY_TYPE::PlayerMoveFront, CONTROLLER_OTHERS::LeftstickUp);
 
 	// 移動（後）
 	SET_KEYBOARD(KEY_TYPE::PlayerMoveBack, KEY_INPUT_S);
-	SET_C_BUTTON(KEY_TYPE::PlayerMoveBack, XINPUT_BUTTON_DPAD_DOWN);
 	SET_C_OTHERS(KEY_TYPE::PlayerMoveBack, CONTROLLER_OTHERS::LeftstickDown);
 
 	// 移動（右）
 	SET_KEYBOARD(KEY_TYPE::PlayerMoveRight, KEY_INPUT_D);
-	SET_C_BUTTON(KEY_TYPE::PlayerMoveRight, XINPUT_BUTTON_DPAD_RIGHT);
 	SET_C_OTHERS(KEY_TYPE::PlayerMoveRight, CONTROLLER_OTHERS::LeftstickRight);
 
 	// 移動（左）
 	SET_KEYBOARD(KEY_TYPE::PlayerMoveLeft, KEY_INPUT_A);
-	SET_C_BUTTON(KEY_TYPE::PlayerMoveLeft, XINPUT_BUTTON_DPAD_LEFT);
 	SET_C_OTHERS(KEY_TYPE::PlayerMoveLeft, CONTROLLER_OTHERS::LeftstickLeft);
 
 	// ジャンプ
@@ -197,6 +193,12 @@ void InputManager::Init(void)
 	// 戦闘中のコマンド（召喚・お友達）
 	SET_KEYBOARD(KEY_TYPE::GameCommand, KEY_INPUT_TAB);
 	SET_C_BUTTON(KEY_TYPE::End, XINPUT_BUTTON_START);
+
+	// 戦闘中にアイテムの一覧をすぐ開く（十字キー上）
+	SET_C_BUTTON(KEY_TYPE::ItemKey, XINPUT_BUTTON_DPAD_UP);
+
+	// 戦闘中にお友達召喚の一覧をすぐ開く（十字キー下）
+	SET_C_BUTTON(KEY_TYPE::SummonKey, XINPUT_BUTTON_DPAD_DOWN);
 
 	// 汎用方向キー（上）
 	SET_KEYBOARD(KEY_TYPE::Up, KEY_INPUT_W);

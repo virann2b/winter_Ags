@@ -22,7 +22,7 @@ namespace
 	constexpr int ITEM_MAX = (int)Player::ITEM_TYPE::Max;
 }
 
-CommandScene::CommandScene(FriendManager* friendManager, Player* player)
+CommandScene::CommandScene(FriendManager* friendManager, Player* player, OPEN_TYPE openType)
 	:
 	select(SELECT::Summon),
 	mode(MODE::Main),
@@ -31,7 +31,8 @@ CommandScene::CommandScene(FriendManager* friendManager, Player* player)
 	itemSelect(0),
 	resultMessage(),
 	friendManager(friendManager),
-	player(player)
+	player(player),
+	openType(openType)
 {
 }
 
@@ -42,6 +43,20 @@ void CommandScene::SubPostInit(void)
 
 	//マウスの固定解除
 	Input::GetIns().SetMouseFixed(false);
+
+	//十字キーで開いたときは、その一覧から始める（戻るとメインの項目へ）
+	if (openType == OPEN_TYPE::Summon && friendManager != nullptr)
+	{
+		select = SELECT::Summon;
+		mode = MODE::Summon;
+		summonSelect = 0;
+	}
+	else if (openType == OPEN_TYPE::Item && player != nullptr)
+	{
+		select = SELECT::Item;
+		mode = MODE::Item;
+		itemSelect = 0;
+	}
 }
 
 void CommandScene::SubPostUpdate(void)

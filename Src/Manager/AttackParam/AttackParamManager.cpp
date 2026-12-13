@@ -31,7 +31,8 @@ void AttackParamManager::Init(void)
 		std::vector<std::string> cols = Split(line, ',');
 
 		//列が足りない行は飛ばす（HIT SEが空でもカンマは残っている）
-		if (cols.size() < COLUMN_MAX) { continue; }
+		//スキル名は空欄だと末尾の列が無くなるので、ノックバックまであればOK
+		if (cols.size() < SKILL_NAME) { continue; }
 
 		AttackParam param;
 		param.element = ToElement(cols.at(ELEMENT_NAME));
@@ -39,6 +40,9 @@ void AttackParamManager::Init(void)
 		param.stagger = std::stoi(cols.at(STAGGER));
 		param.hitSE = cols.at(HIT_SE);
 		param.knockback_Pow = std::stof(cols.at(KNOCKBACK_POW));
+
+		//スキル名（空欄なら表示しない）
+		if (cols.size() > SKILL_NAME) { param.skillName = cols.at(SKILL_NAME); }
 
 		//IDを添え時にしてデータを格納
 		params[cols.at(ID)] = param;
@@ -63,6 +67,15 @@ void AttackParamManager::Apply(ColliderBase& coll, const std::string& id) const
 	coll.SetStagger(param.stagger);
 	coll.SetHitSE(param.hitSE);
 	coll.SetKnockback(param.knockback_Pow);
+}
+
+const std::string& AttackParamManager::GetSkillName(const std::string& id) const
+{
+	static const std::string EMPTY;
+
+	auto it = params.find(id);
+	if (it == params.end()) { return EMPTY; }
+	return it->second.skillName;
 }
 
 ELEMENT AttackParamManager::ToElement(const std::string& name)

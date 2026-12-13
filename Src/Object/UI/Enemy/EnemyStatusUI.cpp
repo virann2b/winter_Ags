@@ -6,6 +6,7 @@
 #include "../../Enemy/EnemyBase.h"
 
 #include "../../../Manager/Image/ImageManager.h"
+#include "../../../Manager/Font/FontManager.h"
 
 
 EnemyStatusUI::EnemyStatusUI(const std::vector<EnemyBase*>& enemies)
@@ -59,6 +60,8 @@ void EnemyStatusUI::DrawEnemy(const EnemyBase& enemy) const
 	const float rate = GetRate((float)status.hp, (float)status.maxHp);
 	DrawBox(left, top, left + (int)(BAR_WIDTH * rate), top + BAR_HEIGHT, HP_COLOR, true);
 
+	//スキル名（スキルを使った時だけ・HPバーの上）
+	DrawSkillName(enemy, (int)screen.x, top - SKILL_NAME_SPACE);
 	
 	//弱点硬直中は「弱点！」
 	if (enemy.IsWeakStun())
@@ -99,4 +102,35 @@ void EnemyStatusUI::DrawEnemy(const EnemyBase& enemy) const
 		DrawRotaGraph((int)screen.x + WEAK_OFFSET_X, top - WEAK_TEXT_SPACE - drawH / 2, scale, 0.0f, weak.handle, true);
 	}
 
+}
+
+void EnemyStatusUI::DrawSkillName(const EnemyBase& enemy, int centerX, int bottomY)
+{
+	if (!enemy.IsSkillNameShow()) { return; }
+
+	const std::string& name = enemy.GetSkillName();
+	const int font = Font::GetIns().GetFont(FontKinds::Comand36);
+
+	const int textW = GetDrawStringWidthToHandle(name.c_str(), (int)name.size(), font);
+	const int textH = GetFontSizeToHandle(font);
+
+	//背景の範囲（横は中央そろえ・下端をbottomYに合わせる）
+	const int boxRight = centerX + textW / 2 + SKILL_NAME_PAD_X;
+	const int boxLeft = centerX - textW / 2 - SKILL_NAME_PAD_X;
+	const int boxBottom = bottomY;
+	const int boxTop = bottomY - textH - SKILL_NAME_PAD_Y * 2;
+
+	//消える直前は薄くする
+	const float alpha = enemy.GetSkillNameAlpha();
+
+	//背景
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (int)(SKILL_NAME_BACK_ALPHA * alpha));
+	DrawBox(boxLeft, boxTop, boxRight, boxBottom, SKILL_NAME_BACK_COLOR, true);
+
+	//文字（お友達は色を変える）
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (int)(255 * alpha));
+	const unsigned int color = enemy.IsFriend() ? SKILL_NAME_FRIEND_COLOR : SKILL_NAME_COLOR;
+	DrawStringToHandle(centerX - textW / 2, boxTop + SKILL_NAME_PAD_Y, name.c_str(), color, font);
+
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }

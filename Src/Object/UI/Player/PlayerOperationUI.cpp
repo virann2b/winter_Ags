@@ -19,6 +19,9 @@ PlayerOperationUI::PlayerOperationUI(const Player& player)
 
 void PlayerOperationUI::Draw(void)
 {
+	//アイテム・召喚の操作（十字キー）は左側に常に表示
+	const Img::ImageData& itemOperation = Img::GetIns().GetImage("Player_ItemOperation");
+	DrawGraph(ITEM_DRAW_POS_X, ITEM_DRAW_POS_Y, itemOperation.handle, true);
 
 	//デフォルトの操作方法
 	const Img::ImageData& operation_1 = Img::GetIns().GetImage("Operation_1");

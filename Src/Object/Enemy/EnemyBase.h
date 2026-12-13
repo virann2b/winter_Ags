@@ -170,6 +170,21 @@ public:
 
 #pragma endregion
 
+#pragma region スキル名の表示
+
+	//表示中のスキル名
+	const std::string& GetSkillName(void) const { return skillNameText; }
+	//スキル名を表示中か
+	bool IsSkillNameShow(void) const { return skillNameCounter > 0.0f && !skillNameText.empty(); }
+	//スキル名の濃さ（0.0～1.0。消える直前だけ薄くなる）
+	float GetSkillNameAlpha(void) const
+	{
+		const float rate = skillNameCounter / SKILL_NAME_FADE_FRAME;
+		return rate > 1.0f ? 1.0f : (rate < 0.0f ? 0.0f : rate);
+	}
+
+#pragma endregion
+
 protected:
 
 	//派生先で専用の状態へ
@@ -507,6 +522,28 @@ private:
 	bool isWaiting_ = false;
 	//スキルのMPを払う関数（お友達のみ。空なら払わない）
 	std::function<bool(int)> useMpFunc;
+
+	//スキル名を表示する時間（フレーム）
+	static constexpr float SKILL_NAME_FRAME = 90.0f;
+	//スキル名が消えるときに薄くなっていく時間（フレーム）
+	static constexpr float SKILL_NAME_FADE_FRAME = 15.0f;
+	//表示中のスキル名
+	std::string skillNameText;
+	//スキル名の残り表示フレーム
+	float skillNameCounter = 0.0f;
+	//スキル名の表示開始（AttackTableのスキル名が空なら何もしない）
+	void ShowSkillName(const std::string& attackId);
+
+	//スキル名を出してからスキルを撃つまでの時間（フレーム）
+	static constexpr float SKILL_CAST_WAIT_FRAME = 40.0f;
+	//発動待ちのスキル（nullptrなら待っていない）
+	SkillSlot* castingSkill = nullptr;
+	//発動までの残りフレーム
+	float castWaitCounter = 0.0f;
+	//発動待ちの更新（時間が来たら撃つ）
+	void UpdateSkillCast(void);
+	//選んだスキルを撃つ
+	void FireSkill(SkillSlot& slot);
 	//消える演出の残りフレーム
 	float recruitVanishCounter = 0.0f;
 

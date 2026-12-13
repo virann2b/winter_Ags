@@ -238,6 +238,18 @@ void GameScene::SubPostUpdate(void)
 			Snd::GetIns().Play("GameCommand_Open");
 			SceneManager::GetIns().PushScene(std::make_unique<CommandScene>(ActorSerch<FriendManager>(actors), player));
 		}
+		//十字キー上：アイテム / 下：お友達召喚 の一覧をすぐ開く（説得の選択肢と重なるので説得中は開かない）
+		else if (player->GetRecruitStep() == Player::RECRUIT_STEP::None &&
+			(Input::GetIns().GetInfo(KEY_TYPE::ItemKey).down || Input::GetIns().GetInfo(KEY_TYPE::SummonKey).down))
+		{
+			const CommandScene::OPEN_TYPE openType = Input::GetIns().GetInfo(KEY_TYPE::ItemKey).down ?
+				CommandScene::OPEN_TYPE::Item : CommandScene::OPEN_TYPE::Summon;
+
+			//BGMは止めずに、効果音だけ一時停止する
+			Snd::GetIns().Pause(true);
+			Snd::GetIns().Play("GameCommand_Open");
+			SceneManager::GetIns().PushScene(std::make_unique<CommandScene>(ActorSerch<FriendManager>(actors), player, openType));
+		}
 	}
 
 

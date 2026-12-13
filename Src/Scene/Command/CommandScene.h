@@ -13,8 +13,16 @@ class CommandScene : public SceneBase
 {
 public:
 
-	//friendManager：お友達の召喚・帰還に使う / player：アイテムを使う
-	CommandScene(FriendManager* friendManager, Player* player);
+	//開いたときに最初に出す画面
+	enum class OPEN_TYPE
+	{
+		Main,		//メインの項目（Tab / View）
+		Summon,		//お友達召喚の一覧（十字キー下）
+		Item,		//アイテムの一覧（十字キー上）
+	};
+
+	//friendManager：お友達の召喚・帰還に使う / player：アイテムを使う / openType：最初に出す画面
+	CommandScene(FriendManager* friendManager, Player* player, OPEN_TYPE openType = OPEN_TYPE::Main);
 	~CommandScene()override = default;
 
 private:
@@ -116,6 +124,9 @@ private:
 	FriendManager* friendManager;
 	//プレイヤー（アイテムを使う）
 	Player* player;
+
+	//最初に出す画面
+	OPEN_TYPE openType;
 
 	//メインの項目の更新・描画
 	void UpdateMain(void);

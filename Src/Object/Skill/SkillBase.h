@@ -76,6 +76,9 @@ public:
 	// スキルアイコンのタグ
 	std::string GetIconTag(void) const { return iconTag; }
 
+	// 攻撃ID（AttackTableのID）
+	const std::string& GetAttackId(void) const { return attackId; }
+
 	//スキルを出す位置を設定（使う側の正面基準。ボスなど体の大きい敵用）
 	void SetStartOffset(const Vector3& pos) { startOffset = pos; }
 

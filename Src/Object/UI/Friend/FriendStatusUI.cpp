@@ -2,6 +2,7 @@
 
 #include "../../Friend/FriendManager.h"
 #include "../../Enemy/EnemyBase.h"
+#include "../Enemy/EnemyStatusUI.h"
 
 FriendStatusUI::FriendStatusUI(const FriendManager& friendManager)
 	:
@@ -34,5 +35,8 @@ void FriendStatusUI::Draw(void)
 
 		//枠
 		DrawBox(left, top, left + BAR_WIDTH, top + BAR_HEIGHT, FRAME_COLOR, false);
+
+		//スキル名（スキルを使った時だけ・HPバーの上）
+		EnemyStatusUI::DrawSkillName(*body, (int)screen.x, top - 6);
 	}
 }

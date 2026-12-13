@@ -26,6 +26,10 @@ private:
 	static constexpr int DRAW_POS_Y = 500;
 	static constexpr int DRAW_SIZE = 300;
 
+	// アイテム・召喚の操作図（十字キー）の表示位置（左上）
+	static constexpr int ITEM_DRAW_POS_X = 40;
+	static constexpr int ITEM_DRAW_POS_Y = DRAW_POS_Y;
+
 	// 各スロットの丸の中心
 	// 並びはスキルスロットの番号順・入力（PlayerSkill1～4）のボタンに合わせる
 	// Y, A, B, X

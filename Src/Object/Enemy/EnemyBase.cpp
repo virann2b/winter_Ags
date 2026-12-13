@@ -3,6 +3,7 @@
 #include "../../Manager/TimeScale/TimeScale.h"
 #include "../../Manager/Sound/SoundManager.h"
 #include "../../Manager/Effect/EffectManager.h"
+#include "../../Manager/AttackParam/AttackParamManager.h"
 
 #include "../Common/Collider/ColliderBase.h"
 
@@ -318,6 +319,9 @@ void EnemyBase::SubUpdate(void)
 	//仲間になって消える演出の更新
 	UpdateRecruitVanish();
 
+	//スキル名の表示時間の更新
+	if (skillNameCounter > 0.0f) { skillNameCounter -= TimeScale::Get(); }
+
 	//無敵時間の更新
 	if (invincibleCounter > 0.0f)
 	{ invincibleCounter -= TimeScale::Get(); }
@@ -329,6 +333,9 @@ void EnemyBase::SubUpdate(void)
 	{
 		//スキルのクールタイム更新
 		SkillCoolTimeUpdate();
+
+		//スキル名を出した後の発動待ち
+		UpdateSkillCast();
 
 		EnemyUpdate();
 	}
@@ -472,14 +479,61 @@ bool EnemyBase::TryUseSkill(void)
 	//お友達のスキルはプレイヤーのMPを使う（足りなければ使わない）
 	if (useMpFunc && !useMpFunc(use->skill->GetMpCost())) { return false; }
 
-	if (!use->skill->Activate()) { return false; }
+	//スキル名があるスキルは、名前を出してから少し待って撃つ
+	const std::string& name = AttackParamMng::GetIns().GetSkillName(use->skill->GetAttackId());
+	if (!name.empty())
+	{
+		ShowSkillName(use->skill->GetAttackId());
+		castingSkill = use;
+		castWaitCounter = SKILL_CAST_WAIT_FRAME;
+		return true;
+	}
 
-	use->coolCount = use->coolTime;
+	//スキル名が無いスキルはすぐ撃つ
+	FireSkill(*use);
 	return true;
+}
+
+void EnemyBase::FireSkill(SkillSlot& slot)
+{
+	//撃つ直前に攻撃対象の方向を向き直す
+	const Vector3 dir = GetDirectionToTarget();
+	if (dir != 0.0f) { trans.SetRotation(Quaternion::FromRotationY(atan2f(dir.x, dir.z))); }
+
+	if (!slot.skill->Activate()) { return; }
+	slot.coolCount = slot.coolTime;
+}
+
+void EnemyBase::UpdateSkillCast(void)
+{
+	if (castingSkill == nullptr) { return; }
+
+	//倒されたら取り消し
+	if (IsDead()) { castingSkill = nullptr; return; }
+
+	castWaitCounter -= TimeScale::Get();
+	if (castWaitCounter > 0.0f) { return; }
+
+	FireSkill(*castingSkill);
+	castingSkill = nullptr;
+}
+
+void EnemyBase::ShowSkillName(const std::string& attackId)
+{
+	const std::string& name = AttackParamMng::GetIns().GetSkillName(attackId);
+
+	//スキル名が無いスキルは表示しない
+	if (name.empty()) { return; }
+
+	skillNameText = name;
+	skillNameCounter = SKILL_NAME_FRAME;
 }
 
 bool EnemyBase::IsSkillActive(void) const
 {
+	//スキル名を出して発動を待っている間も使用中
+	if (castingSkill != nullptr) { return true; }
+
 	for (const SkillSlot& slot : skillSlots)
 	{
 		if (slot.skill->IsActive()) { return true; }

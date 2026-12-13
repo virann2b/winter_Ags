@@ -23,6 +23,7 @@ MpFrame,Data/Image/Character/Player/MPFrame.png,Game,Single,1,1
 Operation_1,Data/Image/Character/Player/Operation_1.png,Game,Single,1,1
 Operation_2,Data/Image/Character/Player/Operation_2.png,Game,Single,1,1
 Operation_SP,Data/Image/Character/Player/Operation_SP.png,Game,Single,1,1
+Player_ItemOperation,Data/Image/Character/Player/Item_Operation.png,Game,Single,1,1
 Recruit,Data/Image/Character/Skill/Recruit.png,Game,Single,1,1
 Shadow,Data/Image/Character/Shadow.png,Game,Single,1,1
 Weak,Data/Image/Character/Enemy/Weak.png,Game,Single,1,1
