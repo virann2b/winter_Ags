@@ -34,10 +34,14 @@ public:
 	//削除
 	static void DeleteIns(void) { if (ins != nullptr) { delete ins; ins = nullptr; } }
 
-	//IDのパラメータを取得
+	//IDのパラメータを取得（無いIDは例外）
 	const AttackParam& Get(const std::string& id) const;
 
-	//IDのパラメータをコライダーにまとめて適用
+	//IDのパラメータを取得（無いID・空のIDは初期値：ダメージ1など）
+	//当たった側がコライダーの攻撃IDから値を引くときに使う
+	const AttackParam& Find(const std::string& id) const;
+
+	//コライダーに攻撃IDを渡す（値はコピーしない。当たった側がFindで引く）
 	void Apply(ColliderBase& coll, const std::string& id) const;
 
 	//IDのスキル名を取得（IDが無い・スキル名が空なら空文字）

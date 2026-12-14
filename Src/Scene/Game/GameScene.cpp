@@ -8,6 +8,8 @@
 #include "../../Manager/Input/InputManager.h"
 #include "../../Manager/Sound/SoundManager.h"
 #include "../../Manager/Font/FontManager.h"
+#include "../../Manager/Hit/HitNotifier.h"
+#include "../../Manager/Hit/HitObservers.h"
 
 #include "../../Manager/Camera/Game/GameCamera.h"
 
@@ -64,6 +66,11 @@ GameScene::GameScene()
 void GameScene::SubPostLoad(void)
 {
 	Snd::GetIns().ChangeScene("Game");
+
+	//攻撃が当たったときの演出係（オブザーバー）を登録
+	HitNotifier::GetIns().ClearObservers();
+	HitNotifier::GetIns().AddObserver(std::make_unique<HitSoundObserver>());
+	HitNotifier::GetIns().AddObserver(std::make_unique<HitEffectObserver>());
 	Snd::GetIns().AddScene("All");
 	// スカイボックス
 	skyBox = new SkyBox();
@@ -230,15 +237,15 @@ void GameScene::SubPostUpdate(void)
 		{
 			SceneManager::GetIns().PushScene(std::make_unique<PauseScene>());
 		}
-		//コマンド（召喚・アイテム）：お友達の召喚・帰還とアイテムが使えるように、お友達の管理とプレイヤーを渡す
+		//コマンド（召喚・アイテム)
 		else if (Input::GetIns().GetInfo(KEY_TYPE::GameCommand).down)
 		{
-			//BGMは止めずに、効果音だけ一時停止する
+			//BGM一時停止
 			Snd::GetIns().Pause(true);
 			Snd::GetIns().Play("GameCommand_Open");
 			SceneManager::GetIns().PushScene(std::make_unique<CommandScene>(ActorSerch<FriendManager>(actors), player));
 		}
-		//十字キー上：アイテム / 下：お友達召喚 の一覧をすぐ開く（説得の選択肢と重なるので説得中は開かない）
+		//上：アイテム / 下：お友達召喚
 		else if (player->GetRecruitStep() == Player::RECRUIT_STEP::None &&
 			(Input::GetIns().GetInfo(KEY_TYPE::ItemKey).down || Input::GetIns().GetInfo(KEY_TYPE::SummonKey).down))
 		{
@@ -389,6 +396,9 @@ void GameScene::SubPreRelease(void)
 		delete skyBox;
 		skyBox = nullptr;
 	}
+
+	//攻撃が当たったときの演出係（オブザーバー）を解除
+	HitNotifier::GetIns().ClearObservers();
 }
 
 void GameScene::FaceToEnemies(Player* player, EnemyManager* enemyManager)

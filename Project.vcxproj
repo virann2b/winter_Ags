@@ -160,6 +160,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Scene\Pause\PauseScene.cpp" />
     <ClCompile Include="Src\Scene\Command\CommandScene.cpp" />
     <ClCompile Include="Src\Manager\AttackParam\AttackParamManager.cpp" />
+    <ClCompile Include="Src\Manager\Hit\HitNotifier.cpp" />
+    <ClCompile Include="Src\Manager\Hit\HitObservers.cpp" />
     <ClCompile Include="Src\Manager\Recruit\RecruitTalkManager.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerBreakFinishState.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerRecruitState.cpp" />
@@ -273,6 +275,9 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Scene\Pause\PauseScene.h" />
     <ClInclude Include="Src\Scene\Command\CommandScene.h" />
     <ClInclude Include="Src\Manager\AttackParam\AttackParamManager.h" />
+    <ClInclude Include="Src\Manager\Hit\HitEvent.h" />
+    <ClInclude Include="Src\Manager\Hit\HitNotifier.h" />
+    <ClInclude Include="Src\Manager\Hit\HitObservers.h" />
     <ClInclude Include="Src\Manager\Recruit\RecruitTalkManager.h" />
     <ClInclude Include="Src\Object\Common\Shader\WeakGlowShader.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerBreakFinishState.h" />

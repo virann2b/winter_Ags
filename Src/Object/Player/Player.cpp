@@ -1,4 +1,6 @@
 #include "Player.h"
+#include "../../Manager/AttackParam/AttackParamManager.h"
+#include "../../Manager/Hit/HitNotifier.h"
 
 #include <algorithm>
 
@@ -388,7 +390,7 @@ void Player::Load(void)
 					//範囲攻撃発生
 					rangeAttack->Start(RangeAttack::SCALE::Big);
 
-					airAttackEffect = Eff::GetIns().Play(Eff::EFFECT_TAG::AirAttack, trans.pos + Vector3::Yonly(-50.0f));
+					airAttackEffect = Eff::GetIns().Play("AirAttack", trans.pos + Vector3::Yonly(-50.0f));
 				}
 
 			},
@@ -776,8 +778,11 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 		const bool isGuard = (static_cast<STATE>(GetState()) == STATE::Guard);
 		//MPが使用可能か
 		const bool isGuardAvailable = isGuard && (GetMp() >= GUARD_MP_COST);
+		//攻撃IDから攻撃の値を引く（コライダーは値を持たず、IDだけを持っている）
+		const AttackParam& param = AttackParamMng::GetIns().Find(other.GetAttackId());
+
 		//受け取るダメージ量
-		const int defaultDamage = other.GetDamage();
+		const int defaultDamage = param.damage;
 
 		//受け渡すダメージ
 		int damage;
@@ -801,7 +806,17 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 		TakeDamage(damage);
 
 		//ノックバック（ガードできたときは飛ばない）
-		if (!isGuardAvailable) { StartKnockback(other.GetPos(), other.GetKnockback()); }
+		if (!isGuardAvailable) { StartKnockback(other.GetPos(), param.knockback_Pow); }
+
+		//当たったことを知らせる
+		HitEvent hitEvent;
+		hitEvent.attackId = other.GetAttackId();
+		hitEvent.param = &param;
+		hitEvent.attackTag = other.GetTag();
+		hitEvent.hitPos = (result.point != 0.0f) ? result.point : trans.pos;
+		hitEvent.isPlayerTarget_ = true;
+		hitEvent.isDead_ = IsDead();
+		HitNotifier::GetIns().Notify(hitEvent);
 
 		//空中攻撃中の場合はHIT状態に遷移しない
 		if (GetState() == (int)STATE::AttackAir) { return; }
@@ -967,7 +982,7 @@ void Player::UpdateBreakChanceEffect(void)
 		Snd::GetIns().Play("Special_Input");
 
 		//チャンスエフェクト
-		breakChanceEffect = Eff::GetIns().Play(Eff::EFFECT_TAG::Test, trans.pos);
+		breakChanceEffect = Eff::GetIns().Play("Chance", trans.pos);
 
 
 	}

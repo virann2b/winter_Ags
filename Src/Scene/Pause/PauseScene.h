@@ -18,6 +18,8 @@ private:
 
 		Control,	//操作説明
 
+		Title,		//タイトルに戻る
+
 		End,		//ゲーム終了
 
 		Max
@@ -77,6 +79,9 @@ private:
 
 	//今の画面
 	MODE mode;
+
+	//タイトルに戻る途中か（フェード中に操作させない・音を再開しない）
+	bool isToTitle_;
 
 
 

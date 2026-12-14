@@ -117,6 +117,18 @@ void InputManager::Init(void)
 	SET_KEYBOARD(KEY_TYPE::PlayerNextLockOn, KEY_INPUT_T);
 	SET_C_BUTTON(KEY_TYPE::PlayerNextLockOn, XINPUT_BUTTON_RIGHT_SHOULDER);
 
+	// 戦闘中のコマンド（召喚・お友達）
+	SET_KEYBOARD(KEY_TYPE::GameCommand, KEY_INPUT_TAB);
+	SET_C_BUTTON(KEY_TYPE::GameCommand, XINPUT_BUTTON_START);
+
+	// 戦闘中にアイテム
+	SET_KEYBOARD(KEY_TYPE::ItemKey, KEY_INPUT_UP);
+	SET_C_BUTTON(KEY_TYPE::ItemKey, XINPUT_BUTTON_DPAD_UP);
+
+	// 戦闘中にお友達召喚
+	SET_KEYBOARD(KEY_TYPE::SummonKey, KEY_INPUT_DOWN);
+	SET_C_BUTTON(KEY_TYPE::SummonKey, XINPUT_BUTTON_DPAD_DOWN);
+
 
 #pragma endregion
 
@@ -183,22 +195,11 @@ void InputManager::Init(void)
 
 	// 汎用ポーズキー
 	SET_KEYBOARD(KEY_TYPE::Pause, KEY_INPUT_ESCAPE);
-	SET_C_BUTTON(KEY_TYPE::Pause, XINPUT_BUTTON_START);
+	SET_C_BUTTON(KEY_TYPE::Pause, XINPUT_BUTTON_BACK);
 
 	// 汎用終了キー
 	SET_KEYBOARD(KEY_TYPE::End, KEY_INPUT_ESCAPE);
-	SET_C_BUTTON(KEY_TYPE::GameCommand, XINPUT_BUTTON_BACK);
-
-
-	// 戦闘中のコマンド（召喚・お友達）
-	SET_KEYBOARD(KEY_TYPE::GameCommand, KEY_INPUT_TAB);
-	SET_C_BUTTON(KEY_TYPE::End, XINPUT_BUTTON_START);
-
-	// 戦闘中にアイテムの一覧をすぐ開く（十字キー上）
-	SET_C_BUTTON(KEY_TYPE::ItemKey, XINPUT_BUTTON_DPAD_UP);
-
-	// 戦闘中にお友達召喚の一覧をすぐ開く（十字キー下）
-	SET_C_BUTTON(KEY_TYPE::SummonKey, XINPUT_BUTTON_DPAD_DOWN);
+	SET_C_BUTTON(KEY_TYPE::End, XINPUT_BUTTON_BACK);
 
 	// 汎用方向キー（上）
 	SET_KEYBOARD(KEY_TYPE::Up, KEY_INPUT_W);

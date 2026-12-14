@@ -31,7 +31,7 @@ void SkillFire::Load(void)
 	//攻撃ID
 	attackId = "SkillFire";
 	//着弾エフェクト
-	hitEffect = Eff::EFFECT_TAG::HitFire;
+	hitEffect = "HitFire";
 
 	//ダメージ量
 	damage = FIRE_DAMAGE;

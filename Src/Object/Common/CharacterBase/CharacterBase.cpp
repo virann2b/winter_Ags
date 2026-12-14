@@ -81,7 +81,7 @@ void CharacterBase::AddMp(int recovery)
 	//エフェクトが再生されていな時のみ
 	if (!Eff::GetIns().IsPlaying(addMpEffect))
 	{
-		addMpEffect = Eff::GetIns().Play(Eff::EFFECT_TAG::AddMp, trans.pos);
+		addMpEffect = Eff::GetIns().Play("AddMp", trans.pos);
 	}
 }
 

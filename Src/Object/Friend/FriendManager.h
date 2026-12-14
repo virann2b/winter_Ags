@@ -83,7 +83,9 @@ private:
 	//召喚枠の数
 	static constexpr int BODY_MAX = 2;
 	//プレイヤーの横に出す距離
-	static constexpr float SUMMON_SIDE = 150.0f;
+	static constexpr float SUMMON_SIDE = 200.0f;
+	//召喚エフェクトの基準の大きさ（影の大きさがこの値のとき、エフェクトの大きさが1倍）
+	static constexpr float SPAWN_AREA_BASE_SIZE = 150.0f;
 
 #pragma endregion
 

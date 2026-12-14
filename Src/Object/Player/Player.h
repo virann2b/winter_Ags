@@ -221,7 +221,7 @@ private:
 		0.9f,	// AttackNormal_3
 
 		1.0f,	// AttackAir_Start
-		1.0f,	// AttackAir_End
+		1.5f,	// AttackAir_End
 
 		1.0f,	// AttackCharge_Start
 		1.0f,	// AttackCharge_End
@@ -326,7 +326,7 @@ private:
 	static constexpr int  DASH_STAMINA_MAX = 300;
 
 	//ジャンプ量
-	static constexpr float JUMP_POW = 20.0f;
+	static constexpr float JUMP_POW = 25.0f;
 
 	//スキル枠の数
 	static constexpr int SKILL_SLOT_MAX = 4;

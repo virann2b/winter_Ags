@@ -64,6 +64,8 @@ void TitleScene::SubPostInit(void)
 
 	//タイトル画像
 	uiManager->AddUI(new Title(isControlOpen_));
+	//BGM再生
+	Snd::GetIns().Play("TitleBgm");
 }
 
 void TitleScene::SubPostUpdate(void)
@@ -113,7 +115,9 @@ void TitleScene::SubPostUpdate(void)
 	{
 		if (!isControlOpen_)
 		{
+			//決定SE再生・BGM停止
 			Snd::GetIns().Play("Comand_TitleDecision");
+			Snd::GetIns().Stop("TitleBgm");
 			SceneManager::GetIns().ChangeSceneFade(SCENE_ID::Game);
 		}
 		break;

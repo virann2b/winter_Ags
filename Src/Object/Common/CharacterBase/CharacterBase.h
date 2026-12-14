@@ -78,6 +78,12 @@ public:
 	//ノックバックを開始する（攻撃してきた位置から離れる向き・水平のみ。重さで弱める）
 	void StartKnockback(const Vector3& attackerPos, float power);
 
+	//丸影の大きさ（体の横幅の目安）
+	float GetShadowSize(void) const { return shadowSize; }
+
+	//体の中心から足元までの高さ（下向きなのでマイナス）
+	float GetShadowFootY(void) const { return shadowFootY; }
+
 #pragma endregion
 
 private:

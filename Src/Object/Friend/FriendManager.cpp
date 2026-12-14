@@ -1,7 +1,10 @@
 #include "FriendManager.h"
 
+#include "../../Manager/Effect/EffectManager.h"
+
 #include "../Enemy/EnemyBase.h"
 #include "../Enemy/EnemyManager.h"
+
 #include "../Enemy/Chilbi/Chilbi.h"
 #include "../Enemy/Dragon/Dragon.h"
 
@@ -78,7 +81,7 @@ bool FriendManager::SummonToSlot(int slot, int index)
 	//すでにこの枠にいるなら何もしない
 	if (data.body == slot) { return true; }
 
-	//ほかの枠で召喚中なら呼べない（同じお友達が2つの枠に入らないように）
+	//ほかの枠で召喚中なら呼べない
 	if (data.body >= 0) { return false; }
 
 	//お友達の種類の体（用意していない種類なら呼べない）
@@ -91,8 +94,14 @@ bool FriendManager::SummonToSlot(int slot, int index)
 	//プレイヤーの横に出す（枠1は右、枠2は左）
 	const float side = (slot == 0) ? SUMMON_SIDE : -SUMMON_SIDE;
 	const Vector3 pos = *playerPos + Vector3(side, 0.0f, 0.0f);
+
 	body->FriendAppear(pos, data.hp);
 	data.body = slot;
+
+	//召喚エフェクト
+	const Vector3 footPos = body->GetTrans().pos + Vector3::Yonly(body->GetShadowFootY());
+	const float effScale = body->GetShadowSize() / SPAWN_AREA_BASE_SIZE;
+	Eff::GetIns().Play("SpawnArea", footPos, Vector3(), effScale);
 
 	//出現が終わるまで、ほかの召喚中のお友達を止める
 	summoningSlot = slot;

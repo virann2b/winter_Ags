@@ -125,6 +125,14 @@ void CommandScene::UpdateMain(void)
 	//決定
 	if (!input.GetInfo(KEY_TYPE::Enter).down) { return; }
 
+	//「戻る」なら戦闘再開（Esc/Aと同じ）
+	if (select == SELECT::Back)
+	{
+		Snd::GetIns().Play("GameCommand_Close");
+		SceneManager::GetIns().PopScene();
+		return;
+	}
+
 	//決定SE
 	Snd::GetIns().Play("GameCommand_Decision");
 
@@ -164,6 +172,7 @@ void CommandScene::DrawMain(void) const
 	DrawHeader("コマンド");
 	DrawRow(0, "召喚", select == SELECT::Summon, friendManager == nullptr, font);
 	DrawRow(1, "アイテム", select == SELECT::Item, player == nullptr, font);
+	DrawRow(2, "戻る", select == SELECT::Back, false, font);
 }
 
 #pragma endregion
@@ -573,6 +582,7 @@ const char* CommandScene::GetHelpText(void) const
 	default:
 	{
 		if (select == SELECT::Summon) { return "お友達を呼ぶ・帰還させます"; }
+		if (select == SELECT::Back) { return "戦闘に戻ります"; }
 		return "アイテムを使います";
 	}
 	}

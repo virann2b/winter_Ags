@@ -1,0 +1,9 @@
+AddMp,Data/Effect/AddMp.efkefc,Game,30
+AirAttack,Data/Effect/AirAttack.efkefc,Game,20
+Chance,Data/Effect/Chance.efkefc,Game,20
+EnemySpawn,Data/Effect/EnemySpawn.efkefc,Game,10
+FriendSpawn,Data/Effect/FriendSpawn.efkefc,Game,10
+GunHit,Data/Effect/Hit.efkefc,Game,10
+Hit,Data/Effect/Hit.efkefc,Game,15
+HitFire,Data/Effect/Hit_Fire.efkefc,Game,30
+SpawnArea,Data/Effect/SpawnArea.efkefc,Game,10

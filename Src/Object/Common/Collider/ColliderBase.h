@@ -90,20 +90,8 @@ public:
 	// 接地判定通知用関数セット
 	void SetOnGroundedFunc(std::function<void(COLLIDER_TAG, const ColliderBase&)> OnGroundedFunc);
 
-	// 属性のセット
-	void SetElement(ELEMENT setElement) { element = setElement; }
-
-	// ダメージ量のセット
-	void SetDamage(int setDamage) { damage = setDamage; }
-
-	// 怯みダメージのセット
-	void SetStagger(int setStagger) { stagger = setStagger; }
-
-	// 当たった時に鳴らすSEのセット（SoundTable.csvのID）
-	void SetHitSE(const std::string& setHitSE) { hitSE = setHitSE; }
-
-	//コライダーのノックバックの強さを設定(攻撃用)
-	void SetKnockback(float setKnockback) { knockback = setKnockback; }
+	// 攻撃IDのセット（AttackTableのID。値はAttackParamManagerから引く）
+	void SetAttackId(const std::string& id) { attackId = id; }
 
 	//今の攻撃コンボ番号（コンボのたびに増やす）
 	void NextAttackSerial(void) { ++attackSerial; }
@@ -158,23 +146,11 @@ public:
 	// 自分が占有している範囲
 	virtual AABB GetAABB(void) const = 0;
 
-	//コライダーの属性(攻撃用)
-	ELEMENT GetElement(void) const { return element; }
-
-	//コライダーのダメージ量(攻撃用)
-	int GetDamage(void) const { return damage; }
-
-	//コライダーの怯みダメージ(攻撃用)
-	int GetStagger(void) const { return stagger; }
-
-	//コライダーが当たった時に鳴らすSE(攻撃用・空なら鳴らさない)
-	const std::string& GetHitSE(void) const { return hitSE; }
+	//攻撃ID（攻撃用・空なら攻撃ではない）
+	const std::string& GetAttackId(void) const { return attackId; }
 
 	//攻撃番号取得
 	int GetAttackSerial(void) const { return attackSerial; }
-
-	//コライダーのノックバックの強さ(攻撃用・0なら飛ばさない)
-	float GetKnockback(void) const { return knockback; }
 
 	//この重さは「押されても動かない」扱い（弱点硬直中など）
 	static constexpr unsigned char PUSH_WEIGHT_IMMOVABLE = 255;
@@ -199,23 +175,11 @@ private:
 	// モデル制御情報
 	Transform* trans;
 
-	// 攻撃の属性
-	ELEMENT element = ELEMENT::None;
-
-	// 攻撃のダメージ量（設定しなければ1）
-	int damage = 1;
-
-	// 攻撃の怯みダメージ（設定しなければ0）
-	int stagger = 0;
+	// 攻撃ID（AttackTableのID。属性・ダメージなどの値はコライダーに持たせず、AttackParamManagerから引く）
+	std::string attackId;
 
 	// 攻撃回数
 	int attackSerial = 0;
-
-	// 当たった時に鳴らすSE（設定しなければ鳴らさない）
-	std::string hitSE;
-
-	// 攻撃のノックバックの強さ（設定しなければ0＝飛ばさない）
-	float knockback = 0.0f;
 
 	// オブジェクト側から直接参照する情報
 	const bool* dynamicFlg;

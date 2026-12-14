@@ -22,7 +22,7 @@ SceneBase::SceneBase(void) :
 	state(STATE::Created),
 
 	mainScreen(-1),
-	tempScreen(),
+	tempScreen{ -1, -1 },
 
 	camera(nullptr),
 	collision(nullptr),
@@ -245,6 +245,14 @@ void SceneBase::Release(void)
 	if (mainScreen >= 0) {
 		DeleteGraph(mainScreen);
 		mainScreen = -1;
+	}
+
+	// ポストエフェクト用の一時スクリーンも解放（消し忘れるとシーンを作るたびにメモリが増える）
+	for (int& screen : tempScreen) {
+		if (screen >= 0) {
+			DeleteGraph(screen);
+			screen = -1;
+		}
 	}
 
 	// 派生先の解放（後）

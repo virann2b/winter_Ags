@@ -4,6 +4,7 @@
 #include "../../Manager/Sound/SoundManager.h"
 #include "../../Manager/Effect/EffectManager.h"
 #include "../../Manager/AttackParam/AttackParamManager.h"
+#include "../../Manager/Hit/HitNotifier.h"
 
 #include "../Common/Collider/ColliderBase.h"
 
@@ -46,39 +47,33 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	if (it != lastHitSerial.end() && it->second == other.GetAttackSerial()) { return; }
 	lastHitSerial[&other] = other.GetAttackSerial();
 
-	//再生されるHITSE
-	const std::string& se = other.GetHitSE();
+	//攻撃IDから攻撃の値を引く（コライダーは値を持たず、IDだけを持っている）
+	const AttackParam& param = AttackParamMng::GetIns().Find(other.GetAttackId());
 
-	//弱点硬直中は弱点HITを再生
-	if (!se.empty() && isWeakStun_)
-	{
-		Snd::GetIns().Play("SwordWeakHit");
-	}
-	else if(!se.empty())
-	{
-		//攻撃側にセットされたSEを流す
-		Snd::GetIns().Play(se);
-	}
+	//当たったことの通知の準備（弱点硬直は今回のダメージを受ける前の状態で見る）
+	HitEvent hitEvent;
+	hitEvent.attackId = other.GetAttackId();
+	hitEvent.param = &param;
+	hitEvent.attackTag = otherTag;
+	//剣などが実際に当たった点（取れなければ体の中心から攻撃側へ前に出した位置）
+	hitEvent.hitPos = (result.point != 0.0f) ? result.point : GetHitEffectPos(other.GetPos());
+	hitEvent.isWeakHit_ = isWeakStun_;
 
-	//スキルは着弾エフェクトをスキル側で出すので、共通のヒットは出さない
-	//剣などが実際に当たった点に出す（取れなければ体の中心から攻撃側へ前に出した位置）
-	if (otherTag != COLLIDER_TAG::PlayerSkill && otherTag != COLLIDER_TAG::EnemySkill)
-	{
-		const Vector3 hitPos = (result.point != 0.0f) ? result.point : GetHitEffectPos(other.GetPos());
-		Eff::GetIns().Play(Eff::EFFECT_TAG::Hit, hitPos);
-	}
-	
 	//ダメージ処理
-	TakeDamage(WeakDamage(other.GetDamage()));
+	TakeDamage(WeakDamage(param.damage));
 
 	//無敵判定開始
 	StartInvincible();
 
 	//ノックバック（弱点硬直中は動かない）
-	if (!IsDead() && !isWeakStun_) { StartKnockback(other.GetPos(), other.GetKnockback()); }
+	if (!IsDead() && !isWeakStun_) { StartKnockback(other.GetPos(), param.knockback_Pow); }
 
 	// 最後に受けた攻撃の属性取得
-	lastHitElement = other.GetElement();
+	lastHitElement = param.element;
+
+	//当たったことを知らせる（HIT SE・エフェクトは各オブザーバーが行う）
+	hitEvent.isDead_ = IsDead();
+	HitNotifier::GetIns().Notify(hitEvent);
 
 	//お友達は怯み・弱点の処理をせず、倒れたら光って消える
 	if (isFriend_)
@@ -94,7 +89,7 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	else
 	{
 		const bool isStagger = 
-			(breakCounter <= 0.0f) && ReduceStagger(other.GetStagger());
+			(breakCounter <= 0.0f) && ReduceStagger(param.stagger);
 
 		//弱点を突かれたら弱点硬直
 		if (IsWeak(lastHitElement))
@@ -174,7 +169,7 @@ void EnemyBase::SetupEnemyObject(int pushWeight)
 	// 重力を有効
 	SetGravityFlg(true);
 
-	// 押し出しによる重みを設定（お友達は重さ0：敵やプレイヤーにぶつかったら自分が避ける）
+	// 押し出しによる重みを設定
 	SetPushWeight(isFriend_ ? 50 : pushWeight);
 
 	// 当たり判定による押し出しを有効
@@ -582,7 +577,7 @@ void EnemyBase::StartSpawn(void)
 	//出現エフェクトを再生
 	if (!Eff::GetIns().IsPlaying(spawnEffectHandle))
 	{
-		spawnEffectHandle = Eff::GetIns().Play(Eff::EFFECT_TAG::EnemySpawn, trans.pos);
+		spawnEffectHandle = Eff::GetIns().Play(isFriend_ ? "FriendSpawn" : "EnemySpawn", trans.pos);
 	}
 }
 
@@ -744,7 +739,7 @@ void EnemyBase::StartVanish(void)
 
 	//光って消える演出開始
 	recruitVanishCounter = RECRUIT_VANISH_FRAME;
-	Eff::GetIns().Play(Eff::EFFECT_TAG::EnemySpawn, trans.pos);
+	Eff::GetIns().Play(isFriend_ ? "FriendSpawn" : "EnemySpawn", trans.pos);
 }
 
 void EnemyBase::RecruitFail(void)

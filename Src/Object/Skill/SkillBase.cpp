@@ -71,13 +71,7 @@ void SkillBase::AddSkillCollider(void)
 	//コライダーの追加
 	SkillColl = new SphereCollider(tag, collRadius, trans.pos);
 
-	//属性の設定
-	SkillColl->SetElement(element);
-
-	//ダメージ量の設定
-	SkillColl->SetDamage(damage);
-
-	//コライダーの追加
+	//コライダーの追加（属性・ダメージなどは攻撃IDからAttackTableの値を使う）
 	AddCollider(SkillColl);
 	ApplyAttackParam(attackId, tag);
 
@@ -96,7 +90,7 @@ void SkillBase::OnHitTarget(void)
 	//発動中に当たったときだけ
 	if (step != STEP::Active) { return; }
 
-	if (hitEffect != Eff::EFFECT_TAG::Max) { Eff::GetIns().Play(hitEffect, trans.pos + Vector3::Yonly(-50.0f)); }
+	if (!hitEffect.empty()) { Eff::GetIns().Play(hitEffect, trans.pos + Vector3::Yonly(-50.0f)); }
 
 	Finish();
 }

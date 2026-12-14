@@ -1,59 +1,72 @@
 #include "EffectManager.h"
 
 #include <algorithm>
+#include <fstream>
+#include <cstdlib>
 
 #include "../../pch.h"
 
 #include "../TimeScale/TimeScale.h"
-#include "../../Object/Common/DataLoad/ParameterLoad.h"
+#include "../../Utility/Utility.h"
 
 EffectManager* EffectManager::ins = nullptr;
 
 EffectManager::EffectManager(void) :
 	resources(),
+	missingIds(),
 	playHandles()
 {
 }
 
 void EffectManager::Init(void)
 {
-	//サイズのCSVを読み込む（使うのは読み込み時だけなのでローカルで持つ）
-	const ParameterLoad parameter(PARAMETER_PATH);
+	std::ifstream ifs(TABLE_PATH);
 
-	for (int i = 0; i < (int)EFFECT_TAG::Max; ++i)
+	if (!ifs)
 	{
-		resources[i] = -1;
+	#ifdef _DEBUG
+		printfDx("エフェクトテーブルの読み込みに失敗しました : %s\n", TABLE_PATH);
+	#endif
+		return;
+	}
 
-		//パスの書き忘れは飛ばす
-		if (INFO_TABLE[i].path == nullptr) { continue; }
+	std::string line;
+	while (std::getline(ifs, line))
+	{
+		//改行コードの\rが残っていたら消す
+		if (!line.empty() && line.back() == '\r') { line.pop_back(); }
 
-		//CSVのサイズ
+		//空行は飛ばす
+		if (line.empty()) { continue; }
+
+		std::vector<std::string> cols = Split(line, ',');
+
+		//IDとパスが無い行は飛ばす
+		if ((int)cols.size() <= COL_PATH) { continue; }
+		const std::string& id = cols[COL_ID];
+		const std::string& path = cols[COL_PATH];
+		if (id.empty() || path.empty()) { continue; }
+
+		//同じIDは後から読み込まない
+		if (resources.contains(id)) { continue; }
+
+		//大きさ（書かれていなければ初期値）
 		float size = DEFAULT_SIZE;
-
-		//そのパラメータが存在するかどうか
-		if (parameter.IsParameterExist(PARAMETER_FILE, INFO_TABLE[i].name))
+		if ((int)cols.size() > COL_SIZE && !cols[COL_SIZE].empty())
 		{
-			size = parameter.GetParameter(PARAMETER_FILE, INFO_TABLE[i].name);
+			size = (float)std::atof(cols[COL_SIZE].c_str());
+			if (size <= 0.0f) { size = DEFAULT_SIZE; }
 		}
-	#ifdef _DEBUG
-		else
-		{
-			printfDx("Effect.csvにサイズがありません : %s\n", INFO_TABLE[i].name);
-		}
-	#endif // _DEBUG
 
-		//読み込み（サイズもここで反映）
-		resources[i] = LoadEffekseerEffect(INFO_TABLE[i].path, size);
+		//読み込み（大きさもここで反映）
+		const int res = LoadEffekseerEffect(path.c_str(), size);
 
 	#ifdef _DEBUG
-
 		//読み込み失敗（パスの間違いなど）
-		if (resources[i] == -1)
-		{
-			printfDx("エフェクトの読み込みに失敗しました : %s\n", INFO_TABLE[i].path);
-		}
+		if (res == -1) { printfDx("エフェクトの読み込みに失敗しました : %s\n", path.c_str()); }
+	#endif
 
-	#endif // _DEBUG
+		resources.emplace(id, res);
 	}
 }
 
@@ -63,19 +76,28 @@ void EffectManager::Release(void)
 	StopAll();
 
 	//読み込んだエフェクトを削除
-	for (int& res : resources)
+	for (auto& [id, res] : resources)
 	{
 		if (res != -1) { DeleteEffekseerEffect(res); }
-		res = -1;
 	}
+	resources.clear();
 }
 
-int EffectManager::Play(EFFECT_TAG tag, const Vector3& pos, const Vector3& rot, float scale)
+int EffectManager::Play(const std::string& id, const Vector3& pos, const Vector3& rot, float scale)
 {
-	if (tag >= EFFECT_TAG::Max) { return -1; }
+	//表に無いIDは再生しない
+	auto it = resources.find(id);
+	if (it == resources.end())
+	{
+	#ifdef _DEBUG
+		//同じIDは1回だけ表示する
+		if (missingIds.insert(id).second) { printfDx("エフェクトIDが見つかりません : %s\n", id.c_str()); }
+	#endif
+		return -1;
+	}
 
 	//読み込みに失敗しているものは再生しない
-	const int res = resources[(int)tag];
+	const int res = it->second;
 	if (res == -1) { return -1; }
 
 	//再生

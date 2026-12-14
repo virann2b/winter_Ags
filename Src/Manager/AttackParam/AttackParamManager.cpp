@@ -57,16 +57,23 @@ const AttackParam& AttackParamManager::Get(const std::string& id) const
 	return it->second;
 }
 
+const AttackParam& AttackParamManager::Find(const std::string& id) const
+{
+	//無いIDのときに返す初期値
+	static const AttackParam DEFAULT_PARAM;
+
+	auto it = params.find(id);
+	if (it == params.end()) { return DEFAULT_PARAM; }
+	return it->second;
+}
+
 void AttackParamManager::Apply(ColliderBase& coll, const std::string& id) const
 {
-	//IDを取得
-	const AttackParam& param = Get(id);
+	//CSVに無いIDは今まで通りここで気づけるように例外にする
+	Get(id);
 
-	coll.SetElement(param.element);
-	coll.SetDamage(param.damage);
-	coll.SetStagger(param.stagger);
-	coll.SetHitSE(param.hitSE);
-	coll.SetKnockback(param.knockback_Pow);
+	//コライダーには攻撃IDだけを渡す
+	coll.SetAttackId(id);
 }
 
 const std::string& AttackParamManager::GetSkillName(const std::string& id) const

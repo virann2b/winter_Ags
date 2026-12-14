@@ -36,6 +36,8 @@ private:
 
 		Item,		//アイテム
 
+		Back,		//戻る（戦闘再開）
+
 		Max
 	};
 

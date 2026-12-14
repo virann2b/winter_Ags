@@ -41,7 +41,8 @@ namespace
 PauseScene::PauseScene(void)
 	:
 	select(SELECT::Return),
-	mode(MODE::Main)
+	mode(MODE::Main),
+	isToTitle_(false)
 {
 }
 
@@ -59,6 +60,9 @@ void PauseScene::SubPostInit(void)
 
 void PauseScene::SubPostUpdate(void)
 {
+	//タイトルに戻る途中は何も受け付けない
+	if (isToTitle_) { return; }
+
 	//Escを押すとそのまま閉じる（操作説明を表示中は、操作説明を閉じるだけ）
 	if (mode == MODE::Main && Input::GetIns().GetInfo(KEY_TYPE::End).down)
 	{
@@ -110,6 +114,14 @@ void PauseScene::UpdateMain(void)
 		Snd::GetIns().Play("Comand_OptionSelect");
 		break;
 	}
+	case PauseScene::SELECT::Title:
+	{
+		//ゲームを破棄してタイトルへ（ポーズ・ゲームのシーンをまとめて消す）
+		isToTitle_ = true;
+		Snd::GetIns().Play("GameCommand_Decision");
+		SceneManager::GetIns().JumpSceneFade(SCENE_ID::Title);
+		break;
+	}
 	case PauseScene::SELECT::End:
 	{
 		//ゲーム終了
@@ -144,7 +156,8 @@ void PauseScene::DrawMain(void) const
 
 	DrawStringToHandle(x, y, "ゲームにもどる", select == SELECT::Return ? COLOR_SELECT : COLOR_NORMAL, font);
 	DrawStringToHandle(x, y + ITEM_SPACE, "操作説明", select == SELECT::Control ? COLOR_SELECT : COLOR_NORMAL, font);
-	DrawStringToHandle(x, y + ITEM_SPACE * 2, "ゲーム終了", select == SELECT::End ? COLOR_SELECT : COLOR_NORMAL, font);
+	DrawStringToHandle(x, y + ITEM_SPACE * 2, "タイトルにもどる", select == SELECT::Title ? COLOR_SELECT : COLOR_NORMAL, font);
+	DrawStringToHandle(x, y + ITEM_SPACE * 3, "ゲーム終了", select == SELECT::End ? COLOR_SELECT : COLOR_NORMAL, font);
 }
 
 void PauseScene::UpdateControl(void)
@@ -182,8 +195,16 @@ void PauseScene::DrawControl(void) const
 
 void PauseScene::SubPreRelease(void)
 {
+	Eff::GetIns().Resume();
+
+	//タイトルに戻るときは、ゲームの音を再開せず全部止める（マウスも固定しない）
+	if (isToTitle_)
+	{
+		Snd::GetIns().AllStop();
+		return;
+	}
+
 	//止めていたものを再開
 	Snd::GetIns().PausePlay();
-	Eff::GetIns().Resume();
 	Input::GetIns().SetMouseFixed(true);
 }

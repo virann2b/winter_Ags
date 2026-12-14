@@ -166,7 +166,7 @@ protected:
 	// スキルアイコン
 	std::string iconTag = "";
 
-	Eff::EFFECT_TAG hitEffect = Eff::EFFECT_TAG::Max;
+	std::string hitEffect;
 
 	//スキルの進む向き
 	Vector3 moveDir;

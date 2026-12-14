@@ -1,6 +1,9 @@
 #pragma once
 
+#include <string>
 #include <vector>
+#include <unordered_map>
+#include <unordered_set>
 
 #include "../../Common/Vector3.h"
 
@@ -31,35 +34,18 @@ public:
 	static void DeleteIns(void) { if (ins != nullptr) { ins->Release(); delete ins; ins = nullptr; } }
 #pragma endregion
 
-	// エフェクトのタグ（追加したらINFO_TABLEにも同じ順番で追加する）
-	// サイズはData/Parameter/Effect/Effect.csvに「名前,サイズ」で追加する
-	enum class EFFECT_TAG
-	{
-		Hit,			// ヒット
-		GunHit,			// 銃ヒット
-
-		AddMp,			// MP回復
-
-		HitFire,		//炎魔法ヒット
-
-		Test,
-
-		AirAttack,		//空中攻撃
-
-		EnemySpawn,		//敵出現エフェクト
-
-		Max
-	};
-
 	/// <summary>
 	/// エフェクトを再生する
 	/// </summary>
-	/// <param name="tag">再生するエフェクト</param>
+	/// <param name="id">再生するエフェクトのID（EffectTable.csvのID）</param>
 	/// <param name="pos">再生位置（ワールド座標）</param>
 	/// <param name="rot">回転（ラジアン・XYZ）</param>
 	/// <param name="scale">大きさの倍率（CSVのサイズにさらに掛ける）</param>
 	/// <returns>再生中のハンドル（失敗時は-1）</returns>
-	int Play(EFFECT_TAG tag, const Vector3& pos, const Vector3& rot = Vector3(), float scale = 1.0f);
+	int Play(const std::string& id, const Vector3& pos, const Vector3& rot = Vector3(), float scale = 1.0f);
+
+	// IDが登録されているか
+	bool HasEffect(const std::string& id) const { return resources.contains(id); }
 
 	// 再生中のエフェクトの位置を変更
 	void SetPos(int playHandle, const Vector3& pos);
@@ -81,9 +67,9 @@ public:
 	// 全てのエフェクトを停止（シーン切り替え時など）
 	void StopAll(void);
 
-	// 更新（時間倍率を反映してから進める。1フレームに1回）
+	// 更新
 	void Update(void);
-	// 描画（3D描画の後に呼ぶ）
+	// 描画
 	void Draw(void);
 
 private:
@@ -93,36 +79,27 @@ private:
 	// 解放
 	void Release(void);
 
-	// パラメータのフォルダ
-	static constexpr const char* PARAMETER_PATH = "Data/Parameter/Effect/";
-	// パラメータのファイル名（拡張子なし）
-	static constexpr const char* PARAMETER_FILE = "Effect";
+	// エフェクトのテーブル
+	static constexpr const char* TABLE_PATH = "Data/Table/Effect/EffectTable.csv";
 
-	// CSVにサイズが無い場合のサイズ
+	// テーブルの列番号
+	enum TABLE_COL
+	{
+		COL_ID,		// ID
+		COL_PATH,	// パス
+		COL_SCENE,	// 読み込みシーン
+		COL_SIZE,	// 大きさ
+		COL_MAX
+	};
+
+	// 大きさが書かれていない場合の大きさ
 	static constexpr float DEFAULT_SIZE = 1.0f;
 
-	// エフェクトの情報
-	struct EffectInfo
-	{
-		const char* name;	// CSVのパラメータ名
-		const char* path;	// ファイルパス
-	};
+	// 読み込んだエフェクトのハンドル（IDで検索）
+	std::unordered_map<std::string, int> resources;
 
-	// エフェクトの情報（EFFECT_TAGと同じ順番）
-	const EffectInfo INFO_TABLE[(int)EFFECT_TAG::Max] =
-	{
-		{ "Hit",		"Data/Effect/Hit.efkefc" },			// Hit
-		{ "GunHit",		"Data/Effect/Hit.efkefc" },			// Hit
-		{ "AddMp",		"Data/Effect/AddMp.efkefc" },		// AddMp
-		{ "HitFire",	"Data/Effect/Hit_Fire.efkefc" },	// HitFire
-		{ "Test",		"Data/Effect/Test.efkefc" },		// Test
-		{ "AirAttack",	"Data/Effect/AirAttack.efkefc" },	// AirAttack
-		{ "EnemySpawn",	"Data/Effect/EnemySpawn.efkefc" },	// EnemySpawn
-
-	};
-
-	// 読み込んだエフェクトのハンドル
-	int resources[(int)EFFECT_TAG::Max];
+	// 見つからなかったIDの一覧（同じエラー表示を毎回出さないため）
+	mutable std::unordered_set<std::string> missingIds;
 
 	// 再生中のエフェクトのハンドル
 	std::vector<int> playHandles;
