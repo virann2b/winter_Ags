@@ -117,6 +117,12 @@ public:
 	//必殺技の終了（演出が終わったら行動再開）
 	void EndBreakFinished(void) { isBreakFinished_ = false; isFinishHold_ = false; }
 
+	//会話のときなどに、今の行動をやめて強制的に待機にする
+	void ForceIdle(void);
+
+	//指定した位置のほうを向く（水平のみ）
+	void FaceToPos(const Vector3& pos);
+
 	//お友達の召喚演出中は止める（true）・再開する（false）（一閃の停止とは別に持つ）
 	void SetSummonHold(bool isHold) { isSummonHold_ = isHold; if (isHold) { velocity = Vector3(); } }
 
@@ -190,7 +196,8 @@ protected:
 	//派生先で専用の状態へ
 	virtual void OnBreakFinished(void) {}
 
-	//この種類の敵を仲間にできるか（ボスなどは派生先でfalseにする）
+	//この種類の敵を仲間にできるか
+	//ボスなどの仲間にできない敵はfalseを返す
 	virtual bool IsRecruitable(void) const { return true; }
 
 	//必殺技・出現の演出中、仲間になった後は行動停止（ステートが止まる）
@@ -254,14 +261,20 @@ protected:
 	static constexpr float WEAK_GLOW_PULSE_SPEED = 0.15f;
 
 	//出現演出の全体フレーム
-	static constexpr float SPAWN_FRAME = 60.0f;
+	static constexpr float SPAWN_FRAME = 120.0f;
 	//残りこのフレームでモデルを表示し始める
-	static constexpr float SPAWN_SHOW_FRAME = 40.0f;
+	static constexpr float SPAWN_SHOW_FRAME = 60.0f;
 
 	//説得成功で消える演出の全体フレーム
 	static constexpr float RECRUIT_VANISH_FRAME = 60.0f;
-	//残りこのフレームでモデルを消す（その後はエフェクトのみ）
+	//モデルを消すフレーム（残りのフレームで消える）
 	static constexpr float RECRUIT_HIDE_FRAME = 20.0f;
+
+	//死亡後に消えていく演出のフレーム
+	static constexpr float DIE_DISSOLVE_FRAME = 60.0f;
+
+	//待機状態の番号（各敵の STATE::Idle は0にそろえている）
+	static constexpr int IDLE_STATE = 0;
 
 #pragma endregion
 
@@ -299,10 +312,15 @@ protected:
 	WeakGlowShader* weakGlowShader = nullptr;
 	//光らせる属性
 	ELEMENT weakGlowElement = ELEMENT::None;
-	//当てた瞬間の強い光（1→0）
+
+	//当てた瞬間の強い光
 	float weakGlowFlash = 0.0f;
+
 	//明滅用の時間
 	float weakGlowTime = 0.0f;
+
+	//死亡後演出カウンター
+	float dieDissolveCounter = 0.0f;
 
 
 #pragma endregion
@@ -349,7 +367,7 @@ protected:
 	// 無敵開始
 	void StartInvincible(float frame = DEFAULT_INVINCIBLE_FRAME) { invincibleCounter = frame; }
 
-#pragma region 弱点を突かれた時の発光
+#pragma region シェーダー発光
 
 	//発光シェーダーの生成
 	void CreateWeakGlowShader(void);
@@ -359,6 +377,10 @@ protected:
 	void UpdateWeakGlow(void);
 	//属性ごとの光の色
 	static Vector3 GetElementGlowColor(ELEMENT element);
+
+	//死亡アニメーション後、少しずつ消える演出を始める
+	void StartDieDissolve(void);
+	void UpdateDieDissolve(void);
 
 #pragma endregion
 

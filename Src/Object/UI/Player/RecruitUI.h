@@ -27,17 +27,20 @@ private:
 	static constexpr int MASH_LABEL_Y = 520;			//「連打！」の上端
 
 	//会話の枠
-	static constexpr int TALK_LEFT = 240;
-	static constexpr int TALK_TOP = 470;
-	static constexpr int TALK_RIGHT = 1200;
+	static constexpr int TALK_LEFT = 200;
+	static constexpr int TALK_TOP = 560;
+	static constexpr int TALK_RIGHT = 1240;
 	static constexpr int TALK_BOTTOM = 790;
-	static constexpr int TALK_PADDING = 40;				//枠の内側の余白
-	static constexpr int CHOICE_TOP = 570;				//1つ目の選択肢の上端
-	static constexpr int CHOICE_SPACE = 60;				//選択肢の間隔
-	static constexpr int CHOICE_INDENT = 50;			//カーソルの分だけ右にずらす
+	static constexpr int TALK_PADDING = 30;				//枠の内側の余白
+	static constexpr int CHOICE_TOP = 620;				//1つ目の選択肢の上端
+	static constexpr int CHOICE_SPACE = 44;				//選択肢の間隔
+	static constexpr int CHOICE_INDENT = 40;			//カーソルの分だけ右にずらす
 
 	//「MPが足りない」の上端
 	static constexpr int MP_SHORT_Y = 640;
+
+	//会話中の上下の黒い帯の高さ
+	static constexpr int LETTERBOX_HEIGHT = 80;
 
 	//背景の濃さ（0～255）
 	static constexpr int BACK_ALPHA = 180;

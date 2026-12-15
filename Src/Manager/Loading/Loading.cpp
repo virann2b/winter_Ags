@@ -71,11 +71,11 @@ void Loading::Draw(void)
 
 	DrawBox(0, 0, xx, yy, 0x000000, true);
 	const int font = Font::GetIns().GetFont(FontKinds::Comand48);
-	std::string st = "読み込み中…";
+	std::string st = "読み込み中";
 	for (int i = 0; i < animCounter; i++) { st += "."; }
 
 	// 点が増えても位置がずれないよう、点が最大のときの幅で右下にそろえる
-	const std::string maxSt = "読み込み中…...";
+	const std::string maxSt = "読み込み中...";
 	const int width = GetDrawStringWidthToHandle(maxSt.c_str(), (int)maxSt.size(), font);
 	const int fontSize = GetFontSizeToHandle(font);
 	constexpr int MARGIN = 20;

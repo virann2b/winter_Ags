@@ -63,7 +63,12 @@ void RecruitUI::DrawTalk(void) const
 	const RecruitTalk* talk = player.GetRecruitTalk();
 	if (talk == nullptr) { return; }
 
-	const int font = Font::GetIns().GetFont(FontKinds::Comand48);
+	const int font = Font::GetIns().GetFont(FontKinds::Comand36);
+
+	//âfâÊÇÃÇÊÇ§Ç»è„â∫ÇÃçïÇ¢ë—
+	DrawBox(0, 0, Application::SCREEN_SIZE_X, LETTERBOX_HEIGHT, 0x000000, true);
+	DrawBox(0, Application::SCREEN_SIZE_Y - LETTERBOX_HEIGHT,
+		Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y, 0x000000, true);
 
 	//ògÇÃîwåi
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, BACK_ALPHA);

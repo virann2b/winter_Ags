@@ -80,6 +80,9 @@ public:
 		MV1SetOpacityRate(model, alpha);
 	}
 
+	/// <summary>消える演出の進み具合を設定（0で通常、1で完全に消える）</summary>
+	void SetDissolve(float rate) { param.dissolve = rate; }
+
 	void Apply(void) override
 	{
 		//光っていない間は通常の描画のまま
@@ -119,13 +122,17 @@ private:
 	//シェーダー側の register(b8) に合わせる
 	static constexpr int CONSTANT_BUFFER_SLOT = 8;
 
-	//シェーダーへ送るパラメータ（float4 ×2 の並びに合わせる）
+	//シェーダーへ送るパラメータ（float4 ×3 の並びに合わせる）
 	struct PARAM
 	{
-		float r, g, b;			//光の色
-		float strength;			//光の強さ
-		float alpha = 1.0f;		//透明度
-		float pad[3] = {};		//16バイト境界合わせ
+		float r, g, b;				//光の色
+		float strength;				//光の強さ
+		float alpha = 1.0f;			//透明度
+		float dissolve = 0.0f;		//消える進み具合
+		float edgeWidth = 0.08f;	//光る縁の太さ
+		float pad = 0.0f;
+		float edgeR = 0.3f, edgeG = 1.0f, edgeB = 0.4f;	//縁
+		float pad2 = 0.0f;
 	};
 
 	//光らせるモデル
@@ -139,6 +146,6 @@ private:
 	//このモデルで使えるか
 	bool isUsable_;
 
-	//シェーダーを使う状態か（光っている、または透明になっている間）
-	bool IsGlowing(void) const { return isUsable_ && (param.strength > 0.0f || param.alpha < 1.0f); }
+	//シェーダーを使う状態(光っている、または透明になっている間）
+	bool IsGlowing(void) const { return isUsable_ && (param.strength > 0.0f || param.alpha < 1.0f || param.dissolve > 0.0f); }
 };

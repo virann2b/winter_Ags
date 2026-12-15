@@ -84,7 +84,7 @@ private:
 	static constexpr int BODY_MAX = 2;
 	//プレイヤーの横に出す距離
 	static constexpr float SUMMON_SIDE = 200.0f;
-	//召喚エフェクトの基準の大きさ（影の大きさがこの値のとき、エフェクトの大きさが1倍）
+	//召喚エフェクトの基準の大きさ
 	static constexpr float SPAWN_AREA_BASE_SIZE = 150.0f;
 
 #pragma endregion
@@ -93,7 +93,7 @@ private:
 	std::vector<FriendData> friends;
 	//出現演出中の枠（-1はなし）
 	int summoningSlot = -1;
-	//お友達の本体（枠ごとに、種類名 → 体。ゲーム中に生成・削除しないので事前に全種類作っておく）
+	//お友達の本体
 	std::map<std::string, EnemyBase*> bodies[BODY_MAX];
 
 	//指定の枠・種類の体（なければ nullptr）

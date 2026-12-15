@@ -84,6 +84,9 @@ public:
 	//体の中心から足元までの高さ（下向きなのでマイナス）
 	float GetShadowFootY(void) const { return shadowFootY; }
 
+	//丸影を隠すか（死亡して消えていく演出中など）
+	void SetShadowHide(bool isHide_) { isShadowHide_ = isHide_; }
+
 #pragma endregion
 
 private:
@@ -123,6 +126,8 @@ private:
 	float shadowGroundY = 0.0f;
 	// 丸影の地面の高さを一度でも設定したか
 	bool isShadowGroundSet_ = false;
+	// 丸影を隠すか
+	bool isShadowHide_ = false;
 
 protected:
 

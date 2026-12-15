@@ -73,17 +73,14 @@ float4 main(SkyBoxInput input) : SV_TARGET
     // 空のグラデーション
     // ==============================
 
-    float3 zenithColor = float3(
-        0.08f, 0.35f, 0.85f
-    );
+    //真上：黒に近い暗い赤紫
+    float3 zenithColor = float3(0.18f, 0.03f, 0.08f);
 
-    float3 horizonColor = float3(
-        0.65f, 0.85f, 1.0f
-    );
+    //地平線：少し明るい赤（夕焼けの濃い赤）
+    float3 horizonColor = float3(0.55f, 0.10f, 0.18f);
 
-    float3 bottomColor = float3(
-        0.85f, 0.90f, 0.95f
-    );
+    //下側：暗い赤
+    float3 bottomColor = float3(0.25f, 0.05f, 0.08f);
 
     float3 skyColor;
 
@@ -150,13 +147,11 @@ float4 main(SkyBoxInput input) : SV_TARGET
     // 雲の色
     // ==============================
 
-    float3 cloudShadow = float3(
-        0.72f, 0.80f, 0.88f
-    );
+    //雲の影：暗い紫寄りの赤
+    float3 cloudShadow = float3(0.30f, 0.06f, 0.14f);
 
-    float3 cloudLight = float3(
-        1.0f, 1.0f, 1.0f
-    );
+    //雲の明るい所：赤みのあるピンク（真っ白にしない）
+    float3 cloudLight = float3(0.75f, 0.25f, 0.35f);
 
     // ノイズに応じて雲に濃淡をつける
     float3 cloudColor = lerp(

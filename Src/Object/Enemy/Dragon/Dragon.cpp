@@ -206,7 +206,7 @@ void Dragon::Load(void)
 			std::bind(&Dragon::IsDead, this),
 			std::bind(&Dragon::IsAnimeEnd, this),
 			//死亡アニメーション終了後に描画・判定を消す
-			[&]() { DieEnd(); }
+			[&]() { StartDieDissolve(); }
 		)
 	);
 

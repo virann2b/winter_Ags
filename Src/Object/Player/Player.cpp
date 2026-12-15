@@ -1274,6 +1274,10 @@ void Player::RecruitStart(void)
 	if (freezeAllEnemies) { freezeAllEnemies(true); }
 	ActorBase::SetDrawFocus({ this, enemy });
 
+	//会話する敵は強制的に待機にして、待機アニメーションだけ動かす（行動は止めたまま）
+	enemy->ForceIdle();
+	enemy->ReleaseFinishFreeze();
+
 	//カメラ：プレイヤーの斜め後ろから、敵とプレイヤーが同時に映る画角
 	Vector3 toEnemy = enemy->GetTrans().pos - trans.pos;
 	toEnemy.y = 0.0f;
@@ -1345,11 +1349,49 @@ void Player::RecruitMashUpdate(void)
 		for (int i = 0; i < talkCount; ++i) { recruitOrder[i] = i; }
 		for (int i = talkCount - 1; i > 0; --i) { std::swap(recruitOrder[i], recruitOrder[GetRand(i)]); }
 		recruitOrder.resize((std::min)(RECRUIT_TALK_MAX, talkCount));
+
+		//会話の演出開始（敵だけを正面から映す）
+		RecruitTalkStart();
 		return;
 	}
 
 	//時間切れは失敗
 	if (recruitTimer >= RECRUIT_MASH_TIME) { RecruitFail(); }
+}
+
+void Player::RecruitTalkStart(void)
+{
+	EnemyBase* enemy = findEnemy ? findEnemy(recruitEnemyId) : nullptr;
+	if (enemy == nullptr) { return; }
+
+	//会話中は話し相手の敵だけを映す
+	ActorBase::SetDrawFocus({ enemy });
+
+	//敵をプレイヤーのほうへ向ける
+	enemy->FaceToPos(trans.pos);
+
+	//敵→プレイヤーの向き（敵の正面）
+	Vector3 toPlayer = trans.pos - enemy->GetTrans().pos;
+	toPlayer.y = 0.0f;
+	if (toPlayer.LengthSq() <= 0.000001f) { return; }
+	toPlayer.Normalize();
+
+	//敵の大きさに合わせて距離を決める
+	const float dist = enemy->GetShadowSize() * RECRUIT_TALK_CAM_DIST_RATE;
+
+	//敵の足元
+	const Vector3 footPos = enemy->GetTrans().pos + Vector3::Yonly(enemy->GetShadowFootY());
+
+	//カメラ：敵の正面から、足元が画面の真ん中に来るように映す（体は枠より上に出る）
+	const Vector3 camPos = footPos
+		+ toPlayer * dist
+		+ Vector3::Yonly(RECRUIT_TALK_CAM_HEIGHT);
+	const Vector3 lookPos = footPos + Vector3::Yonly(RECRUIT_TALK_LOOK_HEIGHT);
+
+	CurrentCamera::Get().StartEvent(new FixedCameraEvent(camPos, lookPos, Deg2Rad(RECRUIT_TALK_CAM_FOV)));
+
+	//カメラの切り替えを暗転で隠す（一閃と同じ）
+	if (startBlackout) { startBlackout(); }
 }
 
 void Player::RecruitTalkUpdate(void)

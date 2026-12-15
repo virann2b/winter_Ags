@@ -210,7 +210,7 @@ void Chilbi::Load(void)
 			std::bind(&Chilbi::IsDead, this),
 			std::bind(&Chilbi::IsAnimeEnd, this),
 			//死亡アニメーション終了後に描画・判定を消す
-			[&]() { DieEnd(); }
+			[&]() { StartDieDissolve(); }
 		)
 	);
 

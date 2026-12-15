@@ -213,7 +213,7 @@ void Chilbi_Boss::Load(void)
 			std::bind(&Chilbi_Boss::IsDead, this),
 			std::bind(&Chilbi_Boss::IsAnimeEnd, this),
 			//死亡アニメーション終了後に描画・判定を消す
-			[&]() { DieEnd(); }
+			[&]() { StartDieDissolve(); }
 		)
 	);
 

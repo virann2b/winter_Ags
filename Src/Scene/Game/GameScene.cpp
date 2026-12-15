@@ -166,7 +166,9 @@ void GameScene::SubPostInit(void)
 
 	UIManager* uiManager = ActorSerch<UIManager>(actors);
 
-
+	//操作方法UI
+	operationUI = new PlayerOperationUI(*player);
+	
 	if (uiManager && enemyManager)
 	{
 		//敵ステータス関連UI
@@ -185,7 +187,7 @@ void GameScene::SubPostInit(void)
 	if (player && uiManager)
 	{
 		//操作方法UI
-		uiManager->AddUI(new PlayerOperationUI(*player));
+		uiManager->AddUI(operationUI);
 
 		//銃弾UI
 		uiManager->AddUI(new GunBulletUI(*player));
@@ -206,6 +208,9 @@ void GameScene::SubPostInit(void)
 
 void GameScene::SubPostUpdate(void)
 {
+	//ゲームに戻ってきたら操作UIを表示する
+	if (operationUI) { operationUI->SetIsDraw(true); }
+
 	// 空の雲を流す
 	if (skyBox) { skyBox->Update(); }
 
@@ -243,6 +248,10 @@ void GameScene::SubPostUpdate(void)
 			//BGM一時停止
 			Snd::GetIns().Pause(true);
 			Snd::GetIns().Play("GameCommand_Open");
+
+			//操作UIの描画OFF
+			if (operationUI) { operationUI->SetIsDraw(false); }
+
 			SceneManager::GetIns().PushScene(std::make_unique<CommandScene>(ActorSerch<FriendManager>(actors), player));
 		}
 		//上：アイテム / 下：お友達召喚
@@ -350,11 +359,6 @@ void GameScene::SubPreDraw(void)
 
 void GameScene::SubUiDraw(void)
 {
-	DrawStringToHandle(0, 0, "ゲームシーン", 0xffffff, Font::GetIns().GetFont(FontKinds::Comand36));
-
-	DrawStringToHandle(0, 50, "操作方法はポーズから見れます", 0xffffff, Font::GetIns().GetFont(FontKinds::Comand24));
-	DrawStringToHandle(0, 80, "召喚ははポーズから可能です", 0xffffff, Font::GetIns().GetFont(FontKinds::Comand24));
-
 
 	int remain = (int)(TIME_LIMIT_SEC - elapsedSec);
 	if (remain < 0) { remain = 0; }
@@ -388,6 +392,9 @@ void GameScene::SubPreRelease(void)
 
 	//説得のUIの解放
 	if (recruitUI) { delete recruitUI; recruitUI = nullptr; }
+
+	//操作UIの解放
+	operationUI = nullptr;
 
 	//スカイボックスの解放
 	if (skyBox)

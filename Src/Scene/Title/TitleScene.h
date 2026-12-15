@@ -2,6 +2,8 @@
 
 #include "../SceneBase.h"
 
+class SkyBox;
+
 class TitleScene : public SceneBase
 {
 public:
@@ -30,6 +32,25 @@ private:
 
 	//操作説明を表示フラグ
 	bool isControlOpen_;
+
+	//背景の空
+	SkyBox* skyBox = nullptr;
+
+#pragma region 背景のステージを回すカメラの定数
+
+	//カメラが見る中心（ステージの中央）
+	static constexpr float CAMERA_LOOK_X = 0.0f;
+	static constexpr float CAMERA_LOOK_Y = 0.0f;
+	static constexpr float CAMERA_LOOK_Z = 0.0f;
+
+	//中心からカメラまでの距離
+	static constexpr float CAMERA_DISTANCE = 2000.0f;
+	//見下ろす角度（度）
+	static constexpr float CAMERA_PITCH_DEG = 20.0f;
+	//1フレームに回る角度（度）
+	static constexpr float CAMERA_ROT_DEG = 0.05f;
+
+#pragma endregion
 
 #pragma region 操作説明の定数
 
@@ -60,8 +81,17 @@ private:
 	// 更新
 	void SubPostUpdate(void)override;
 
+	// 描画（3Dの一番最初）
+	void SubPreDraw(void)override;
+
 	// UI描画
 	void SubUiDraw(void)override;
+
+	// 解放
+	void SubPreRelease(void)override;
+
+	// カメラ生成
+	void CreateCamera(void)override;
 
 #pragma endregion
 

@@ -6,4 +6,4 @@ FriendSpawn,Data/Effect/FriendSpawn.efkefc,Game,10
 GunHit,Data/Effect/Hit.efkefc,Game,10
 Hit,Data/Effect/Hit.efkefc,Game,15
 HitFire,Data/Effect/Hit_Fire.efkefc,Game,30
-SpawnArea,Data/Effect/SpawnArea.efkefc,Game,15
+SpawnArea,Data/Effect/SpawnArea.efkefc,Game,75

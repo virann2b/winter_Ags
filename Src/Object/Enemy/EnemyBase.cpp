@@ -217,6 +217,13 @@ Vector3 EnemyBase::GetDirectionToTarget(void) const
 	return Vector3(dx / len, 0.0f, dz / len);
 }
 
+void EnemyBase::FaceToPos(const Vector3& pos)
+{
+	Vector3 dir = pos - trans.pos;
+	dir.y = 0.0f;
+	if (dir.LengthSq() > 0.000001f) { trans.SetRotation(Quaternion::FromRotationY(atan2f(dir.x, dir.z))); }
+}
+
 void EnemyBase::FaceToTarget(void)
 {
 	const Vector3 dir = GetDirectionToTarget();
@@ -286,6 +293,9 @@ void EnemyBase::SubInit(void)
 	isStunned_ = false;
 	stunFrame = 0.0f;
 
+	//死亡後演出カウンター
+	dieDissolveCounter = 0.0f;
+
 	//死亡終了フラグ
 	isDieEnd_ = false;
 
@@ -313,6 +323,9 @@ void EnemyBase::SubUpdate(void)
 
 	//仲間になって消える演出の更新
 	UpdateRecruitVanish();
+
+	//死亡時の演出更新
+	UpdateDieDissolve();
 
 	//スキル名の表示時間の更新
 	if (skillNameCounter > 0.0f) { skillNameCounter -= TimeScale::Get(); }
@@ -365,6 +378,14 @@ void EnemyBase::UpdateWeakGlow(void)
 {
 	if (weakGlowShader == nullptr) { return; }
 
+	//死亡後に消えていく間は、進み具合をシェーダーに渡す
+	if (dieDissolveCounter > 0.0f)
+	{
+		weakGlowShader->SetGlow(Vector3(), 0.0f);	//弱点の光は消す
+		weakGlowShader->SetDissolve(1.0f - dieDissolveCounter / DIE_DISSOLVE_FRAME);
+		return;
+	}
+
 	//仲間になって消えていく間は白く光らせながら透明にする（出現演出の逆）
 	if (isRecruited_)
 	{
@@ -410,6 +431,48 @@ Vector3 EnemyBase::GetElementGlowColor(ELEMENT element)
 	case ELEMENT::Ice:		return Vector3(0.4f, 0.85f, 1.0f);	//氷
 	default:				return Vector3();				
 	}
+}
+
+void EnemyBase::ForceIdle(void)
+{
+	//攻撃の判定を消す（一閃で止めるときと同じ後始末）
+	OnBreakFinished();
+
+	//その場で止める
+	velocity = Vector3();
+
+	//待機状態へ（攻撃・怯みなどの途中でも抜ける）
+	ChangeState<int>(IDLE_STATE);
+}
+
+void EnemyBase::StartDieDissolve(void)
+{
+	dieDissolveCounter = DIE_DISSOLVE_FRAME;
+
+	//消えている間は当たらない
+	SetJudgeFlg(false);
+
+	//床の判定もなくなるので、重力を切ってその場に止める
+	SetGravityFlg(false);
+	velocity = Vector3();
+
+	//消え始めたら影もなくす
+	SetShadowHide(true);
+}
+
+void EnemyBase::UpdateDieDissolve(void)
+{
+	if (dieDissolveCounter <= 0.0f || isDieEnd_) { return; }
+
+	dieDissolveCounter -= TimeScale::Get();
+
+	//消え切ったら画面から消す
+	if (dieDissolveCounter <= 0.0f)
+	{
+		dieDissolveCounter = 0.0f;
+		DieEnd();
+	}
+
 }
 
 #pragma endregion
@@ -775,7 +838,14 @@ void EnemyBase::FriendAppear(const Vector3& pos, int hp)
 	isRecruited_ = false;
 	isDieEnd_ = false;
 	recruitVanishCounter = 0.0f;
-	if (weakGlowShader) { weakGlowShader->SetAlpha(1.0f); }
+	dieDissolveCounter = 0.0f;
+	SetShadowHide(false);
+
+	if (weakGlowShader) 
+	{
+		weakGlowShader->SetAlpha(1.0f);
+		weakGlowShader->SetDissolve(0.0f);
+	}
 
 	//指定の位置に置く
 	trans.pos = pos;

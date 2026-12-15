@@ -149,8 +149,8 @@ void CharacterBase::BaseRelease(void)
 
 void CharacterBase::BaseDraw(void)
 {
-	//ŠÛ‰e‚Ì•`‰æ
-	DrawShadow();
+	//ŠÛ‰e‚Ì•`‰æi‰B‚µ‚Ä‚¢‚éŠÔ‚Í•`‚©‚È‚¢j
+	if (!isShadowHide_) { DrawShadow(); }
 }
 
 void CharacterBase::DrawShadow(void)

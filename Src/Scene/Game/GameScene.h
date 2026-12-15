@@ -7,6 +7,7 @@ class EnemyManager;
 class EnemyBase;
 class GameCamera;
 class RecruitUI;
+class PlayerOperationUI;
 class SkyBox;
 
 class GameScene : public SceneBase
@@ -56,9 +57,11 @@ private:
 
 #pragma endregion
 
+	//カメラ
 	GameCamera* gameCamera;
 
-
+	//操作方法UI
+	PlayerOperationUI* operationUI = nullptr;
 
 	//ロックオン中の敵の番号
 	int lockedEnemyId;

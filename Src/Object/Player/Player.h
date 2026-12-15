@@ -376,12 +376,12 @@ private:
 	static constexpr float FINISH_RETURN_MAX_FRAME = 90.0f;		//最大で待つフレーム数（保険）
 
 	//一閃：移動中のカメラ
-	static constexpr float FINISH_PASS_CAM_BACK = 350.0f;		//プレイヤーから後方への距離
-	static constexpr float FINISH_PASS_CAM_SIDE = 200.0f;		//横へのずらし（プレイヤーが画面右に来る向き）
-	static constexpr float FINISH_PASS_CAM_HEIGHT = 150.0f;		//高さ
-	static constexpr float FINISH_PASS_LOOK_RATE = 0.6f;		//プレイヤー→敵のどのあたりを見るか
-	static constexpr float FINISH_PASS_LOOK_HEIGHT = 100.0f;	//見る高さ
-	static constexpr float FINISH_PASS_CAM_FOV = 60.0f;			//視野角（度）
+	static constexpr float FINISH_PASS_CAM_BACK = 550.0f;		//プレイヤーから後方への距離
+	static constexpr float FINISH_PASS_CAM_SIDE = 260.0f;		//横へのずらし（プレイヤーが画面右に来る向き）
+	static constexpr float FINISH_PASS_CAM_HEIGHT = 90.0f;		//高さ
+	static constexpr float FINISH_PASS_LOOK_RATE = 0.8f;		//プレイヤー→敵のどのあたりを見るか
+	static constexpr float FINISH_PASS_LOOK_HEIGHT = 180.0f;	//見る高さ
+	static constexpr float FINISH_PASS_CAM_FOV = 65.0f;			//視野角（度）
 
 	//一閃：演出を行う場所（ステージの中心）
 	static constexpr float FINISH_ARENA_X = 0.0f;
@@ -415,6 +415,12 @@ private:
 	static constexpr float RECRUIT_CAM_LOOK_RATE = 0.6f;	//プレイヤー→敵のどのあたりを見るか
 	static constexpr float RECRUIT_CAM_LOOK_HEIGHT = 100.0f;//見る高さ
 	static constexpr float RECRUIT_CAM_FOV = 60.0f;			//視野角（度）
+
+	//説得：会話中のカメラ（敵の正面から敵だけを映す）
+	static constexpr float RECRUIT_TALK_CAM_DIST_RATE = 2.0f;	//敵の大きさ（丸影の大きさ）×この倍率だけ離れる
+	static constexpr float RECRUIT_TALK_CAM_HEIGHT = 150.0f;	//敵の足元からのカメラの高さ
+	static constexpr float RECRUIT_TALK_LOOK_HEIGHT = 0.0f;		//敵の足元からの見る高さ（大きくすると敵が下に下がる）
+	static constexpr float RECRUIT_TALK_CAM_FOV = 45.0f;		//視野角（度）
 
 #pragma endregion
 
@@ -582,6 +588,8 @@ private:
 	void RecruitMashUpdate(void);
 	//会話の更新
 	void RecruitTalkUpdate(void);
+	//会話の開始（敵だけを正面から映す）
+	void RecruitTalkStart(void);
 	//説得成功
 	void RecruitSuccess(void);
 	//説得失敗

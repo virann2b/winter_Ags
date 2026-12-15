@@ -15,6 +15,11 @@
 
 #include "../SceneManager.h"
 
+#include "../../Manager/Camera/DisplayAuto/DisplayAutoCamera.h"
+
+#include "../../Object/Stage/Stage.h"
+#include "../../Object/Stage/SkyBox.h"
+
 namespace
 {
 	//操作説明の1行（操作・キーボードとマウス・コントローラー）
@@ -53,8 +58,25 @@ void TitleScene::SubPostLoad(void)
 	Snd::GetIns().ChangeScene("Title");
 	Snd::GetIns().AddScene("All");
 
+	//背景の空
+	skyBox = new SkyBox();
+	skyBox->Load();
+
+	//背景のステージ
+	AddActor(new Stage);
 
 	AddActor(new UIManager);
+}
+
+void TitleScene::CreateCamera(void)
+{
+	//ステージの中心を見ながら、横にゆっくり回り続けるカメラ
+	camera = new DisplayAutoCamera(
+		Vector3(CAMERA_LOOK_X, CAMERA_LOOK_X, CAMERA_LOOK_X),
+		Vector3::Zonly(-CAMERA_DISTANCE),
+		Deg2Rad(CAMERA_ROT_DEG),
+		Vector3(Deg2Rad(CAMERA_PITCH_DEG), 0.0f, 0.0f)
+	);
 }
 
 void TitleScene::SubPostInit(void)
@@ -70,6 +92,9 @@ void TitleScene::SubPostInit(void)
 
 void TitleScene::SubPostUpdate(void)
 {
+	//空の雲を流す
+	if (skyBox) { skyBox->Update(); }
+
 	Input& input = Input::GetIns();
 
 	//操作説明を表示中は、決定かEscで閉じるだけ
@@ -134,6 +159,23 @@ void TitleScene::SubPostUpdate(void)
 		App::GetIns().GameEnd();
 		break;
 	}
+	}
+}
+
+void TitleScene::SubPreDraw(void)
+{
+	//空は一番最初に描く
+	if (skyBox) { skyBox->Draw(); }
+}
+
+void TitleScene::SubPreRelease(void)
+{
+	//スカイボックスの解放
+	if (skyBox)
+	{
+		skyBox->Release();
+		delete skyBox;
+		skyBox = nullptr;
 	}
 }
 
