@@ -60,6 +60,33 @@ void EnemyStatusUI::DrawEnemy(const EnemyBase& enemy) const
 	const float rate = GetRate((float)status.hp, (float)status.maxHp);
 	DrawBox(left, top, left + (int)(BAR_WIDTH * rate), top + BAR_HEIGHT, HP_COLOR, true);
 
+	//シールド（持っている敵だけ・HPバーの左）
+	if (enemy.HasShield())
+	{
+		const int iconX = left - SHIELD_ICON_SPACE - SHIELD_ICON_SIZE / 2;
+		const int iconY = (int)screen.y;
+		const double scale = SHIELD_ICON_SIZE / SHIELD_IMAGE_SIZE;
+
+		//ブレイク中は暗くして、復活までの進み具合をゲージで出す
+		const bool isActive_ = enemy.IsShieldActive();
+		const float shieldRate = isActive_ ? enemy.GetShieldRate() : enemy.GetShieldRegenRate();
+		if (!isActive_) { SetDrawBright(SHIELD_BREAK_BRIGHT, SHIELD_BREAK_BRIGHT, SHIELD_BREAK_BRIGHT); }
+
+		//縮小しても粗くならないように、周りの色を混ぜて描く
+		SetDrawMode(DX_DRAWMODE_BILINEAR);
+
+		//土台（空のゲージとアイコン）
+		DrawRotaGraph(iconX, iconY, scale, 0.0, Img::GetIns().GetImage("ShieldBreak_Base").handle, true);
+		//残っている分だけ金色のリング（右側＝12時のすぐ右から減っていく）
+		//終わりを100%に固定して、始まりを (100 - 残り) にずらす
+		DrawCircleGauge(iconX, iconY, 100.0, Img::GetIns().GetImage("ShieldBreak_Sub").handle, (1.0 - shieldRate) * 100.0, scale);
+
+		//元に戻す（ほかの描画に影響しないように）
+		SetDrawMode(DX_DRAWMODE_NEAREST);
+
+		SetDrawBright(255, 255, 255);
+	}
+
 	//スキル名（スキルを使った時だけ・HPバーの上）
 	DrawSkillName(enemy, (int)screen.x, top - SKILL_NAME_SPACE);
 	

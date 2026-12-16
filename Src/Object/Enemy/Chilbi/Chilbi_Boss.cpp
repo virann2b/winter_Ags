@@ -253,6 +253,9 @@ void Chilbi_Boss::EnemyInit(void)
 	//初期状態
 	ChangeState(STATE::Idle);
 
+	//ボスはシールドを持つ
+	SetupShield(BOSS_SHIELD_MAX);
+
 }
 
 void Chilbi_Boss::EnemyUpdate(void)

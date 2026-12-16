@@ -64,6 +64,12 @@ private:
 	static constexpr unsigned int SKILL_NAME_FRIEND_COLOR = 0x80e0ff;	// お友達
 	static constexpr unsigned int SKILL_NAME_BACK_COLOR = 0x101018;
 
+	// シールドのアイコン（HPバーの左）
+	static constexpr int SHIELD_ICON_SIZE = 40;		// 表示サイズ
+	static constexpr int SHIELD_ICON_SPACE = 6;		// HPバーとの隙間
+	static constexpr int SHIELD_BREAK_BRIGHT = 100;	// ブレイク中の暗さ（0～255）
+	static constexpr float SHIELD_IMAGE_SIZE = 80.0f;	// 元画像の大きさ
+
 
 #pragma endregion
 

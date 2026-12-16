@@ -123,6 +123,15 @@ public:
 	//指定した位置のほうを向く（水平のみ）
 	void FaceToPos(const Vector3& pos);
 
+	//シールドを持つ敵か
+	bool HasShield(void) const { return shieldMax > 0.0f; }
+	//シールドが残っているか（ダメージ軽減・弱点無効）
+	bool IsShieldActive(void) const { return shield > 0.0f; }
+	//シールドの残り（0～1）
+	float GetShieldRate(void) const { return HasShield() ? shield / shieldMax : 0.0f; }
+	//ブレイク後の復活までの進み具合（0～1）
+	float GetShieldRegenRate(void) const { return 1.0f - shieldRegenCounter / SHIELD_REGEN_FRAME; }
+
 	//お友達の召喚演出中は止める（true）・再開する（false）（一閃の停止とは別に持つ）
 	void SetSummonHold(bool isHold) { isSummonHold_ = isHold; if (isHold) { velocity = Vector3(); } }
 
@@ -276,6 +285,13 @@ protected:
 	//待機状態の番号（各敵の STATE::Idle は0にそろえている）
 	static constexpr int IDLE_STATE = 0;
 
+	//シールドがある間のダメージ倍率
+	static constexpr float SHIELD_DAMAGE_RATE = 0.3f;
+	//弱点属性でシールドを削ったときの倍率
+	static constexpr float SHIELD_WEAK_RATE = 2.0f;
+	//シールドがブレイクしてから復活するまでのフレーム
+	static constexpr float SHIELD_REGEN_FRAME = 800.0f;
+
 #pragma endregion
 
 #pragma region 変数
@@ -321,6 +337,11 @@ protected:
 
 	//死亡後演出カウンター
 	float dieDissolveCounter = 0.0f;
+
+	//シールド
+	float shieldMax = 0.0f;				//最大値（0ならシールドなし）
+	float shield = 0.0f;				//残り
+	float shieldRegenCounter = 0.0f;	//復活までの残りフレーム
 
 
 #pragma endregion
@@ -381,6 +402,11 @@ protected:
 	//死亡アニメーション後、少しずつ消える演出を始める
 	void StartDieDissolve(void);
 	void UpdateDieDissolve(void);
+
+	//シールドを削る（0になったらブレイク）
+	void ReduceShield(float value);
+	//ブレイク後のシールドの復活
+	void UpdateShield(void);
 
 #pragma endregion
 
@@ -446,6 +472,9 @@ protected:
 
 	// 出現演出中か
 	bool IsSpawning(void) const { return spawnCounter > 0.0f; }
+
+	//シールドを持たせる（ボスのEnemyInitで呼ぶ）
+	void SetupShield(float max) { shieldMax = max; shield = max; shieldRegenCounter = 0.0f; }
 
 
 #pragma endregion

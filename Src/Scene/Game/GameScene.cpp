@@ -328,6 +328,9 @@ void GameScene::SubPostUpdate(void)
 	if (gameCamera && gameCamera->GetMode() != GameCamera::Mode::Remote &&
 		Input::GetIns().GetInfo(KEY_TYPE::PlayerNextLockOn).down)
 	{
+		//ƒƒbƒNƒIƒ“SE
+		Snd::GetIns().Play("LockOn");
+
 		Player* player = ActorSerch<Player>(actors);
 
 		if (player && enemyManager)

@@ -1,3 +1,4 @@
+ShieldBreak_Sub,Data/Image/Character/Enemy/ShieldBreak_Sub.png,All,Single,1,1
 Title,Data/Image/Scene/Title/Title.png,Title,Single,1,1
 Title_End,Data/Image/Scene/Title/Title_GameEnd.png,Title,Single,1,1
 Title_Frame_Off,Data/Image/Scene/Title/Title_Frame_Off.png,Title,Single,1,1
@@ -26,6 +27,7 @@ Operation_SP,Data/Image/Character/Player/Operation_SP.png,Game,Single,1,1
 Player_ItemOperation,Data/Image/Character/Player/Item_Operation.png,Game,Single,1,1
 Recruit,Data/Image/Character/Skill/Recruit.png,Game,Single,1,1
 Shadow,Data/Image/Character/Shadow.png,Game,Single,1,1
+ShieldBreak_Base,Data/Image/Character/Enemy/ShieldBreak_Base.png,Game,Single,1,1
 Weak,Data/Image/Character/Enemy/Weak.png,Game,Single,1,1
 WeakElementFrame,Data/Image/Character/Enemy/Weak_Element_Frame.png,Game,Single,1,1
 WeakFill,Data/Image/Character/Enemy/Weak_Fill.png,Game,Single,1,1

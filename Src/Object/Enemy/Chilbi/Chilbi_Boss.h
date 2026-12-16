@@ -135,6 +135,9 @@ private:
 	//チルビーの重さ
 	static constexpr int CHILIBI_WEIGHT = 100;
 
+	//シールドの最大値
+	static constexpr float BOSS_SHIELD_MAX = 100.0f;
+
 	//BOSSチルビーの高さ
 	static constexpr int DRAW_HEIGHT = 100;
 

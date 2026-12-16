@@ -59,8 +59,17 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	hitEvent.hitPos = (result.point != 0.0f) ? result.point : GetHitEffectPos(other.GetPos());
 	hitEvent.isWeakHit_ = isWeakStun_;
 
-	//ダメージ処理
-	TakeDamage(WeakDamage(param.damage));
+	//シールドがあるか（今回の攻撃を受ける前の状態で見る）
+	const bool isShield_ = IsShieldActive();
+
+	//ダメージ処理（シールドがある間は軽減して、シールドを削る）
+	int damage = WeakDamage(param.damage);
+	if (isShield_)
+	{
+		damage = (int)std::round(damage * SHIELD_DAMAGE_RATE);
+		ReduceShield(param.damage * (IsWeak(param.element) ? SHIELD_WEAK_RATE : 1.0f));
+	}
+	TakeDamage(damage);
 
 	//無敵判定開始
 	StartInvincible();
@@ -91,8 +100,8 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 		const bool isStagger = 
 			(breakCounter <= 0.0f) && ReduceStagger(param.stagger);
 
-		//弱点を突かれたら弱点硬直
-		if (IsWeak(lastHitElement))
+		//弱点を突かれたら弱点硬直（シールドがある間は効かない）
+		if (!isShield_ && IsWeak(lastHitElement))
 		{
 			WeakStun();
 
@@ -346,6 +355,9 @@ void EnemyBase::SubUpdate(void)
 		UpdateSkillCast();
 
 		EnemyUpdate();
+
+		//ブレイク後のシールドの復活
+		UpdateShield();
 	}
 
 	//反動更新
@@ -430,6 +442,32 @@ Vector3 EnemyBase::GetElementGlowColor(ELEMENT element)
 	case ELEMENT::Thunder:	return Vector3(1.0f, 0.9f, 0.1f);	//雷
 	case ELEMENT::Ice:		return Vector3(0.4f, 0.85f, 1.0f);	//氷
 	default:				return Vector3();				
+	}
+}
+
+void EnemyBase::ReduceShield(float value)
+{
+	if (!IsShieldActive()) { return; }
+
+	shield -= value;
+	if (shield > 0.0f) { return; }
+
+	//シールドブレイク：ひるんで、しばらくしたら復活
+	shield = 0.0f;
+	shieldRegenCounter = SHIELD_REGEN_FRAME;
+	if (!IsDead()) { BreakStance(); }
+}
+
+void EnemyBase::UpdateShield(void)
+{
+	if (!HasShield() || IsShieldActive()) { return; }
+
+	shieldRegenCounter -= TimeScale::Get();
+	if (shieldRegenCounter <= 0.0f)
+	{
+		//満タンで復活
+		shieldRegenCounter = 0.0f;
+		shield = shieldMax;
 	}
 }
 
