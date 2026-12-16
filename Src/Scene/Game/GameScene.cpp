@@ -1,5 +1,7 @@
 #include "GameScene.h"
 
+#include <cstring>
+
 #include "../../Utility/Utility.h"
 
 #include "../../Application/Application.h"
@@ -12,6 +14,8 @@
 #include "../../Manager/Hit/HitObservers.h"
 
 #include "../../Manager/Camera/Game/GameCamera.h"
+#include "../../Manager/Camera/CurrentCamera.h"
+#include "../../Manager/Camera/CameraEvent/FixedCameraEvent/FixedCameraEvent.h"
 
 #include "../SceneManager.h"
 
@@ -103,6 +107,10 @@ void GameScene::SubPostInit(void)
 	isClearSlow = false;
 	lockedEnemyId = EnemyBase::INVALID_ID;
 	blackoutCounter = 0;
+	clearStep = CLEAR_STEP::None;
+	clearCounter = 0;
+	flashCounter = 0;
+	isClearInputReleased_ = false;
 
 	// 前のシーンのスローが残っていても通常速度から始める
 	TimeScale::GetIns().ChangeDefaultTimeScale();
@@ -133,6 +141,13 @@ void GameScene::SubPostInit(void)
 
 		// カメラ切り替え時の暗転を開始する関数をプレイヤーに渡す
 		player->SetBlackout([this]() { blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME; });
+
+		// 線がステージに当たるか調べる関数をプレイヤーに渡す（会話のカメラが壁の裏に入らないようにする）
+		if (Stage* stage = ActorSerch<Stage>(actors))
+		{
+			player->SetStageLineCheck([stage](const Vector3& start, const Vector3& end, Vector3& hitPos)
+				{ return stage->IsLineHit(start, end, hitPos); });
+		}
 
 		// 開始時に敵の出現が見えるよう、プレイヤーとカメラを敵の方向へ向ける
 		FaceToEnemies(player, enemyManager);
@@ -208,14 +223,26 @@ void GameScene::SubPostInit(void)
 
 void GameScene::SubPostUpdate(void)
 {
-	//ゲームに戻ってきたら操作UIを表示する
-	if (operationUI) { operationUI->SetIsDraw(true); }
+	//ゲームに戻ってきたら操作UIを表示する（戦闘終了の演出中は隠す）
+	if (operationUI) { operationUI->SetIsDraw(clearStep == CLEAR_STEP::None); }
 
 	// 空の雲を流す
 	if (skyBox) { skyBox->Update(); }
 
 	// 暗転を進める（スロー・ヒットストップに関係なく実フレームで進める）
 	if (blackoutCounter > 0) { --blackoutCounter; }
+
+	// 白いフラッシュを進める
+	if (flashCounter > 0) { --flashCounter; }
+
+	// ===== 【仮】デバッグ用：0キーで強制ゲームクリア（消すときはこのブロックごと削除） =====
+	if (CheckHitKey(KEY_INPUT_0) && !isChanging)
+	{
+		isChanging = true;
+		SceneManager::GetIns().ChangeSceneFade(SCENE_ID::GameClear);
+		return;
+	}
+	// ===== 【仮】ここまで =====
 
 
 	// お友達の召喚演出中は、召喚したお友達以外（プレイヤー・敵）を止める
@@ -269,23 +296,10 @@ void GameScene::SubPostUpdate(void)
 	}
 
 
-	//全ての絶滅判定
-	if (enemyManager->IsAllDead())
+	//全ての絶滅判定（戦闘終了の演出：スロー → 敵が消え切る → 納刀 → クリアへ）
+	if (enemyManager->IsAllDead() && !isChanging)
 	{
-		// 最後の敵を倒した瞬間にスローにする
-		if(!isClearSlow)
-		{
-			isClearSlow = true;
-			TimeScale::GetIns().ChangeTimeScale(CLEAR_SLOW_SCALE, CLEAR_SLOW_CHANGE_TIME);
-		}
-
-		// 死亡アニメーションが終わって敵が消えたら、元の速さに戻してクリアへ
-		if (enemyManager->IsAllDieAnimEnd() && !isChanging)
-		{
-			isChanging = true;
-			TimeScale::GetIns().ChangeDefaultTimeScale();
-			SceneManager::GetIns().ChangeSceneFade(SCENE_ID::GameClear);
-		}
+		UpdateClear(enemyManager, player);
 	}
 
 	//プレイヤーが死亡した場合
@@ -354,6 +368,94 @@ void GameScene::SubPostUpdate(void)
 	}
 }
 
+void GameScene::UpdateClear(EnemyManager* enemyManager, Player* player)
+{
+	switch (clearStep)
+	{
+	case CLEAR_STEP::None:
+		// 最後の敵を倒した瞬間：スローにする
+		isClearSlow = true;
+		TimeScale::GetIns().ChangeTimeScale(CLEAR_SLOW_SCALE, CLEAR_SLOW_CHANGE_TIME);
+		clearCounter = 0;
+		clearStep = CLEAR_STEP::Slow;
+		break;
+
+	case CLEAR_STEP::Slow:
+		// スローを少し見せたら元の速さに戻す（敵の死亡演出は普通の速さで進める）
+		if (++clearCounter < CLEAR_SLOW_WAIT_FRAME) { break; }
+		TimeScale::GetIns().ChangeDefaultTimeScale();
+		clearStep = CLEAR_STEP::WaitDie;
+		break;
+
+	case CLEAR_STEP::WaitDie:
+		// 敵が全員消え切ったら（一閃・説得の演出中は終わるまで待つ）、納刀を始める
+		if (!enemyManager->IsAllDieAnimEnd() || !player->IsVictoryReady()) { break; }
+
+		// HPなどのUIをまとめて隠す（演出だけを見せる）
+		if (UIManager* uiManager = ActorSerch<UIManager>(actors)) { uiManager->SetVisible(false); }
+
+		// カメラを正面に切り替え（暗転で隠す）、納刀を始める
+		StartClearCamera(player);
+		player->StartVictory();
+		blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME;
+		clearStep = CLEAR_STEP::Sheathe;
+		break;
+
+	case CLEAR_STEP::Sheathe:
+		// 鞘に収まった瞬間：音と白いフラッシュ
+		if (!player->IsVictorySheathed()) { break; }
+		Snd::GetIns().Play("Special_Flash");
+		flashCounter = CLEAR_FLASH_FRAME;
+		clearCounter = 0;
+		isClearInputReleased_ = false;
+		clearStep = CLEAR_STEP::Sheathed;
+		break;
+
+	case CLEAR_STEP::Sheathed:
+	{
+		// 少しの間は入力を受け付けない
+		if (++clearCounter < CLEAR_INPUT_WAIT_FRAME) { break; }
+
+		// 何か押されているか（キーボード・パッド・マウス）
+		const bool isAnyInput_ = CheckHitKeyAll(DX_CHECKINPUT_ALL) != 0;
+
+		// いったん全部離されるのを待つ（押しっぱなしで飛ばさないように）
+		if (!isAnyInput_) { isClearInputReleased_ = true; break; }
+		if (!isClearInputReleased_) { break; }
+
+		// 押されたらクリア画面へ
+		isChanging = true;
+		clearStep = CLEAR_STEP::End;
+		SceneManager::GetIns().ChangeSceneFade(SCENE_ID::GameClear);
+		break;
+	}
+
+	default:
+		break;
+	}
+}
+
+void GameScene::StartClearCamera(Player* player)
+{
+	const Vector3& pos = player->GetTrans().pos;
+
+	// プレイヤーの正面の向き（水平）
+	Vector3 front = player->GetTrans().rotation.Rotate(Vector3(0.0f, 0.0f, 1.0f));
+	front.y = 0.0f;
+	if (front.LengthSq() <= 0.000001f) { front = Vector3(0.0f, 0.0f, 1.0f); }
+	front.Normalize();
+	const Vector3 right(front.z, 0.0f, -front.x);
+
+	// 正面の少し横から、プレイヤーを映す
+	const Vector3 camPos = pos
+		+ front * CLEAR_CAM_FRONT
+		+ right * CLEAR_CAM_SIDE
+		+ Vector3::Yonly(CLEAR_CAM_HEIGHT);
+	const Vector3 lookPos = pos + Vector3::Yonly(CLEAR_LOOK_HEIGHT);
+
+	CurrentCamera::Get().StartEvent(new FixedCameraEvent(camPos, lookPos, Deg2Rad(CLEAR_CAM_FOV)));
+}
+
 void GameScene::SubPreDraw(void)
 {
 	// 空は一番最初に描く（深度は最奥なので他の物がすべて手前に来る）
@@ -369,6 +471,40 @@ void GameScene::SubUiDraw(void)
 
 	// 説得のUI
 	if (recruitUI) { recruitUI->Draw(); }
+
+	// 戦闘終了の演出：上下の黒い帯
+	if (clearStep == CLEAR_STEP::Sheathe || clearStep == CLEAR_STEP::Sheathed || clearStep == CLEAR_STEP::End)
+	{
+		DrawBox(0, 0, App::SCREEN_SIZE_X, CLEAR_LETTERBOX_HEIGHT, 0x000000, true);
+		DrawBox(0, App::SCREEN_SIZE_Y - CLEAR_LETTERBOX_HEIGHT, App::SCREEN_SIZE_X, App::SCREEN_SIZE_Y, 0x000000, true);
+	}
+
+	// 鞘に収まったら「討伐完了」
+	if (clearStep == CLEAR_STEP::Sheathed || clearStep == CLEAR_STEP::End)
+	{
+		const int font = Font::GetIns().GetFont(FontKinds::Comand72);
+		const char* text = "討 伐 完 了";
+		const int width = GetDrawStringWidthToHandle(text, (int)strlen(text), font);
+		DrawStringToHandle(App::SCREEN_SIZE_X / 2 - width / 2, App::SCREEN_SIZE_Y_HALF - CLEAR_LETTERBOX_HEIGHT - 80, text, 0xffffff, font);
+	}
+
+	// 入力を受け付けたら「ボタンを押して次へ」を点滅
+	if (clearStep == CLEAR_STEP::Sheathed && clearCounter >= CLEAR_INPUT_WAIT_FRAME )
+	{
+		const int smallFont = Font::GetIns().GetFont(FontKinds::Comand24);
+		const char* prompt = "ボタンを押して次へ";
+		const int promptWidth = GetDrawStringWidthToHandle(prompt, (int)strlen(prompt), smallFont);
+		DrawStringToHandle(App::SCREEN_SIZE_X / 2 - promptWidth / 2,
+			App::SCREEN_SIZE_Y - CLEAR_LETTERBOX_HEIGHT + 24, prompt, 0xcccccc, smallFont);
+	}
+
+	// 鞘に収まった瞬間の白いフラッシュ
+	if (flashCounter > 0)
+	{
+		SetDrawBlendMode(DX_BLENDMODE_ALPHA, 255 * flashCounter / CLEAR_FLASH_FRAME);
+		DrawBox(0, 0, App::SCREEN_SIZE_X, App::SCREEN_SIZE_Y, 0xffffff, true);
+		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+	}
 
 	// カメラ切り替え時の暗転
 	if (blackoutCounter > 0)

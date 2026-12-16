@@ -3,6 +3,7 @@
 #include "../../Manager/Hit/HitNotifier.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "../../Utility/Utility.h"
 
@@ -1383,15 +1384,88 @@ void Player::RecruitTalkStart(void)
 	const Vector3 footPos = enemy->GetTrans().pos + Vector3::Yonly(enemy->GetShadowFootY());
 
 	//カメラ：敵の正面から、足元が画面の真ん中に来るように映す（体は枠より上に出る）
-	const Vector3 camPos = footPos
-		+ toPlayer * dist
-		+ Vector3::Yonly(RECRUIT_TALK_CAM_HEIGHT);
+	//敵とカメラの間が壁でふさがっていたら、角度をずらして見える位置を探す
+	const Vector3 camPos = FindTalkCameraPos(enemy->GetTrans().pos, footPos, toPlayer, dist);
 	const Vector3 lookPos = footPos + Vector3::Yonly(RECRUIT_TALK_LOOK_HEIGHT);
 
 	CurrentCamera::Get().StartEvent(new FixedCameraEvent(camPos, lookPos, Deg2Rad(RECRUIT_TALK_CAM_FOV)));
 
 	//カメラの切り替えを暗転で隠す（一閃と同じ）
 	if (startBlackout) { startBlackout(); }
+}
+
+bool Player::IsVictoryReady(void) const
+{
+	//一閃・説得の演出中は、それが終わるまで待つ
+	return !IsDead()
+		&& GetState() != (int)STATE::BreakFinish
+		&& recruitStep == RECRUIT_STEP::None;
+}
+
+void Player::StartVictory(void)
+{
+	if (isVictory_) { return; }
+
+	//攻撃などの途中でも待機に戻してから止める
+	ChangeState(STATE::Idle);
+	isVictory_ = true;
+	velocity = Vector3();
+
+	//納刀（ループしない）
+	AnimePlay(ANIME_TYPE::Attack_Special_1, 0);
+}
+
+bool Player::IsVictorySheathed(void) const
+{
+	return isVictory_
+		&& GetAnimePlayType() == (int)ANIME_TYPE::Attack_Special_1
+		&& IsAnimeEnd();
+}
+
+Vector3 Player::FindTalkCameraPos(const Vector3& checkFrom, const Vector3& footPos, const Vector3& front, float dist) const
+{
+	const Vector3 up = Vector3::Yonly(RECRUIT_TALK_CAM_HEIGHT);
+
+	//正面に置いたときの位置
+	const Vector3 frontPos = footPos + front * dist + up;
+
+	//壁を調べられないときは正面
+	if (!checkStageLine) { return frontPos; }
+
+	//どこもふさがっていたときに使う位置（一番遠くまで見通せた向きの、壁の手前）
+	Vector3 bestPos = frontPos;
+	float bestLen = -1.0f;
+
+	for (int i = 0; i < RECRUIT_TALK_CAM_TRY_MAX; i++)
+	{
+		//正面 → 右30度 → 左30度 → 右60度 → 左60度 … の順に試す
+		const int step = (i + 1) / 2;
+		const float sign = (i % 2 == 1) ? 1.0f : -1.0f;
+		const float rad = Deg2Rad(sign * step * RECRUIT_TALK_CAM_TRY_DEG);
+
+		//正面の向きをY軸まわりに回す
+		const Vector3 dir(
+			front.x * cosf(rad) + front.z * sinf(rad),
+			0.0f,
+			-front.x * sinf(rad) + front.z * cosf(rad));
+		const Vector3 candidate = footPos + dir * dist + up;
+
+		//敵の体の中心からカメラまで見通せれば、そこに決定
+		Vector3 hitPos;
+		if (!checkStageLine(checkFrom, candidate, hitPos)) { return candidate; }
+
+		//ふさがっている：どこまで見通せたかを覚えておく
+		const float len = (hitPos - checkFrom).Length();
+		if (len > bestLen)
+		{
+			bestLen = len;
+			const float safeLen = (std::max)(len - RECRUIT_TALK_CAM_WALL_MARGIN, 0.0f);
+			bestPos = checkFrom + (candidate - checkFrom).Normalized() * safeLen;
+		}
+	}
+
+	//どの向きもふさがっていた：一番見通せた向きで、壁の手前に置く
+	return bestPos;
 }
 
 void Player::RecruitTalkUpdate(void)
@@ -1449,7 +1523,8 @@ void Player::RecruitTalkUpdate(void)
 
 void Player::RecruitSuccess(void)
 {
-	//敵は光って消える（倒した扱い）
+	//敵は
+	// って消える（倒した扱い）
 	if (EnemyBase* enemy = findEnemy ? findEnemy(recruitEnemyId) : nullptr)
 	{
 		enemy->RecruitSuccess();

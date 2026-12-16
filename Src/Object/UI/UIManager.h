@@ -22,6 +22,9 @@ public:
 	/// <returns>登録したUI</returns>
 	UIBase* AddUI(UIBase* ui);
 
+	// UIをまとめて表示・非表示にする（戦闘終了の演出中など）
+	void SetVisible(bool isVisible) { SetIsDraw(isVisible); }
+
 private:
 
 	// 更新

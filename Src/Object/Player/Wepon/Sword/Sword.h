@@ -80,10 +80,15 @@ private:
 	//生成位置の相対座標
 	const Vector3 CREATE_LOCAL_POS = Vector3(0.0f, 400.0f, 0.0f);
 
-	//ガード時の回転補正（手のローカル軸基準・度）
+	//ガード時の回転補正
 	const Vector3 GUARD_ROT_OFFSET_DEG = Vector3(-20.0f, -80.0f, -30.0f);
-	//ガード時の位置補正（手のローカル軸基準）
+	//ガード時の位置補正
 	const Vector3 GUARD_POS_OFFSET = Vector3(0.0f, 0.0f, 0.0f);
+
+	//腰に差したときの位置
+	const Vector3 WAIST_POS_OFFSET = Vector3(-25.0f, 10.0f, 0.0f);
+	//腰に差したときの向き
+	const Vector3 WAIST_ROT_OFFSET_DEG = Vector3(0.0f, 100.0f, -10.0f);
 
 	// Wait状態の待ち時間
 	const unsigned short WAIT_TIME = 60;

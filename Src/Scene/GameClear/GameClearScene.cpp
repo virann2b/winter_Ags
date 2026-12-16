@@ -32,5 +32,10 @@ void GameClearScene::SubPostUpdate(void)
 
 void GameClearScene::SubUiDraw(void)
 {
+	const int font = Font::GetIns().GetFont(FontKinds::Comand72);
+
+	//見出し
+	DrawStringToHandle(App::SCREEN_SIZE_X_HALF/2, App::SCREEN_SIZE_Y_HALF, "ー　ゲームクリア　ー", COLOR_TEXT, font);
+
 	DrawStringToHandle(0, 0, "ゲームクリアってやつ", 0xffffff, Font::GetIns().GetFont(FontKinds::Gokusyou32));
 }

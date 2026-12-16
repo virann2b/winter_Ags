@@ -160,20 +160,15 @@ void Sword::SwordUpdate(void)
 
 	case Sword::SWORD_POSITION::Back: {
 
-		//剣のずれの大きさ
-		static float workCounter = 0.0f;
-		workCounter += 0.5f;
+		//左腰に差す（プレイヤーの向きに合わせて、そのまま付いていく）
+		trans.pos = playerTrans.pos + playerTrans.rotation.Rotate(WAIST_POS_OFFSET);
 
-		//最終座標位置
-		Vector3 goalPos = playerTrans.pos + playerTrans.rotation.Rotate(Vector3(-10, 60, -30));
-
-		//剣の移動・揺れ
-		trans.pos = trans.pos * 0.5f + goalPos * 0.5f;
-		trans.pos.y += sinf(workCounter / 8.0f) * 1.0f;
-
-		trans.rotation = Quaternion::FromRotationZ(Deg2Rad(-90.0f));
-		trans.AddAngleXDeg(5.0f);
-		trans.AddAngleYDeg(workCounter);
+		//向き：腰に差した横向き（補正 → プレイヤーの回転 の順に合成）
+		const Quaternion offsetRot = Quaternion::FromEulerXZY(Vector3(
+			Deg2Rad(WAIST_ROT_OFFSET_DEG.x),
+			Deg2Rad(WAIST_ROT_OFFSET_DEG.y),
+			Deg2Rad(WAIST_ROT_OFFSET_DEG.z)));
+		trans.rotation = Quaternion::FromMatrix(MMult(offsetRot.ToMatrix(), playerTrans.rotation.ToMatrix()));
 
 		break;
 	}

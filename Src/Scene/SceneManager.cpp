@@ -604,6 +604,7 @@ void SceneManager::Init3D(void)
 
 	SetUseLighting(true);
 	SetUseSpecular(false);
+	//ŠÂ‹«Œõ
 	SetGlobalAmbientLight(GetColorF(0.38f, 0.38f, 0.38f, 1.0f));
 
 #pragma endregion

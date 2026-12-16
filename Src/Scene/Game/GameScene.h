@@ -55,6 +55,18 @@ private:
 
 	static constexpr int FRIEND_WEIGHT = 50;
 
+	// 戦闘終了の演出（納刀）
+	static constexpr int   CLEAR_SLOW_WAIT_FRAME = 45;	// 最後の敵を倒してからスローを見せる長さ（実フレーム）
+	static constexpr float CLEAR_CAM_FRONT = 320.0f;	// プレイヤーの正面への距離
+	static constexpr float CLEAR_CAM_SIDE = 80.0f;		// 横へのずらし
+	static constexpr float CLEAR_CAM_HEIGHT = 110.0f;	// カメラの高さ
+	static constexpr float CLEAR_LOOK_HEIGHT = 80.0f;	// プレイヤーのどの高さを見るか
+	static constexpr float CLEAR_CAM_FOV = 45.0f;		// 視野角（度）
+	static constexpr int   CLEAR_FLASH_FRAME = 20;		// 鞘に収まった瞬間の白いフラッシュ
+	static constexpr int   CLEAR_INPUT_WAIT_FRAME = 30;	// 鞘に収まってから入力を受け付けるまで
+	static constexpr int   CLEAR_PROMPT_BLINK = 40;		// 「ボタンを押して次へ」の点滅の周期（フレーム）
+	static constexpr int   CLEAR_LETTERBOX_HEIGHT = 80;	// 上下の黒い帯の高さ
+
 #pragma endregion
 
 	//カメラ
@@ -84,6 +96,24 @@ private:
 	// 暗転の残りフレーム（0で暗転なし）
 	int blackoutCounter;
 
+	// 戦闘終了の演出の段階
+	enum class CLEAR_STEP
+	{
+		None,		// 戦闘中
+		Slow,		// 最後の敵を倒してスロー
+		WaitDie,	// 敵が倒れて消え切るのを待つ
+		Sheathe,	// 納刀中
+		Sheathed,	// 鞘に収まった（「討伐完了」を見せる）
+		End,		// クリア画面へ移った
+	};
+	CLEAR_STEP clearStep = CLEAR_STEP::None;
+	// 段階ごとの経過フレーム
+	int clearCounter = 0;
+	// 白いフラッシュの残りフレーム
+	int flashCounter = 0;
+	// 戦闘終了の演出で、いったんすべての入力が離されたか（押しっぱなしで飛ばさないように）
+	bool isClearInputReleased_ = false;
+
 	// 説得のUI（演出中も表示するため、UIManagerではなくここで描画する）
 	RecruitUI* recruitUI;
 
@@ -97,6 +127,11 @@ private:
 	bool wasSummoning_ = false;
 
 	void CreateCamera(void)override;
+
+	// 戦闘終了の演出（最後の敵を倒してからクリア画面へ移るまで）
+	void UpdateClear(EnemyManager* enemyManager, Player* player);
+	// 戦闘終了のカメラ（プレイヤーの正面から映す）
+	void StartClearCamera(Player* player);
 
 	// 開始時に敵の出現が見えるよう、プレイヤーとカメラを敵の方向へ向ける
 	void FaceToEnemies(Player* player, EnemyManager* enemyManager);

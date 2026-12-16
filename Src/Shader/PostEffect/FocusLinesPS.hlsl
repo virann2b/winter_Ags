@@ -44,8 +44,7 @@ float4 main(PS_INPUT input) : SV_TARGET
     // Œ³‰æ‘œ
     float2 uv = input.uv;
 
-    float4 color =
-        GetSceneColor(uv);
+    float4 color =GetSceneColor(uv);
 
 
     // --------------------------------------------------------

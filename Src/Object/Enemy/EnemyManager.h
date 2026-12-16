@@ -55,6 +55,9 @@ private:
 	//ボス（残りの敵を全て倒すと出現する）
 	EnemyBase* boss = nullptr;
 
+	//ボスの表示名（画面の上のHPバーに出す）
+	static constexpr const char* BOSS_NAME = "ボス チルビー";
+
 	//ボス以外の敵が全て倒されたらボスを出現させる
 	void UpdateBossAppear(void);
 

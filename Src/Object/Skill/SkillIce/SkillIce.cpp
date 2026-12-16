@@ -29,7 +29,7 @@ void SkillIce::Load(void)
 	//スキルアイコン登録
 	iconTag = "Element_Ice";
 	//攻撃ID
-	attackId = "SkillIce";
+	attackId = "Skill_Ice";
 
 	//ダメージ量
 	damage = ICE_DAMAGE;

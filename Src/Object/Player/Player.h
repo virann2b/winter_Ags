@@ -70,11 +70,21 @@ public:
 	//カメラ切り替え時の暗転を開始する関数を設定
 	void SetBlackout(std::function<void(void)> func) { startBlackout = func; }
 
+	//線がステージに当たるか調べる関数を設定（会話のカメラが壁の裏に入らないようにする）
+	void SetStageLineCheck(std::function<bool(const Vector3&, const Vector3&, Vector3&)> func) { checkStageLine = func; }
+
 	//説得に成功したときに呼ぶ関数を設定（お友達の一覧に追加する）
 	void SetOnRecruited(std::function<void(const std::string&)> func) { onRecruited = func; }
 
 	//お友達の召喚演出中は止める（true）・再開する（false）
 	void SetSummonHold(bool isHold) { isSummonHold_ = isHold; if (isHold) { velocity = Vector3(); } }
+
+	//戦闘終了の納刀を始められるか（一閃・説得の演出中でない）
+	bool IsVictoryReady(void) const;
+	//戦闘終了の納刀を始める（操作を止めて納刀のアニメーションを再生）
+	void StartVictory(void);
+	//納刀が終わったか（鞘に収まった瞬間）
+	bool IsVictorySheathed(void) const;
 
 	//銃を構えているか
 	bool IsAiming(void) const;
@@ -421,6 +431,9 @@ private:
 	static constexpr float RECRUIT_TALK_CAM_HEIGHT = 150.0f;	//敵の足元からのカメラの高さ
 	static constexpr float RECRUIT_TALK_LOOK_HEIGHT = 0.0f;		//敵の足元からの見る高さ（大きくすると敵が下に下がる）
 	static constexpr float RECRUIT_TALK_CAM_FOV = 45.0f;		//視野角（度）
+	static constexpr int   RECRUIT_TALK_CAM_TRY_MAX = 11;		//壁でふさがっていたときに試す向きの数（正面＋左右に5つずつ）
+	static constexpr float RECRUIT_TALK_CAM_TRY_DEG = 30.0f;	//試す向きを何度ずつずらすか
+	static constexpr float RECRUIT_TALK_CAM_WALL_MARGIN = 40.0f;//どこもふさがっていたとき、壁からどれだけ手前に置くか
 
 #pragma endregion
 
@@ -462,6 +475,8 @@ private:
 	std::function<void(bool)> freezeAllEnemies;
 	//カメラ切り替え時の暗転を開始する関数ポインタ
 	std::function<void(void)> startBlackout;
+	//線がステージに当たるか調べる関数（引数：始点・終点・当たった位置）
+	std::function<bool(const Vector3&, const Vector3&, Vector3&)> checkStageLine;
 	//説得に成功したときに呼ぶ関数ポインタ（引数：敵の種類名）
 	std::function<void(const std::string&)> onRecruited;
 
@@ -499,8 +514,11 @@ private:
 	//お友達の召喚演出で止まっているか
 	bool isSummonHold_ = false;
 
+	//戦闘終了の納刀中か（操作・ステートを止める）
+	bool isVictory_ = false;
+
 	//召喚演出中はステートとアニメを止める
-	bool IsActionStop(void) const override { return isSummonHold_; }
+	bool IsActionStop(void) const override { return isSummonHold_ || isVictory_; }
 	bool IsAnimeStop(void) const override { return isSummonHold_; }
 
 	//説得の対象の敵
@@ -590,6 +608,8 @@ private:
 	void RecruitTalkUpdate(void);
 	//会話の開始（敵だけを正面から映す）
 	void RecruitTalkStart(void);
+	//会話のカメラの位置を決める（壁でふさがっていたら角度をずらす）
+	Vector3 FindTalkCameraPos(const Vector3& checkFrom, const Vector3& footPos, const Vector3& front, float dist) const;
 	//説得成功
 	void RecruitSuccess(void);
 	//説得失敗

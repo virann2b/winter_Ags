@@ -50,7 +50,7 @@ public:
 private:
 
 	//ì«Ç›çûÇﬁCSV
-	static constexpr const char* FILE_PATH = "Data/Attack/AttackTable.csv";
+	static constexpr const char* FILE_PATH = "Data/Parameter/Attack/AttackTable.csv";
 
 	//CSVÇÃóÒî‘çÜ
 	enum COLUMN { ID, ELEMENT_NAME,DAMAGE,STAGGER,HIT_SE,KNOCKBACK_POW,SKILL_NAME,COLUMN_MAX};

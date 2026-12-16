@@ -29,7 +29,7 @@ void SkillFire::Load(void)
 	//スキルアイコン登録
 	iconTag = "Element_Fire";
 	//攻撃ID
-	attackId = "SkillFire";
+	attackId = "Skill_Fire";
 	//着弾エフェクト
 	hitEffect = "HitFire";
 

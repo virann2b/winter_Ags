@@ -164,6 +164,13 @@ public:
 	//敵の種類名（説得の会話・CSVの検索用）
 	const std::string& GetEnemyName(void) const { return enemyName; }
 
+	//ボスか（HPなどを画面の上に出す）
+	bool IsBoss(void) const { return isBoss_; }
+	//ボスの表示名
+	const std::string& GetBossName(void) const { return bossName; }
+	//ボスにする（表示名を一緒に設定）
+	void SetBoss(const std::string& name) { isBoss_ = true; bossName = name; }
+
 #pragma endregion
 
 #pragma region お友達（味方として召喚されたとき）
@@ -571,6 +578,11 @@ private:
 
 	//出番待ち中か（ボスなど）
 	bool isWaiting_ = false;
+
+	//ボスか
+	bool isBoss_ = false;
+	//ボスの表示名
+	std::string bossName;
 	//スキルのMPを払う関数（お友達のみ。空なら払わない）
 	std::function<bool(int)> useMpFunc;
 
@@ -582,8 +594,6 @@ private:
 	std::string skillNameText;
 	//スキル名の残り表示フレーム
 	float skillNameCounter = 0.0f;
-	//スキル名の表示開始（AttackTableのスキル名が空なら何もしない）
-	void ShowSkillName(const std::string& attackId);
 
 	//スキル名を出してからスキルを撃つまでの時間（フレーム）
 	static constexpr float SKILL_CAST_WAIT_FRAME = 40.0f;
@@ -591,10 +601,6 @@ private:
 	SkillSlot* castingSkill = nullptr;
 	//発動までの残りフレーム
 	float castWaitCounter = 0.0f;
-	//発動待ちの更新（時間が来たら撃つ）
-	void UpdateSkillCast(void);
-	//選んだスキルを撃つ
-	void FireSkill(SkillSlot& slot);
 	//消える演出の残りフレーム
 	float recruitVanishCounter = 0.0f;
 
@@ -618,11 +624,16 @@ private:
 	//崩れた時の共有処理
 	void OnStaggerBreak(void);
 
-	// 反動の更新（見た目のズレを計算する）
+	// 反動の更新
 	void UpdateShake(void);
 
 	// スキルのクールタイム更新
 	void SkillCoolTimeUpdate(void);
+
+	//発動待ちの更新
+	void UpdateSkillCast(void);
+	//選んだスキルを撃つ
+	void FireSkill(SkillSlot& slot);
 
 	// 硬直開始の共通処理
 	void StartStun(float frame, bool isWeak);
@@ -630,7 +641,7 @@ private:
 	//弱点時のダメージ
 	int WeakDamage(int damege) const;
 
-	// 反動を開始する（rate：弱点のときを1とした大きさ）
+	// 反動を開始する
 	void StartShake(float rate = 1.0f) { shakeCounter = SHAKE_FRAME; shakeRate = rate; }
 
 	// 出現開始
@@ -638,10 +649,13 @@ private:
 	// 出現演出の更新
 	void UpdateSpawn(void);
 
+	//スキル名の表示開始
+	void ShowSkillName(const std::string& attackId);
+
 	//説得成功で消える演出の更新
 	void UpdateRecruitVanish(void);
 
-	//光って消える演出を始める（説得成功・お友達のHPが0）
+	//光って消える演出を始める
 	void StartVanish(void);
 
 };

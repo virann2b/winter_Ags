@@ -1,6 +1,8 @@
 #include "Stage.h"
 #include "../Common/Collider/MeshCollider.h"
 
+#include <DxLib.h>
+
 Stage::Stage()
 {
 }
@@ -29,4 +31,23 @@ void Stage::Load(void)
 
 	//コライダー追加
 	AddCollider(new MeshCollider(COLLIDER_TAG::Stage, trans.model));
+}
+
+bool Stage::IsLineHit(const Vector3& start, const Vector3& end, Vector3& hitPos)
+{
+	if (trans.model < 0) { return false; }
+
+	//初めて使うときに当たり判定の準備をする（ステージは動かないので1回だけ）
+	if (!isCollSetup_)
+	{
+		MV1SetupCollInfo(trans.model, -1, 8, 8, 8);
+		isCollSetup_ = true;
+	}
+
+	//線とステージのポリゴンの当たり判定
+	const MV1_COLL_RESULT_POLY hit = MV1CollCheck_Line(trans.model, -1, start.ToVECTOR(), end.ToVECTOR());
+	if (!hit.HitFlag) { return false; }
+
+	hitPos = Vector3(hit.HitPosition);
+	return true;
 }

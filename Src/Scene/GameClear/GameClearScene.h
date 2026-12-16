@@ -23,6 +23,10 @@ private:
 
 #pragma endregion
 
+	//色
+	static constexpr unsigned int COLOR_HEAD = 0xffff00;	//見出し
+	static constexpr unsigned int COLOR_TEXT = 0xffffff;	//本文
+
 	// 当たり判定管理は使用しない
 	bool UseCollisionManager(void)const override { return false; }
 };

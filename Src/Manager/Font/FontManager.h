@@ -124,7 +124,7 @@ private:
 		"WDXL Lubrifont JP N",		// Comand24
 		"WDXL Lubrifont JP N",		// Comand36
 		"WDXL Lubrifont JP N",		// Comand48
-		"WDXL Lubrifont JP N ",		// Comand72
+		"WDXL Lubrifont JP N",		// Comand72
 
 	};
 

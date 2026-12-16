@@ -70,6 +70,22 @@ private:
 	static constexpr int SHIELD_BREAK_BRIGHT = 100;	// ブレイク中の暗さ（0～255）
 	static constexpr float SHIELD_IMAGE_SIZE = 80.0f;	// 元画像の大きさ
 
+	// ボスのHPバー（画面の上・中央）
+	static constexpr int BOSS_BAR_WIDTH = 600;			// 横幅
+	static constexpr int BOSS_BAR_HEIGHT = 12;			// 高さ
+	static constexpr int BOSS_BAR_TOP = 50;				// 画面の上からの位置
+	static constexpr int BOSS_BAR_FRAME = 2;			// 枠の太さ
+	static constexpr int BOSS_NAME_SPACE = 4;			// 名前とバーの隙間
+	static constexpr int BOSS_SHIELD_ICON_SIZE = 48;	// シールドのアイコンの大きさ
+	static constexpr unsigned int BOSS_FRAME_COLOR = 0x101010;	// 枠
+	static constexpr unsigned int BOSS_NAME_COLOR = 0xffffff;	// 名前
+
+	// ボスの弱点硬直（HPバーの下：左に属性・右に残り時間）
+	static constexpr int BOSS_WEAK_ROW_SPACE = 16;			// HPバーとの隙間
+	static constexpr int BOSS_WEAK_OFFSET_X = -40;			// HPバーの左端からの横のずらし（マイナスで左）
+	static constexpr int BOSS_ELEMENT_FRAME_SIZE = 44;		// 属性の枠の大きさ
+	static constexpr int BOSS_WEAK_TIME_WIDTH = 240;		// 残り時間バーの横幅
+
 
 #pragma endregion
 
@@ -79,6 +95,15 @@ private:
 
 	// 敵1体分の描画
 	void DrawEnemy(const EnemyBase& enemy) const;
+
+	// ボスのHPバー（画面の上）
+	void DrawBossBar(const EnemyBase& enemy) const;
+
+	// 弱点属性の枠とアイコン（centerX, centerY：中心 / frameSize：枠の大きさ）
+	void DrawWeakElement(const EnemyBase& enemy, int centerX, int centerY, int frameSize) const;
+
+	// シールドのアイコンとゲージ（centerX, centerY：中心 / size：表示サイズ）
+	void DrawShieldIcon(const EnemyBase& enemy, int centerX, int centerY, int size) const;
 
 	//属性に対応する画像取得
 	static std::string GetElementTag(ELEMENT element);

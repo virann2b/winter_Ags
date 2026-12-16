@@ -35,7 +35,7 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 
 	COLLIDER_TAG otherTag = other.GetTag();
 
-	//お友達は敵の攻撃だけ、敵はプレイヤー側（お友達を含む）の攻撃だけ受ける
+	//お友達は敵の攻撃だけ、敵はプレイヤー側の攻撃だけ受ける
 	const bool isAttack_ = isFriend_
 		? (otherTag == COLLIDER_TAG::Enemy_ChilbiPunch || otherTag == COLLIDER_TAG::EnemySkill)
 		: (otherTag == COLLIDER_TAG::PlayerSword || otherTag == COLLIDER_TAG::PlayerLargeAttack ||
@@ -47,22 +47,23 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	if (it != lastHitSerial.end() && it->second == other.GetAttackSerial()) { return; }
 	lastHitSerial[&other] = other.GetAttackSerial();
 
-	//攻撃IDから攻撃の値を引く（コライダーは値を持たず、IDだけを持っている）
+	//攻撃IDから攻撃の値を取得
 	const AttackParam& param = AttackParamMng::GetIns().Find(other.GetAttackId());
 
-	//当たったことの通知の準備（弱点硬直は今回のダメージを受ける前の状態で見る）
+	//当たったことの通知の準備
 	HitEvent hitEvent;
 	hitEvent.attackId = other.GetAttackId();
 	hitEvent.param = &param;
 	hitEvent.attackTag = otherTag;
-	//剣などが実際に当たった点（取れなければ体の中心から攻撃側へ前に出した位置）
+
+	//剣などが実際に当たった点
 	hitEvent.hitPos = (result.point != 0.0f) ? result.point : GetHitEffectPos(other.GetPos());
 	hitEvent.isWeakHit_ = isWeakStun_;
 
-	//シールドがあるか（今回の攻撃を受ける前の状態で見る）
+	//シールド状態
 	const bool isShield_ = IsShieldActive();
 
-	//ダメージ処理（シールドがある間は軽減して、シールドを削る）
+	//ダメージ処理
 	int damage = WeakDamage(param.damage);
 	if (isShield_)
 	{
@@ -97,17 +98,16 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	{ OnDie(); }
 	else
 	{
-		const bool isStagger = 
+		//弱点を突かれたら弱点硬直
+		if (!isShield_ && IsWeak(param.element)) 
+		{ 
+			StartWeakGlow(param.element);
+			WeakStun(); 
+		}
+
+		const bool isStagger =
 			(breakCounter <= 0.0f) && ReduceStagger(param.stagger);
 
-		//弱点を突かれたら弱点硬直（シールドがある間は効かない）
-		if (!isShield_ && IsWeak(lastHitElement))
-		{
-			WeakStun();
-
-			//属性の色で光らせる
-			StartWeakGlow(lastHitElement);
-		}
 
 		//弱点硬直フラグ
 		if (isWeakStun_)
@@ -452,15 +452,18 @@ void EnemyBase::ReduceShield(float value)
 	shield -= value;
 	if (shield > 0.0f) { return; }
 
-	//シールドブレイク：ひるんで、しばらくしたら復活
+	//シールドブレイク
 	shield = 0.0f;
 	shieldRegenCounter = SHIELD_REGEN_FRAME;
-	if (!IsDead()) { BreakStance(); }
+	if (!IsDead()) { OnHit(); }
 }
 
 void EnemyBase::UpdateShield(void)
 {
 	if (!HasShield() || IsShieldActive()) { return; }
+
+	//弱点硬直（怯み）中は回復しない
+	if (isWeakStun_) { return; }
 
 	shieldRegenCounter -= TimeScale::Get();
 	if (shieldRegenCounter <= 0.0f)
