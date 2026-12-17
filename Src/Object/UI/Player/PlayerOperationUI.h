@@ -41,6 +41,9 @@ private:
 	// 使えないときの暗さ（0～255）
 	static constexpr int DISABLE_BRIGHT = 90;
 
+	// クールタイム中に重ねる Stop の大きさ
+	static constexpr int STOP_ICON_SIZE = 56;
+
 #pragma endregion
 
 	//スロット取得用プレイヤー

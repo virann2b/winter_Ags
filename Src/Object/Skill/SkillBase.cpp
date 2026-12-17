@@ -4,6 +4,8 @@
 
 #include "../Common/Collider/SphereCollider.h"
 
+#include "../Common/Collider/CapsuleCollider.h"
+
 SkillBase::SkillBase
 (
 	const Transform& userTrans,
@@ -85,12 +87,13 @@ void SkillBase::Finish(void)
 	if (step == STEP::Start || step == STEP::Active) { step = STEP::End; }
 }
 
-void SkillBase::OnHitTarget(void)
+void SkillBase::OnHitTarget(const ColliderBase& target)
 {
 	//発動中に当たったときだけ
 	if (step != STEP::Active) { return; }
 
-	if (!hitEffect.empty()) { Eff::GetIns().Play(hitEffect, trans.pos + Vector3::Yonly(-50.0f)); }
+	//当たった相手の体の中心から出す
+	if (!hitEffect.empty()) { Eff::GetIns().Play(hitEffect, GetTargetFoot(target)); }
 
 	Finish();
 }
@@ -154,4 +157,22 @@ void SkillBase::SubUpdate(void)
 		break;
 	}
 	}
+}
+
+Vector3 SkillBase::GetTargetFoot(const ColliderBase& target)
+{
+	//体のカプセルなら、下側の端から半径の分だけ下（カプセルの一番下）
+	if (target.GetShape() == COLLIDER_SHAPE::Capsule)
+	{
+		const CapsuleCollider& capsule = static_cast<const CapsuleCollider&>(target);
+		const Vector3 start = capsule.GetStartPos();
+		const Vector3 end = capsule.GetEndPos();
+
+		Vector3 foot = (start.y < end.y) ? start : end;
+		foot.y -= capsule.GetRadius();
+		return foot;
+	}
+
+	//それ以外はコライダーの位置
+	return target.GetPos();
 }

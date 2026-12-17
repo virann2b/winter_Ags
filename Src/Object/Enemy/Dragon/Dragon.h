@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../EnemyBase.h"
+#include "../Wepon/NormalAttack.h"
 
 class Dragon : public EnemyBase
 {
@@ -33,6 +34,8 @@ private:
 		Die,
 
 		Stun,
+
+		AttackReady,	//攻撃準備（止まって構える）
 
 		Max
 	};
@@ -124,11 +127,23 @@ private:
 	//ドラゴンの重さ
 	static constexpr int DRAGON_WEIGHT = 100;
 
+	//攻撃準備の時間
+	static constexpr float ATTACK_READY_FRAME = 45.0f;
+
 	//表示したいドラゴンの高さ
 	static constexpr float DRAW_HEIGHT = 300.0f;
+	//ヒットエフェクトの大きさ
+	static constexpr float HIT_EFFECT_SCALE = 5.0f;
+
 	//当たり判定の半径
 	static constexpr float BODY_RADIUS = 160.0f;
 
+	//通常攻撃を出す位置（体が大きいので正面の外側から）
+	static constexpr float ATTACK_OFFSET_POS_Y = -40.0f;	//高さ
+	static constexpr float ATTACK_OFFSET_POS_Z = 220.0f;	//正面の距離
+
+	//通常攻撃
+	NormalAttack* normalAttack;
 	//状態
 	STATE state;
 };

@@ -76,12 +76,23 @@ void PlayerOperationUI::DrawSkillMenu(void) const
 		const int centerX = DRAW_POS_X + SLOT_CENTER_X[i];
 		const int centerY = DRAW_POS_Y + SLOT_CENTER_Y[i];
 
-		const bool isUsable_ = (mp >= skill->GetMpCost()) && !skill->IsActive();
+		//クールタイム中か
+		const bool isCool_ = player.GetSkillCoolRate(i) > 0.0f;
+
+		//使えないとき（MP不足・発動中・クールタイム中）は暗くする
+		const bool isUsable_ = (mp >= skill->GetMpCost()) && !skill->IsActive() && !isCool_;
 		if (!isUsable_) { SetDrawBright(DISABLE_BRIGHT, DISABLE_BRIGHT, DISABLE_BRIGHT); }
 
 		DrawImageCenter(centerX, centerY, ICON_SIZE, ICON_SIZE,
 			Img::GetIns().GetImage(skill->GetIconTag()));
 
 		SetDrawBright(255, 255, 255);
+
+		//クールタイム中はアイコンの上に Stop を重ねる
+		if (isCool_)
+		{
+			DrawImageCenter(centerX, centerY, STOP_ICON_SIZE, STOP_ICON_SIZE,
+				Img::GetIns().GetImage("SkillStop"));
+		}
 	}
 }

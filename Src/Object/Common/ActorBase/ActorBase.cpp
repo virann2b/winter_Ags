@@ -133,8 +133,16 @@ void ActorBase::Draw(void)
 	// 中間基底固有
 	BaseDraw();
 
-	// モデルの描画
-	trans.Draw();
+	// モデルの描画（シェーダーがメッシュごとに描く場合は、位置を反映してからそちらに任せる）
+	if (shader != nullptr && shader->IsDrawModelSelf())
+	{
+		trans.Attach();
+		shader->DrawModel(trans.model);
+	}
+	else
+	{
+		trans.Draw();
+	}
 
 	// シェーダーのリセット
 	if (shader != nullptr) { shader->ResetApply(); }

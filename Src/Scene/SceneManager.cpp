@@ -408,6 +408,9 @@ void SceneManager::StartLoad(std::unique_ptr<SceneBase> scene, LOAD_COMMIT commi
 		return;
 	}
 
+	// ゲーム本編を読み込むときは、ロード画面に任務を表示する
+	Loading::GetInstance()->SetShowMission(dynamic_cast<GameScene*>(loadingScene.get()) != nullptr);
+
 	// DxLibの非同期ロードフラグを有効にしてからシーンのLoadを呼ぶ
 	Loading::GetInstance()->StartAsyncLoad();
 	loadingScene->Load();

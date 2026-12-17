@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "ShaderBase.h"
 
 #include "../../../pch.h"
@@ -21,6 +23,7 @@ public:
 		ShaderBase(),
 		model(model),
 		constantBufferHandle(-1),
+		listVertexShaders(),
 		param{},
 		isUsable_(false)
 	{
@@ -29,32 +32,34 @@ public:
 
 	void Init(void) override
 	{
-		//モデルの頂点タイプから使う頂点シェーダーを決める
-		VERTEX_SHADER_TYPE vsType = VERTEX_SHADER_TYPE::Default1Frame;
-		isUsable_ = true;
-		switch (MV1GetTriangleListVertexType(model, 0))
-		{
-		case DX_MV1_VERTEX_TYPE_1FRAME:			vsType = VERTEX_SHADER_TYPE::Default1Frame; break;
-		case DX_MV1_VERTEX_TYPE_4FRAME:			vsType = VERTEX_SHADER_TYPE::Default4Frame; break;
-		case DX_MV1_VERTEX_TYPE_8FRAME:			vsType = VERTEX_SHADER_TYPE::Default8Frame; break;
-		case DX_MV1_VERTEX_TYPE_NMAP_1FRAME:	vsType = VERTEX_SHADER_TYPE::DefaultNMap1Frame; break;
-		case DX_MV1_VERTEX_TYPE_NMAP_4FRAME:	vsType = VERTEX_SHADER_TYPE::DefaultNMap4Frame; break;
-		case DX_MV1_VERTEX_TYPE_NMAP_8FRAME:	vsType = VERTEX_SHADER_TYPE::DefaultNMap8Frame; break;
-		//対応していない頂点タイプは光らせない（通常描画のまま）
-		default: isUsable_ = false; break;
-		}
-		if (!isUsable_) { return; }
+		isUsable_ = false;
 
 		ShaderResourceManager& manager = ShaderResourceManager::GetIns();
 
-		manager.CreateVertexShader(vsType);
+		//ピクセルシェーダーはモデル全体で共通
 		manager.CreatePixelShader(PIXEL_SHADER_TYPE::WeakGlow);
-
-		vertexShaderHandle = manager.GetVertexShader(vsType);
 		pixelShaderHandle = manager.GetPixelShader(PIXEL_SHADER_TYPE::WeakGlow);
 
 		//シェーダーが読み込めなかった場合（.csoが無いなど）は光らせない
-		if (vertexShaderHandle == -1 || pixelShaderHandle == -1) { isUsable_ = false; return; }
+		if (pixelShaderHandle == -1) { return; }
+
+		//メッシュ（トライアングルリスト）ごとに、頂点タイプに合う頂点シェーダーを用意する
+		//（ドラゴンのようにメッシュごとに骨の数が違うモデルでも崩れないように）
+		const int listNum = MV1GetTriangleListNum(model);
+		listVertexShaders.assign(listNum, -1);
+		for (int i = 0; i < listNum; ++i)
+		{
+			//対応していない頂点タイプのメッシュは通常描画のまま（-1）
+			VERTEX_SHADER_TYPE vsType = VERTEX_SHADER_TYPE::Default1Frame;
+			if (!GetVertexShaderType(MV1GetTriangleListVertexType(model, i), vsType)) { continue; }
+
+			manager.CreateVertexShader(vsType);
+			listVertexShaders[i] = manager.GetVertexShader(vsType);
+			if (listVertexShaders[i] != -1) { isUsable_ = true; }
+		}
+
+		//シェーダーを使えるメッシュが1つもなければ光らせない
+		if (!isUsable_) { return; }
 
 		constantBufferHandle = CreateShaderConstantBuffer(sizeof(PARAM));
 	}
@@ -94,7 +99,28 @@ public:
 		UpdateShaderConstantBuffer(constantBufferHandle);
 		SetShaderConstantBuffer(constantBufferHandle, DX_SHADERTYPE_PIXEL, CONSTANT_BUFFER_SLOT);
 
-		ShaderBase::Apply();
+		//頂点シェーダーはメッシュごとに違うので、DrawModelで切り替える
+	}
+
+	//光っている間は、メッシュごとに合うシェーダーで描く
+	bool IsDrawModelSelf(void) const override { return IsGlowing(); }
+
+	void DrawModel(int drawModel) override
+	{
+		for (int i = 0; i < (int)listVertexShaders.size(); ++i)
+		{
+			const bool isUseShader_ = (listVertexShaders[i] != -1);
+
+			//合う頂点シェーダーがあるメッシュだけオリジナルシェーダーで描く
+			MV1SetUseOrigShader(isUseShader_);
+			if (isUseShader_)
+			{
+				SetUseVertexShader(listVertexShaders[i]);
+				SetUsePixelShader(pixelShaderHandle);
+			}
+
+			MV1DrawTriangleList(drawModel, i);
+		}
 	}
 
 	void ResetApply(void) override
@@ -141,10 +167,28 @@ private:
 	//定数バッファ
 	int constantBufferHandle;
 
+	//メッシュ（トライアングルリスト）ごとの頂点シェーダー（-1は通常描画）
+	std::vector<int> listVertexShaders;
+
 	PARAM param;
 
 	//このモデルで使えるか
 	bool isUsable_;
+
+	//頂点タイプから使う頂点シェーダーを決める（対応していなければfalse）
+	static bool GetVertexShaderType(int vertexType, VERTEX_SHADER_TYPE& out)
+	{
+		switch (vertexType)
+		{
+		case DX_MV1_VERTEX_TYPE_1FRAME:			out = VERTEX_SHADER_TYPE::Default1Frame;		return true;
+		case DX_MV1_VERTEX_TYPE_4FRAME:			out = VERTEX_SHADER_TYPE::Default4Frame;		return true;
+		case DX_MV1_VERTEX_TYPE_8FRAME:			out = VERTEX_SHADER_TYPE::Default8Frame;		return true;
+		case DX_MV1_VERTEX_TYPE_NMAP_1FRAME:	out = VERTEX_SHADER_TYPE::DefaultNMap1Frame;	return true;
+		case DX_MV1_VERTEX_TYPE_NMAP_4FRAME:	out = VERTEX_SHADER_TYPE::DefaultNMap4Frame;	return true;
+		case DX_MV1_VERTEX_TYPE_NMAP_8FRAME:	out = VERTEX_SHADER_TYPE::DefaultNMap8Frame;	return true;
+		default:								return false;
+		}
+	}
 
 	//シェーダーを使う状態(光っている、または透明になっている間）
 	bool IsGlowing(void) const { return isUsable_ && (param.strength > 0.0f || param.alpha < 1.0f || param.dissolve > 0.0f); }

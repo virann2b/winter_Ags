@@ -12,6 +12,8 @@
 #include "State/ChilbiHitState.h"
 #include "State/ChilbiDieState.h"
 #include "State/ChilbiAttackState.h"
+#include "../State/EnemyAttackReadyState.h"
+#include "../State/EnemySkillCastState.h"
 #include "State/ChilbiStunState.h"
 
 #include "../../Skill/SkillFire/SkillFire.h"
@@ -21,7 +23,7 @@
 Chilbi_2::Chilbi_2(Vector3 initPos, bool isFriend)
 	:
 	EnemyBase(initPos, isFriend),
-	punch(nullptr),
+	normalAttack(nullptr),
 	state(STATE::None)
 {
 }
@@ -106,7 +108,7 @@ void Chilbi_2::Load(void)
 		new ChilbiIdleState(
 			[&]() { AnimePlay((int)ANIME_TYPE::Idle); },
 			[&]() { ChangeState(STATE::Move); },
-			[&]() { ChangeState(STATE::Attack); },
+			[&]() { ChangeState(STATE::AttackReady); },
 			[&]() { return IsNear(); },
 			attackCoolTime
 		)
@@ -131,7 +133,7 @@ void Chilbi_2::Load(void)
 			[&]()
 			{
 				//攻撃状態から遷移した場合の判定削除
-				punch->JudgeEnd();
+				normalAttack->JudgeEnd();
 
 				AnimePlay((int)ANIME_TYPE::Hit);
 			},
@@ -148,27 +150,45 @@ void Chilbi_2::Load(void)
 			[&]()
 			{
 				AnimePlay((int)ANIME_TYPE::Attack_1);
-				punch->JudgeStart();
+				normalAttack->JudgeStart();
 			},
 			[&]()
 			{
 				AnimePlay((int)ANIME_TYPE::Attack_2);
-				punch->JudgeStart();
+				normalAttack->JudgeStart();
 
 			},
 			[&]()
 			{
-				punch->JudgeEnd();
+				normalAttack->JudgeEnd();
 				attackCoolTime = DEFAULT_ATTACK_COOLTIME;
 				ChangeState(STATE::Idle);
 
 			},
 			std::bind(&Chilbi_2::IsAnimeEnd, this),
-			[&]() {	punch->JudgeEnd(); },
-			//予備動作：待機アニメーションで止まって構える
-			[&]() { AnimePlay((int)ANIME_TYPE::Idle); },
-			//攻撃対象の方を向く
-			[&]() { FaceToTarget(); }
+			[&]() {	normalAttack->JudgeEnd(); }
+		)
+	);
+
+	//攻撃準備状態（その場で止まって相手の方を向き、少し溜めてから攻撃）
+	AddState(
+		STATE::AttackReady,
+		new EnemyAttackReadyState(
+			[&]() { StopMove(); AnimePlay((int)ANIME_TYPE::Idle); },
+			[&]() { FaceToTarget(); },
+			[&]() { ChangeState(STATE::Attack); },
+			ATTACK_READY_FRAME
+		)
+	);
+
+	//スキル詠唱状態（スキル名を出してから撃つまで、その場で止まって相手の方を向く）
+	AddState(
+		STATE::SkillCast,
+		new EnemySkillCastState(
+			[&]() { StopMove(); AnimePlay((int)ANIME_TYPE::Idle); },
+			[&]() { FaceToTarget(); },
+			[&]() { return IsSkillCasting(); },
+			[&]() { ChangeState(STATE::Idle); }
 		)
 	);
 
@@ -179,7 +199,7 @@ void Chilbi_2::Load(void)
 			[&]()
 			{
 				//攻撃状態から遷移した場合の判定削除
-				punch->JudgeEnd();
+				normalAttack->JudgeEnd();
 				//HITアニメーションを再生（途中で止める）
 				AnimePlay((int)ANIME_TYPE::Hit);
 			},
@@ -202,7 +222,7 @@ void Chilbi_2::Load(void)
 			[&]()
 			{
 				//攻撃状態から遷移した場合の判定削除
-				punch->JudgeEnd();
+				normalAttack->JudgeEnd();
 				//アニメーション再生
 				AnimePlay((int)ANIME_TYPE::Die);
 			},
@@ -219,9 +239,9 @@ void Chilbi_2::Load(void)
 
 #pragma region 子クラス生成
 
-	//パンチの生成
-	punch = new Punch(trans, IsFriend());
-	AddChildActor(punch);
+	//通常攻撃の生成
+	normalAttack = new NormalAttack(trans, IsFriend());
+	AddChildActor(normalAttack);
 
 	//スキル（ファイア)
 	AddSkill(
@@ -264,7 +284,11 @@ void Chilbi_2::EnemyUpdate(void)
 	}
 
 	//プレイヤーに近づいている途中（攻撃範囲外）ならスキルを使う
-	if (GetState() == (int)STATE::Move) { TryUseSkill(); }
+	//移動中にスキルを使ったら、詠唱の間は止まる
+	if (GetState() == (int)STATE::Move && TryUseSkill() && IsSkillCasting())
+	{
+		ChangeState(STATE::SkillCast);
+	}
 }
 
 void Chilbi_2::EnemyDraw(void)
@@ -285,7 +309,7 @@ void Chilbi_2::OnStun(void)
 void Chilbi_2::OnBreakFinished(void)
 {
 	//攻撃判定を消す（行動停止はEnemyBase側で行う）
-	punch->JudgeEnd();
+	normalAttack->JudgeEnd();
 }
 
 void Chilbi_2::OnDie(void)

@@ -33,9 +33,6 @@ private:
 	void SkillStart(void) override;
 	//アイスの発動中処理
 	void SkillUpdate(void) override;
-	//アイス終了処理
-	void SkillEnd(void) override;
 
-	//仮の描画
-	void SubDraw(void) override;
 };
+

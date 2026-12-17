@@ -24,7 +24,7 @@ enum class COLLIDER_TAG
 	PlayerLargeAttack,
 
 	Enemy,
-	Enemy_ChilbiPunch,
+	EnemyNormalAttack,	//敵の通常攻撃
 
 	PlayerSkill,
 	EnemySkill,
@@ -34,5 +34,5 @@ enum class COLLIDER_TAG
 	DebugObject,
 
 	Friend,			//お友達の体（プレイヤー系）
-	FriendPunch,	//お友達のパンチ（プレイヤー系）
+	FriendNormalAttack,	//お友達の通常攻撃（プレイヤー系）
 };

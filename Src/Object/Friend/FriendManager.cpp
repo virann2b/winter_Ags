@@ -1,5 +1,7 @@
 #include "FriendManager.h"
 
+#include <cmath>
+
 #include "../../Manager/Effect/EffectManager.h"
 
 #include "../Enemy/EnemyBase.h"
@@ -198,6 +200,32 @@ void FriendManager::SetAllFreeze(bool isStop)
 			if (isStop) { body->StartBreakFinished(); }
 			else { body->EndBreakFinished(); }
 		}
+	}
+}
+
+void FriendManager::StartVictoryPose(const Transform& playerTrans)
+{
+	//プレイヤーの正面の向き（水平）
+	Vector3 front = playerTrans.rotation.Rotate(Vector3(0.0f, 0.0f, 1.0f));
+	front.y = 0.0f;
+	if (front.LengthSq() <= 0.000001f) { front = Vector3(0.0f, 0.0f, 1.0f); }
+	front.Normalize();
+	const Vector3 right(front.z, 0.0f, -front.x);
+
+	//お友達もプレイヤーと同じ向き（カメラの方）を向かせる
+	const Quaternion rot = Quaternion::FromRotationY(atan2f(front.x, front.z));
+
+	for (int slot = 0; slot < BODY_MAX; ++slot)
+	{
+		//召喚中で、消えていく途中でないお友達だけ
+		EnemyBase* body = GetSlotBody(slot);
+		if (body == nullptr || !body->IsFriendActive() || body->IsDead()) { continue; }
+
+		//プレイヤーの後ろ（枠1は右後ろ、枠2は左後ろ）
+		const float side = (slot == 0) ? VICTORY_SIDE : -VICTORY_SIDE;
+		const Vector3 pos = playerTrans.pos - front * VICTORY_BACK + right * side;
+
+		body->StartVictoryPose(pos, rot);
 	}
 }
 

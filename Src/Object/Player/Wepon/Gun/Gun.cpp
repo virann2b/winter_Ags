@@ -242,7 +242,9 @@ void Gun::UpdateHit(void)
 			static_cast<float>(GetRand(GUN_HIT_EFFECT_SPREAD * 2) - GUN_HIT_EFFECT_SPREAD),
 			static_cast<float>(GetRand(GUN_HIT_EFFECT_SPREAD * 2) - GUN_HIT_EFFECT_SPREAD),
 			static_cast<float>(GetRand(GUN_HIT_EFFECT_SPREAD * 2) - GUN_HIT_EFFECT_SPREAD));
-		Eff::GetIns().Play("GunHit", enemy->GetHitEffectPos(playerTrans.pos) + spread, Vector3(), GUN_HIT_EFFECT_SCALE);
+		//“G‚Ì‘å‚«‚³‚É‡‚í‚¹‚Ä‘å‚«‚­‚·‚é
+		Eff::GetIns().Play("GunHit", enemy->GetHitEffectPos(playerTrans.pos) + spread, Vector3(),
+			GUN_HIT_EFFECT_SCALE * enemy->GetHitEffectScale());
 
 		//ƒ_ƒ[ƒWˆ—
 		enemy->TakeGunDamege(damage);

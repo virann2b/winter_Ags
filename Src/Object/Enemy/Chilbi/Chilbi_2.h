@@ -2,7 +2,7 @@
 #include "../../Common/CharacterBase/CharacterBase.h"
 #include "../EnemyBase.h"
 
-#include "Wepon/Punch.h"
+#include "../Wepon/NormalAttack.h"
 
 class Chilbi_2 : public EnemyBase
 {
@@ -36,6 +36,10 @@ private:
 		Die,
 
 		Stun,
+
+		AttackReady,	//攻撃準備（止まって構える）
+
+		SkillCast,		//スキル詠唱（スキル名を出してから撃つまで止まる）
 
 		Max
 	};
@@ -132,11 +136,14 @@ private:
 	//チルビーの重さ
 	static constexpr int CHILIBI_WEIGHT = 100;
 
+	//攻撃準備の時間（止まって構えてから攻撃するまでのフレーム）
+	static constexpr float ATTACK_READY_FRAME = 30.0f;
+
 	//ファイアのクールタイム（フレーム）
 	static constexpr float FIRE_COOLTIME = 180.0f;
 
-	//パンチ
-	Punch* punch;
+	//通常攻撃
+	NormalAttack* normalAttack;
 	//状態
 	STATE state;
 

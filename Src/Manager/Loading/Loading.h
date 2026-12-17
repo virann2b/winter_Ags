@@ -38,6 +38,9 @@ public:
 	// ロード中かを返す。
 	bool IsLoading(void) { return isLoading; }
 
+	// 任務（「すべての敵を撃破せよ」）を表示するか（ゲーム本編を読み込むときにtrue）
+	void SetShowMission(bool flg) { isShowMission_ = flg; }
+
 private:
 
 	// 静的インスタンス
@@ -45,6 +48,15 @@ private:
 
 	// 最低でもロード画面を表示する時間
 	static constexpr int MIN_LOAD_TIME = 0;	// 60fps(1秒) * x
+	// 任務を表示するときに最低でもロード画面を表示する時間（読めるように2秒）
+	static constexpr int MISSION_MIN_LOAD_TIME = 180;
+
+	// 任務の文字
+	static constexpr const char* MISSION_LABEL = "任務：";
+	static constexpr const char* MISSION_TEXT = "異界すべての敵を撃破せよ";
+	// 任務の文字色
+	static constexpr unsigned int MISSION_LABEL_COLOR = 0xffd040;
+	static constexpr unsigned int MISSION_TEXT_COLOR = 0xffffff;
 
 	// 画像ハンドル
 
@@ -55,6 +67,12 @@ private:
 	// ロード中の判定用
 	bool isLoading;
 
+	// 任務を表示するか
+	bool isShowMission_;
+
 	// 最低でもロード画面を表示する時間の範囲
 	int loadTimer;
+
+	// 任務の描画
+	void DrawMission(void) const;
 };

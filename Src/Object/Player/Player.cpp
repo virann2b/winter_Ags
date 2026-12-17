@@ -21,6 +21,7 @@
 
 #include "../Skill/SkillFire/SkillFire.h"
 #include "../Skill/SkillIce/SkillIce.h"
+#include "../Skill/SkillWind/SkillWind.h"
 
 #include "../Enemy/EnemyBase.h"
 
@@ -216,18 +217,20 @@ void Player::Load(void)
 	AddChildActor(rangeAttack);
 	
 
-	//スキル（ファイア）の生成
+	//スキルの生成
 	SkillFire* skillFire = new SkillFire(trans, SkillBase::SKILL_USER::Player);
 	SkillIce* skillIce = new SkillIce(trans, SkillBase::SKILL_USER::Player);
+	SkillWind* skillWind = new SkillWind(trans, SkillBase::SKILL_USER::Player);
 
 	AddChildActor(skillFire);
 	AddChildActor(skillIce);
+	AddChildActor(skillWind);
 
 
 	//スキルのスロットごとに設定
 	skillSlot[0] = skillFire;
 	skillSlot[RECRUIT_SKILL_SLOT] = nullptr;	//説得専用（UseSkillで別に処理する）
-	skillSlot[2] = skillFire;
+	skillSlot[2] = skillWind;
 	skillSlot[3] = skillIce;
 
 	//剣の描画切り替え
@@ -772,6 +775,7 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 
 	switch (other.GetTag())
 	{
+	case COLLIDER_TAG::EnemyNormalAttack:	//敵の通常攻撃（スキルと同じ処理）
 	case COLLIDER_TAG::EnemySkill:
 	{
 
@@ -904,6 +908,14 @@ void Player::SubUpdate(void)
 	//説得失敗後のクールタイム・「MPが足りない」の表示時間（スローに関係なく実フレームで減らす）
 	if (recruitCoolTime > 0.0f) { recruitCoolTime = (std::max)(recruitCoolTime - 1.0f, 0.0f); }
 	if (recruitMpShortCounter > 0.0f) { recruitMpShortCounter = (std::max)(recruitMpShortCounter - 1.0f, 0.0f); }
+	//説得成功のログの表示時間
+	if (recruitLogCounter > 0.0f) { recruitLogCounter = (std::max)(recruitLogCounter - 1.0f, 0.0f); }
+
+	//スキルのクールタイム（説得のクールタイムと同じく実フレームで減らす）
+	for (float& cool : skillCoolCounter)
+	{
+		if (cool > 0.0f) { cool = (std::max)(cool - 1.0f, 0.0f); }
+	}
 
 	//受付開始判定更新
 	UpdateBreakChanceEffect();
@@ -1014,6 +1026,9 @@ void Player::UseSkill(int slot)
 	SkillBase* skill = skillSlot[slot];
 	if (skill == nullptr || skill->IsActive()) { return; }
 
+	//クールタイム中は撃てない
+	if (skillCoolCounter[slot] > 0.0f) { return; }
+
 	//MPを支払う（足りなければ撃てない）
 	if (!UseMp(skill->GetMpCost())) { return; }
 
@@ -1021,6 +1036,18 @@ void Player::UseSkill(int slot)
 	FaceLockOnEnemy();
 
 	skill->Activate();
+
+	//撃った後のクールタイム（同じスキルが入っている枠はまとめて）
+	for (int i = 0; i < SKILL_SLOT_MAX; ++i)
+	{
+		if (skillSlot[i] == skill) { skillCoolCounter[i] = SKILL_COOLTIME; }
+	}
+}
+
+float Player::GetSkillCoolRate(int slot) const
+{
+	if (slot < 0 || slot >= SKILL_SLOT_MAX) { return 0.0f; }
+	return skillCoolCounter[slot] / SKILL_COOLTIME;
 }
 
 const EnemyBase* Player::FindLockOnEnemy(void) const
@@ -1531,6 +1558,10 @@ void Player::RecruitSuccess(void)
 
 		//お友達の一覧に追加
 		if (onRecruited) { onRecruited(enemy->GetEnemyName()); }
+
+		//「説得に成功した」「〇〇が仲間になった」のログを出す
+		recruitLogName = enemy->GetEnemyName();
+		recruitLogCounter = RECRUIT_LOG_FRAME;
 	}
 
 	//消え終わるまで待つ

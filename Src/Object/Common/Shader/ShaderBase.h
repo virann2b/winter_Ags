@@ -23,6 +23,12 @@ public:
     // シェーダー固有リソースの解放
     virtual void Release(void);
 
+    // モデルをシェーダー側で描くか（trueなら ActorBase は DrawModel を呼ぶ）
+    virtual bool IsDrawModelSelf(void) const { return false; }
+
+    // モデルをシェーダー側で描く（メッシュごとにシェーダーを切り替えたい場合など）
+    virtual void DrawModel(int model) {}
+
 protected:
 
     // 頂点シェーダーのハンドル

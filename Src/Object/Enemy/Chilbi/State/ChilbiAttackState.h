@@ -24,9 +24,7 @@ public:
 		std::function<void(void)> playAnimeAttack_2,
 		std::function<void(void)> ChangeStateInit,
 		std::function<bool(void)> isAnimeEnd,
-		std::function<void(void)> PunchEnd,
-		std::function<void(void)> playAnimeWindup,
-		std::function<void(void)> faceTarget);
+		std::function<void(void)> normalAttackJudgeEnd);
 
 	~ChilbiAttackState() override = default;
 ;
@@ -54,13 +52,8 @@ private:
 
 	// アニメーション終了取得関数ポインタ
 	const std::function<bool(void)> isAnimeEnd;
-	// パンチの当たり判定終了関数ポインタ
-	const std::function<void(void)> PunchJuggeEnd;
-
-	// 予備動作のアニメーション再生関数ポインタ
-	const std::function<void(void)> playAnimeWindup;
-	// 攻撃対象の方を向く関数ポインタ
-	const std::function<void(void)> faceTarget;
+	// 通常攻撃の当たり判定終了関数ポインタ
+	const std::function<void(void)> normalAttackJudgeEnd;
 
 
 #pragma endregion
@@ -69,9 +62,6 @@ private:
 
 	//パターンの最大行動数
 	static constexpr int PATTERN_ACTION_MAX = 3;
-
-	//攻撃前の予備動作の時間（フレーム）
-	static constexpr float WINDUP_FRAME = 30.0f;
 
 #pragma endregion
 
@@ -83,11 +73,6 @@ private:
 	PATTERN currentPattern_ = PATTERN::Pattern_1;
 
 	size_t actionIndex_ = 0;
-
-	//予備動作中か
-	bool isWindup_ = false;
-	//予備動作の残りフレーム
-	float windupCounter = 0.0f;
 
 	// 現在の手順のアニメーションを再生
 	void PlayCurrentAction(void);

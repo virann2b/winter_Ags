@@ -93,6 +93,8 @@ public:
 	const SkillBase* GetSkill(int slot) const;
 	// スキルスロットの数
 	static constexpr int GetSkillSlotMax(void) { return SKILL_SLOT_MAX; }
+	// スキルのクールタイムの残り（0～1・0なら使える）UIで使う
+	float GetSkillCoolRate(int slot) const;
 
 	// 一閃の入力受付中か
 	bool IsChance(void) const;
@@ -131,6 +133,12 @@ public:
 	bool IsRecruitMpShort(void) const { return recruitMpShortCounter > 0.0f; }
 	//ロックオン中の敵を説得できるか（MP以外の条件。発動アイコンの表示用）
 	bool CanRecruitLockOn(void) const;
+	//説得成功のログを表示する間か
+	bool IsRecruitLog(void) const { return recruitLogCounter > 0.0f; }
+	//説得成功のログの残り時間の割合（1～0）
+	float GetRecruitLogRate(void) const { return recruitLogCounter / RECRUIT_LOG_FRAME; }
+	//仲間になった敵の種類名（ログの表示用）
+	const std::string& GetRecruitLogName(void) const { return recruitLogName; }
 
 #pragma endregion
 
@@ -341,6 +349,9 @@ private:
 	//スキル枠の数
 	static constexpr int SKILL_SLOT_MAX = 4;
 
+	//スキルを撃った後のクールタイム
+	static constexpr float SKILL_COOLTIME = 120.0f;
+
 	//踏み込み時の最大移動速度
 	static constexpr float ATTACK_STEP_ACCEL_MAX = 3.0f;
 
@@ -417,6 +428,7 @@ private:
 	static constexpr int   RECRUIT_NEED_CORRECT = 1;		//成功に必要な正解数（2問中）
 	static constexpr float RECRUIT_COOL_TIME = 600.0f;		//失敗後に説得できない時間
 	static constexpr float RECRUIT_MP_SHORT_FRAME = 90.0f;	//「MPが足りない」を表示する時間
+	static constexpr float RECRUIT_LOG_FRAME = 180.0f;		//説得成功のログを表示する時間（3秒）
 
 	//説得中のカメラ
 	static constexpr float RECRUIT_CAM_BACK = 300.0f;		//プレイヤーから後方への距離
@@ -466,6 +478,8 @@ private:
 	RangeAttack* rangeAttack;
 	//スキル枠
 	SkillBase* skillSlot[SKILL_SLOT_MAX];
+	//スキル枠ごとのクールタイムの残り（0なら使える）
+	float skillCoolCounter[SKILL_SLOT_MAX] = {};
 
 	//ロックオン中の敵の番号
 	int lockOnEnemyId;
@@ -543,6 +557,10 @@ private:
 	float recruitCoolTime = 0.0f;
 	//「MPが足りない」の表示残り時間
 	float recruitMpShortCounter = 0.0f;
+	//説得成功のログの表示残り時間
+	float recruitLogCounter = 0.0f;
+	//仲間になった敵の種類名（ログの表示用）
+	std::string recruitLogName;
 
 #pragma endregion
 

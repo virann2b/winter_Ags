@@ -31,7 +31,7 @@ void SkillFire::Load(void)
 	//攻撃ID
 	attackId = "Skill_Fire";
 	//着弾エフェクト
-	hitEffect = "HitFire";
+	hitEffect = "Hit_Fire";
 
 	//ダメージ量
 	damage = FIRE_DAMAGE;
@@ -53,7 +53,7 @@ void SkillFire::Load(void)
 void SkillFire::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
 	//当てる相手に当たったら消える
-	if (IsTarget(other.GetTag())) { OnHitTarget(); }
+	if (IsTarget(other.GetTag())) { OnHitTarget(other); }
 }
 
 void SkillFire::SkillStart(void)

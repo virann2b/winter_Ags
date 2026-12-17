@@ -28,6 +28,7 @@ Player_ItemOperation,Data/Image/Character/Player/Item_Operation.png,Game,Single,
 Recruit,Data/Image/Character/Skill/Recruit.png,Game,Single,1,1
 Shadow,Data/Image/Character/Shadow.png,Game,Single,1,1
 ShieldBreak_Base,Data/Image/Character/Enemy/ShieldBreak_Base.png,Game,Single,1,1
+SkillStop,Data/Image/Character/Player/Stop.png,Game,Single,1,1
 Weak,Data/Image/Character/Enemy/Weak.png,Game,Single,1,1
 WeakElementFrame,Data/Image/Character/Enemy/Weak_Element_Frame.png,Game,Single,1,1
 WeakFill,Data/Image/Character/Enemy/Weak_Fill.png,Game,Single,1,1

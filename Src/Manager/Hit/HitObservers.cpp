@@ -24,5 +24,6 @@ void HitEffectObserver::OnHit(const HitEvent& hitEvent)
 	//スキルは着弾エフェクトをスキル側で出すので、共通のヒットは出さない
 	if (hitEvent.attackTag == COLLIDER_TAG::PlayerSkill || hitEvent.attackTag == COLLIDER_TAG::EnemySkill) { return; }
 
-	Eff::GetIns().Play("Hit", hitEvent.hitPos);
+	//当たった敵の大きさに合わせて大きくする
+	Eff::GetIns().Play("Hit", hitEvent.hitPos, Vector3(), hitEvent.effectScale);
 }

@@ -63,6 +63,9 @@ public:
 	//必殺技・説得の演出中、召喚中のお友達を止める
 	void SetAllFreeze(bool isStop);
 
+	//戦闘終了の演出：召喚中のお友達をプレイヤーの後ろに並べて止める
+	void StartVictoryPose(const Transform& playerTrans);
+
 #pragma region 外から受け取る情報
 
 	//プレイヤーの座標
@@ -86,6 +89,11 @@ private:
 	static constexpr float SUMMON_SIDE = 200.0f;
 	//召喚エフェクトの基準の大きさ
 	static constexpr float SPAWN_AREA_BASE_SIZE = 150.0f;
+
+	//戦闘終了の演出：プレイヤーの後ろに置く距離
+	static constexpr float VICTORY_BACK = 250.0f;
+	//戦闘終了の演出：横にずらす距離（枠1は右、枠2は左）
+	static constexpr float VICTORY_SIDE = 180.0f;
 
 #pragma endregion
 

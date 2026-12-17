@@ -37,9 +37,9 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 
 	//お友達は敵の攻撃だけ、敵はプレイヤー側の攻撃だけ受ける
 	const bool isAttack_ = isFriend_
-		? (otherTag == COLLIDER_TAG::Enemy_ChilbiPunch || otherTag == COLLIDER_TAG::EnemySkill)
+		? (otherTag == COLLIDER_TAG::EnemyNormalAttack || otherTag == COLLIDER_TAG::EnemySkill)
 		: (otherTag == COLLIDER_TAG::PlayerSword || otherTag == COLLIDER_TAG::PlayerLargeAttack ||
-		   otherTag == COLLIDER_TAG::PlayerSkill || otherTag == COLLIDER_TAG::FriendPunch);
+		   otherTag == COLLIDER_TAG::PlayerSkill || otherTag == COLLIDER_TAG::FriendNormalAttack);
 	if (!isAttack_) { return; }
 
 	//同じ攻撃は１回以上当たらない
@@ -58,6 +58,8 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 
 	//剣などが実際に当たった点
 	hitEvent.hitPos = (result.point != 0.0f) ? result.point : GetHitEffectPos(other.GetPos());
+	//ヒットエフェクトの大きさ（体の大きさに合わせる）
+	hitEvent.effectScale = hitEffectScale;
 	hitEvent.isWeakHit_ = isWeakStun_;
 
 	//シールド状態
@@ -95,7 +97,7 @@ void EnemyBase::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 
 	//攻撃被弾時の処理
 	if (IsDead()) 
-	{ OnDie(); }
+	{ StartDie(); }
 	else
 	{
 		//弱点を突かれたら弱点硬直
@@ -167,7 +169,7 @@ void EnemyBase::TakeGunDamege(int damage)
 	TakeDamage(damage);
 
 	// 倒したときだけ死亡処理
-	if (IsDead()) { OnDie(); }
+	if (IsDead()) { StartDie(); }
 }
 
 void EnemyBase::SetupEnemyObject(int pushWeight)
@@ -231,6 +233,18 @@ void EnemyBase::FaceToPos(const Vector3& pos)
 	Vector3 dir = pos - trans.pos;
 	dir.y = 0.0f;
 	if (dir.LengthSq() > 0.000001f) { trans.SetRotation(Quaternion::FromRotationY(atan2f(dir.x, dir.z))); }
+}
+
+void EnemyBase::StartVictoryPose(const Vector3& pos, const Quaternion& rot)
+{
+	//指定の位置・向きに置く
+	trans.pos = pos;
+	trans.SetRotation(rot);
+	velocity = Vector3();
+
+	//待機状態にして（攻撃の判定なども消える）、そのまま止める
+	ChangeState<int>(IDLE_STATE);
+	isVictoryHold_ = true;
 }
 
 void EnemyBase::FaceToTarget(void)
@@ -484,6 +498,19 @@ void EnemyBase::ForceIdle(void)
 
 	//待機状態へ（攻撃・怯みなどの途中でも抜ける）
 	ChangeState<int>(IDLE_STATE);
+}
+
+void EnemyBase::StartDie(void)
+{
+	//HPが0になった瞬間に当たり判定を消す（倒れている間に攻撃が当たったり、押し出したりしないように）
+	SetJudgeFlg(false);
+
+	//床の判定もなくなるので、重力を切ってその場に止める
+	SetGravityFlg(false);
+	velocity = Vector3();
+
+	//各敵の死亡処理（死亡状態へ）
+	OnDie();
 }
 
 void EnemyBase::StartDieDissolve(void)
@@ -800,7 +827,7 @@ void EnemyBase::TakeFinishDamage(int damage)
 	TakeDamage(damage);
 
 	//ダメージ後の処理
-	if (IsDead()) { OnDie(); }
+	if (IsDead()) { StartDie(); }
 	else
 	{
 		//のけぞり＋反動

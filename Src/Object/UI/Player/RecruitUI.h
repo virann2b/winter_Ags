@@ -39,6 +39,14 @@ private:
 	//「MPが足りない」の上端
 	static constexpr int MP_SHORT_Y = 640;
 
+	//説得成功のログ
+	static constexpr int LOG_WIDTH = 640;				//枠の幅
+	static constexpr int LOG_TOP = 600;					//枠の上端
+	static constexpr int LOG_PADDING = 16;				//枠の内側の余白（上下）
+	static constexpr int LOG_LINE_SPACE = 48;			//行の間隔
+	static constexpr float LOG_FADE_RATE = 0.2f;		//残りがこの割合を切ったら薄くしていく
+	static constexpr int LOG_TEXT_SIZE = 128;			//文字列の最大の長さ
+
 	//会話中の上下の黒い帯の高さ
 	static constexpr int LETTERBOX_HEIGHT = 80;
 
@@ -62,6 +70,8 @@ private:
 	void DrawTalk(void) const;
 	//「MPが足りない」の描画
 	void DrawMpShort(void) const;
+	//「説得に成功した」「〇〇が仲間になった」のログの描画
+	void DrawSuccessLog(void) const;
 
 	//文字列を横中央にそろえて描く
 	static void DrawStringCenter(int centerX, int y, const char* str, unsigned int color, int font);

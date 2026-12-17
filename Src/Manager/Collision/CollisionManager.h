@@ -79,12 +79,12 @@ private:
 		{ COLLIDER_TAG::PlayerLargeAttack,	COLLIDER_GROUP::Player },
 		{ COLLIDER_TAG::PlayerSkill,	COLLIDER_GROUP::Player },
 		{ COLLIDER_TAG::Friend,	COLLIDER_GROUP::Player },		//お友達の体（敵の攻撃は当たる・プレイヤーの攻撃は当たらない）
-		{ COLLIDER_TAG::FriendPunch,	COLLIDER_GROUP::Player },	//お友達のパンチ（敵にだけ当たる）
+		{ COLLIDER_TAG::FriendNormalAttack,	COLLIDER_GROUP::Player },	//お友達の通常攻撃（敵にだけ当たる）
 
 
 		// エネミー系
 		{ COLLIDER_TAG::Enemy,	COLLIDER_GROUP::Enemy },
-		{ COLLIDER_TAG::Enemy_ChilbiPunch,	COLLIDER_GROUP::Enemy },
+		{ COLLIDER_TAG::EnemyNormalAttack,	COLLIDER_GROUP::Enemy },
 		{ COLLIDER_TAG::EnemySkill,	COLLIDER_GROUP::Enemy },
 
 

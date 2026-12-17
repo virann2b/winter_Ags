@@ -2,7 +2,7 @@
 #include "../../Common/CharacterBase/CharacterBase.h"
 #include "../EnemyBase.h"
 
-#include "Wepon/Punch.h"
+#include "../Wepon/NormalAttack.h"
 
 class Chilbi_Boss : public EnemyBase
 {
@@ -35,7 +35,11 @@ private:
 
 		Die,
 
-		Stun,	
+		Stun,
+
+		AttackReady,	//攻撃準備（止まって構える）	
+
+		SkillCast,		//スキル詠唱（スキル名を出してから撃つまで止まる）
 
 		Max
 	};
@@ -135,11 +139,17 @@ private:
 	//チルビーの重さ
 	static constexpr int CHILIBI_WEIGHT = 100;
 
+	//攻撃準備の時間（止まって構えてから攻撃するまでのフレーム）
+	static constexpr float ATTACK_READY_FRAME = 45.0f;
+
 	//シールドの最大値
 	static constexpr float BOSS_SHIELD_MAX = 100.0f;
 
 	//BOSSチルビーの高さ
 	static constexpr int DRAW_HEIGHT = 100;
+
+	//ヒットエフェクトの大きさ（通常のチルビーを1として、体の大きさに合わせる）
+	static constexpr float HIT_EFFECT_SCALE = 2.0f;
 
 	//当たり判定の半径
 	static constexpr float BODY_RADIUS = 35.0f;
@@ -147,12 +157,12 @@ private:
 	//ファイアのクールタイム（フレーム）
 	static constexpr float FIRE_COOLTIME = 180.0f;
 
-	//パンチ・スキルを出す位置
+	//通常攻撃・スキルを出す位置
 	static constexpr float ATTACK_OFFSET_POS_Y = -230.0f;	//高さ
 	static constexpr float ATTACK_OFFSET_POS_Z = 220.0f;	//正面の距離
 
-	//パンチ
-	Punch* punch;
+	//通常攻撃
+	NormalAttack* normalAttack;
 	//状態
 	STATE state;
 

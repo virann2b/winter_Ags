@@ -80,7 +80,7 @@ private:
 	void Release(void);
 
 	// エフェクトのテーブル
-	static constexpr const char* TABLE_PATH = "Data/Table/Effect/EffectTable.csv";
+	static constexpr const char* TABLE_PATH = "Data/Effect/EffectTable.csv";
 
 	// テーブルの列番号
 	enum TABLE_COL

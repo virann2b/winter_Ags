@@ -13,6 +13,7 @@
 #include "State/DragonMoveState.h"
 #include "State/DragonHitState.h"
 #include "State/DragonAttackState.h"
+#include "../State/EnemyAttackReadyState.h"
 #include "State/DragonStunState.h"
 #include "State/DragonDieState.h"
 
@@ -21,6 +22,7 @@
 Dragon::Dragon(Vector3 initPos, bool isFriend)
 	:
 	EnemyBase(initPos, isFriend),
+	normalAttack(nullptr),
 	state(STATE::None)
 {
 }
@@ -33,7 +35,7 @@ void Dragon::Load(void)
 	//オブジェクト初期設定
 	SetupEnemyObject(50);
 
-	//敵の種類名（説得の会話の検索用）
+	//敵の種類名
 	SetEnemyName("Dragon");
 
 	//属性耐性の読み込み
@@ -68,6 +70,9 @@ void Dragon::Load(void)
 
 	//HITエフェクトは体の表面（プレイヤー側）に出す
 	hitEffectFront = BODY_RADIUS;
+
+	//ヒットエフェクトの大きさ
+	hitEffectScale = HIT_EFFECT_SCALE;
 
 #pragma endregion
 
@@ -111,7 +116,7 @@ void Dragon::Load(void)
 		new DragonIdleState(
 			[&]() { AnimePlay((int)ANIME_TYPE::Idle); },
 			[&]() { ChangeState(STATE::Move); },
-			[&]() { ChangeState(STATE::Attack); },
+			[&]() { ChangeState(STATE::AttackReady); },
 			[&]() { return IsNear(); },
 			attackCoolTime
 		)
@@ -135,7 +140,9 @@ void Dragon::Load(void)
 		new DragonHitState(
 			[&]()
 			{
-				//攻撃状態から遷移した場合の判定削除（攻撃の判定を作ったらここで消す）
+				//攻撃状態から遷移した場合の判定削除
+				normalAttack->JudgeEnd();
+
 				AnimePlay((int)ANIME_TYPE::Hit);
 			},
 			std::bind(&Dragon::IsDead, this),
@@ -144,32 +151,39 @@ void Dragon::Load(void)
 		)
 	);
 
-	//攻撃状態（攻撃アニメーションが1種類なので、1手目・2手目とも Attack_1）
+	//攻撃状態
 	AddState(
 		STATE::Attack,
 		new DragonAttackState(
 			[&]()
 			{
 				AnimePlay((int)ANIME_TYPE::Attack_1);
-				//攻撃の判定を作ったらここで開始
+				normalAttack->JudgeStart();
 			},
 			[&]()
 			{
 				AnimePlay((int)ANIME_TYPE::Attack_1);
-				//攻撃の判定を作ったらここで開始
+				normalAttack->JudgeStart();
 			},
 			[&]()
 			{
+				normalAttack->JudgeEnd();
 				attackCoolTime = DEFAULT_ATTACK_COOLTIME;
 				ChangeState(STATE::Idle);
 			},
 			std::bind(&Dragon::IsAnimeEnd, this),
-			//攻撃の判定終了（攻撃の判定を作ったらここで終了）
-			[&]() {},
-			//予備動作：待機アニメーションで止まって構える
-			[&]() { AnimePlay((int)ANIME_TYPE::Idle); },
-			//攻撃対象の方を向く
-			[&]() { FaceToTarget(); }
+			[&]() { normalAttack->JudgeEnd(); }
+		)
+	);
+
+	//攻撃準備状態
+	AddState(
+		STATE::AttackReady,
+		new EnemyAttackReadyState(
+			[&]() { StopMove(); AnimePlay((int)ANIME_TYPE::Idle); },
+			[&]() { FaceToTarget(); },
+			[&]() { ChangeState(STATE::Attack); },
+			ATTACK_READY_FRAME
 		)
 	);
 
@@ -179,7 +193,9 @@ void Dragon::Load(void)
 		new DragonStunState(
 			[&]()
 			{
-				//HITアニメーションを再生（途中で止める）
+				//攻撃状態から遷移した場合の判定削除
+				normalAttack->JudgeEnd();
+				//HITアニメーションを再生
 				AnimePlay((int)ANIME_TYPE::Hit);
 			},
 			[&]() { return GetStunFrame(); },
@@ -200,6 +216,8 @@ void Dragon::Load(void)
 		new DragonDieState(
 			[&]()
 			{
+				//攻撃状態から遷移した場合の判定削除
+				normalAttack->JudgeEnd();
 				//アニメーション再生
 				AnimePlay((int)ANIME_TYPE::Die);
 			},
@@ -214,7 +232,11 @@ void Dragon::Load(void)
 
 #pragma region 子クラス生成
 
-
+	//通常攻撃の生成
+	normalAttack = new NormalAttack(trans, IsFriend());
+	AddChildActor(normalAttack);
+	//通常攻撃を出す位置（体が大きいので正面の外側から）
+	normalAttack->SetOffset(Vector3(0.0f, ATTACK_OFFSET_POS_Y, ATTACK_OFFSET_POS_Z));
 
 #pragma endregion
 
@@ -270,5 +292,6 @@ void Dragon::OnStun(void)
 
 void Dragon::OnBreakFinished(void)
 {
-	//攻撃の判定を作ったらここで消す（行動停止はEnemyBase側で行う）
+	//攻撃判定を消す（行動停止はEnemyBase側で行う）
+	normalAttack->JudgeEnd();
 }

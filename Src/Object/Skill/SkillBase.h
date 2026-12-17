@@ -133,7 +133,7 @@ protected:
 	void Finish(void);
 
 	//着弾処理
-	void OnHitTarget(void);
+	void OnHitTarget(const ColliderBase& target);
 
 	//このスキルが当たる相手かどうか
 	bool IsTarget(COLLIDER_TAG otherTag) const;
@@ -208,4 +208,7 @@ private:
 
 	//ステップ管理（派生先では触らない）
 	void SubUpdate(void) override;
+
+	//当たった相手の体の中心（カプセルなら線分の真ん中）
+	static Vector3 GetTargetFoot(const ColliderBase& target);
 };

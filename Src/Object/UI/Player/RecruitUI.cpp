@@ -1,8 +1,11 @@
 #include "RecruitUI.h"
 
 #include <cstring>
+#include <cstdio>
+#include <algorithm>
 
 #include "../../Player/Player.h"
+#include "../../Friend/FriendManager.h"
 #include "../../../Application/Application.h"
 #include "../../../Manager/Font/FontManager.h"
 #include "../../../Manager/Recruit/RecruitTalkManager.h"
@@ -18,6 +21,9 @@ void RecruitUI::Draw(void)
 {
 	//MPが足りなくて発動できなかったとき
 	if (player.IsRecruitMpShort()) { DrawMpShort(); }
+
+	//説得に成功したとき
+	if (player.IsRecruitLog()) { DrawSuccessLog(); }
 
 	switch (player.GetRecruitStep())
 	{
@@ -98,6 +104,35 @@ void RecruitUI::DrawTalk(void) const
 void RecruitUI::DrawMpShort(void) const
 {
 	DrawStringCenter(Application::SCREEN_SIZE_X_HALF, MP_SHORT_Y, "MPが足りない", COLOR_WARN, Font::GetIns().GetFont(FontKinds::Comand48));
+}
+
+void RecruitUI::DrawSuccessLog(void) const
+{
+	const int font = Font::GetIns().GetFont(FontKinds::Comand36);
+
+	//消える前に少しずつ薄くする（0～1）
+	const float alphaRate = (std::min)(player.GetRecruitLogRate() / LOG_FADE_RATE, 1.0f);
+
+	//2行目：「〇〇が仲間になった」（種類名を表示用の名前に変える）
+	char nameLine[LOG_TEXT_SIZE];
+	snprintf(nameLine, sizeof(nameLine), "%sが仲間になった", FriendManager::GetDisplayName(player.GetRecruitLogName()));
+
+	//枠の位置
+	const int centerX = Application::SCREEN_SIZE_X_HALF;
+	const int left = centerX - LOG_WIDTH / 2;
+	const int right = centerX + LOG_WIDTH / 2;
+	const int bottom = LOG_TOP + LOG_PADDING * 2 + LOG_LINE_SPACE * 2;
+
+	//枠の背景
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (int)(BACK_ALPHA * alphaRate));
+	DrawBox(left, LOG_TOP, right, bottom, 0x000000, true);
+
+	//枠と文字
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (int)(255 * alphaRate));
+	DrawBox(left, LOG_TOP, right, bottom, COLOR_WHITE, false);
+	DrawStringCenter(centerX, LOG_TOP + LOG_PADDING, "説得に成功した", COLOR_SELECT, font);
+	DrawStringCenter(centerX, LOG_TOP + LOG_PADDING + LOG_LINE_SPACE, nameLine, COLOR_WHITE, font);
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 
 void RecruitUI::DrawStringCenter(int centerX, int y, const char* str, unsigned int color, int font)

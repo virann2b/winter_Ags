@@ -190,13 +190,14 @@ void GameScene::SubPostInit(void)
 		uiManager->AddUI(new EnemyStatusUI(enemyManager->GetEnemies()));
 
 		//ロックオンUI（ロックオン中の敵にマーカーを表示）
-		uiManager->AddUI(new LockOnUI([this, enemyManager]() -> const EnemyBase*
+		lockOnUI = new LockOnUI([this, enemyManager]() -> const EnemyBase*
 			{
 				//フリーモード中はロックオンしていない
 				if (gameCamera == nullptr || gameCamera->GetMode() == GameCamera::Mode::Remote) { return nullptr; }
 
 				return enemyManager->FindEnemy(lockedEnemyId);
-			}));
+			});
+		uiManager->AddUI(lockOnUI);
 	}
 
 	if (player && uiManager)
@@ -223,8 +224,13 @@ void GameScene::SubPostInit(void)
 
 void GameScene::SubPostUpdate(void)
 {
-	//ゲームに戻ってきたら操作UIを表示する（戦闘終了の演出中は隠す）
-	if (operationUI) { operationUI->SetIsDraw(clearStep == CLEAR_STEP::None); }
+	//銃を構えている間は、メニューを開いた時と同じようにHP関連以外のUI（操作方法・ロックオン）を隠す
+	const Player* aimPlayer = ActorSerch<Player>(actors);
+	const bool isAiming_ = (aimPlayer != nullptr) && aimPlayer->IsAiming();
+
+	//ゲームに戻ってきたら操作UIを表示する（戦闘終了の演出中・銃を構えている間は隠す）
+	if (operationUI) { operationUI->SetIsDraw(clearStep == CLEAR_STEP::None && !isAiming_); }
+	if (lockOnUI) { lockOnUI->SetIsDraw(!isAiming_); }
 
 	// 空の雲を流す
 	if (skyBox) { skyBox->Update(); }
@@ -396,6 +402,10 @@ void GameScene::UpdateClear(EnemyManager* enemyManager, Player* player)
 
 		// カメラを正面に切り替え（暗転で隠す）、納刀を始める
 		StartClearCamera(player);
+
+		// 召喚中のお友達はプレイヤーの後ろに並べる（暗転中に動かす）
+		if (FriendManager* friendManager = ActorSerch<FriendManager>(actors)) { friendManager->StartVictoryPose(player->GetTrans()); }
+
 		player->StartVictory();
 		blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME;
 		clearStep = CLEAR_STEP::Sheathe;
@@ -483,7 +493,7 @@ void GameScene::SubUiDraw(void)
 	if (clearStep == CLEAR_STEP::Sheathed || clearStep == CLEAR_STEP::End)
 	{
 		const int font = Font::GetIns().GetFont(FontKinds::Comand72);
-		const char* text = "討 伐 完 了";
+		const char* text = "【　任務完了　】";
 		const int width = GetDrawStringWidthToHandle(text, (int)strlen(text), font);
 		DrawStringToHandle(App::SCREEN_SIZE_X / 2 - width / 2, App::SCREEN_SIZE_Y_HALF - CLEAR_LETTERBOX_HEIGHT - 80, text, 0xffffff, font);
 	}
@@ -534,6 +544,7 @@ void GameScene::SubPreRelease(void)
 
 	//操作UIの解放
 	operationUI = nullptr;
+	lockOnUI = nullptr;
 
 	//スカイボックスの解放
 	if (skyBox)

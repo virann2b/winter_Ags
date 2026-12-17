@@ -30,6 +30,9 @@ void SkillIce::Load(void)
 	iconTag = "Element_Ice";
 	//攻撃ID
 	attackId = "Skill_Ice";
+	//着弾エフェクト
+	hitEffect = "Hit_Ice";
+
 
 	//ダメージ量
 	damage = ICE_DAMAGE;
@@ -50,8 +53,8 @@ void SkillIce::Load(void)
 
 void SkillIce::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
-	//当てる相手に当たったら消える（ダメージは相手側のOnCollisionで処理）
-	if (IsTarget(other.GetTag())) { Finish(); }
+	//当てる相手に当たったら消える
+	if (IsTarget(other.GetTag())) { OnHitTarget(other); }
 }
 
 void SkillIce::SkillStart(void)
@@ -75,10 +78,3 @@ void SkillIce::SkillUpdate(void)
 	trans.pos += moveDir * moveSpeed * TimeScale::Get();
 }
 
-void SkillIce::SkillEnd(void)
-{
-}
-
-void SkillIce::SubDraw(void)
-{
-}

@@ -5,5 +5,7 @@ EnemySpawn,Data/Effect/EnemySpawn.efkefc,Game,10
 FriendSpawn,Data/Effect/FriendSpawn.efkefc,Game,10
 GunHit,Data/Effect/Hit.efkefc,Game,10
 Hit,Data/Effect/Hit.efkefc,Game,15
-HitFire,Data/Effect/Hit_Fire.efkefc,Game,30
-SpawnArea,Data/Effect/SpawnArea.efkefc,Game,10
+Hit_Fire,Data/Effect/Hit_Fire.efkefc,Game,35
+Hit_Ice,Data/Effect/Hit_Ice.efkefc,Game,30
+Hit_Wind,Data/Effect/Hit_Wind.efkefc,Game,20
+SpawnArea,Data/Effect/SpawnArea.efkefc,Game,75

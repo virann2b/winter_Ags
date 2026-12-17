@@ -21,6 +21,9 @@ struct HitEvent
 	// 当たった位置（エフェクト用）
 	Vector3 hitPos;
 
+	// ヒットエフェクトの大きさ（当たった敵の大きさに合わせる）
+	float effectScale = 1.0f;
+
 	// 弱点硬直中にHITフラグ（弱点HITのSEに切り替える用）
 	bool isWeakHit_ = false;
 

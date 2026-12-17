@@ -8,6 +8,7 @@ class EnemyBase;
 class GameCamera;
 class RecruitUI;
 class PlayerOperationUI;
+class LockOnUI;
 class SkyBox;
 
 class GameScene : public SceneBase
@@ -56,16 +57,17 @@ private:
 	static constexpr int FRIEND_WEIGHT = 50;
 
 	// 戦闘終了の演出（納刀）
-	static constexpr int   CLEAR_SLOW_WAIT_FRAME = 45;	// 最後の敵を倒してからスローを見せる長さ（実フレーム）
-	static constexpr float CLEAR_CAM_FRONT = 320.0f;	// プレイヤーの正面への距離
-	static constexpr float CLEAR_CAM_SIDE = 80.0f;		// 横へのずらし
-	static constexpr float CLEAR_CAM_HEIGHT = 110.0f;	// カメラの高さ
-	static constexpr float CLEAR_LOOK_HEIGHT = 80.0f;	// プレイヤーのどの高さを見るか
-	static constexpr float CLEAR_CAM_FOV = 45.0f;		// 視野角（度）
-	static constexpr int   CLEAR_FLASH_FRAME = 20;		// 鞘に収まった瞬間の白いフラッシュ
-	static constexpr int   CLEAR_INPUT_WAIT_FRAME = 30;	// 鞘に収まってから入力を受け付けるまで
-	static constexpr int   CLEAR_PROMPT_BLINK = 40;		// 「ボタンを押して次へ」の点滅の周期（フレーム）
-	static constexpr int   CLEAR_LETTERBOX_HEIGHT = 80;	// 上下の黒い帯の高さ
+	static constexpr int   CLEAR_SLOW_WAIT_FRAME = 45;				// 最後の敵を倒してからスローを見せる長さ（実フレーム）
+	static constexpr float CLEAR_CAM_FRONT = 320.0f;				// プレイヤーの正面への距離
+	static constexpr float CLEAR_CAM_SIDE = 80.0f;					// 横へのずらし
+	static constexpr float CLEAR_CAM_HEIGHT = 110.0f;				// カメラの高さ
+	static constexpr float CLEAR_LOOK_HEIGHT = 80.0f;				// プレイヤーのどの高さを見るか
+	static constexpr float CLEAR_CAM_FOV = 45.0f;					// 視野角（度）
+	static constexpr int   CLEAR_FLASH_FRAME = 20;					// 鞘に収まった瞬間の白いフラッシュ
+	static constexpr int   CLEAR_END_WAIT_FRAME = 90;				// 鞘に収まってからクリア画面へ移るまで
+	static constexpr int   CLEAR_LETTERBOX_HEIGHT = 80;				// 上下の黒い帯の高さ
+	static constexpr float   CLEAR_INPUT_WAIT_FRAME = 120.0f;		// 入力を受け付けない時間
+	
 
 #pragma endregion
 
@@ -74,6 +76,9 @@ private:
 
 	//操作方法UI
 	PlayerOperationUI* operationUI = nullptr;
+
+	//ロックオンUI（銃を構えている間は隠す）
+	LockOnUI* lockOnUI = nullptr;
 
 	//ロックオン中の敵の番号
 	int lockedEnemyId;
@@ -93,6 +98,8 @@ private:
 	//プレイヤーが死亡時のフラグ
 	bool isDeadSlow;
 
+	bool isClearInputReleased_;
+
 	// 暗転の残りフレーム（0で暗転なし）
 	int blackoutCounter;
 
@@ -111,8 +118,6 @@ private:
 	int clearCounter = 0;
 	// 白いフラッシュの残りフレーム
 	int flashCounter = 0;
-	// 戦闘終了の演出で、いったんすべての入力が離されたか（押しっぱなしで飛ばさないように）
-	bool isClearInputReleased_ = false;
 
 	// 説得のUI（演出中も表示するため、UIManagerではなくここで描画する）
 	RecruitUI* recruitUI;

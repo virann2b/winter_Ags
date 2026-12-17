@@ -104,6 +104,9 @@ public:
 		return trans.pos + hitEffectPos + dir * hitEffectFront;
 	}
 
+	//HITエフェクトの大きさ（体の大きい敵は大きくする）
+	float GetHitEffectScale(void) const { return hitEffectScale; }
+
 	//必殺技を発動できるか
 	bool IsBreakChance(void) const { return breakChanceCounter > 0.0f; }
 
@@ -134,6 +137,9 @@ public:
 
 	//お友達の召喚演出中は止める（true）・再開する（false）（一閃の停止とは別に持つ）
 	void SetSummonHold(bool isHold) { isSummonHold_ = isHold; if (isHold) { velocity = Vector3(); } }
+
+	//戦闘終了の演出：指定の位置・向きに置いて、待機のまま止める
+	void StartVictoryPose(const Vector3& pos, const Quaternion& rot);
 
 	//出現演出中か（お友達の召喚が終わるのを待つ用）
 	bool IsAppearing(void) const { return IsSpawning(); }
@@ -217,7 +223,7 @@ protected:
 	virtual bool IsRecruitable(void) const { return true; }
 
 	//必殺技・出現の演出中、仲間になった後は行動停止（ステートが止まる）
-	bool IsActionStop(void) const override { return isFinishHold_ || isSummonHold_ || IsSpawning() || isRecruited_ || (isFriend_ && !isFriendActive_) || isWaiting_; }
+	bool IsActionStop(void) const override { return isFinishHold_ || isSummonHold_ || isVictoryHold_ || IsSpawning() || isRecruited_ || (isFriend_ && !isFriendActive_) || isWaiting_; }
 
 	//敵の種類名を設定（派生先のLoadで呼ぶ）
 	void SetEnemyName(const std::string& name) { enemyName = name; }
@@ -312,6 +318,9 @@ protected:
 	//HITエフェクトを体の表面に出すために、攻撃側へ前に出す距離（体の大きい敵用）
 	float hitEffectFront = 0.0f;
 
+	//HITエフェクトの大きさ（体の大きい敵用。各敵のLoadで設定する）
+	float hitEffectScale = 1.0f;
+
 	// カウント用攻撃クールタイム
 	float attackCoolTime;
 
@@ -324,6 +333,9 @@ protected:
 
 	//お友達の召喚演出で止まっているか
 	bool isSummonHold_ = false;
+
+	//戦闘終了の演出中で止めているか
+	bool isVictoryHold_ = false;
 
 	//最後に受けた攻撃属性
 	ELEMENT lastHitElement = ELEMENT::None;
@@ -408,6 +420,8 @@ protected:
 
 	//死亡アニメーション後、少しずつ消える演出を始める
 	void StartDieDissolve(void);
+	//HPが0になった瞬間の処理（当たり判定を消してから各敵の死亡処理へ）
+	void StartDie(void);
 	void UpdateDieDissolve(void);
 
 	//シールドを削る（0になったらブレイク）
@@ -459,6 +473,9 @@ protected:
 	// どれかのスキルが発動中か
 	bool IsSkillActive(void) const;
 
+	//スキル名を出して、撃つのを待っている間か
+	bool IsSkillCasting(void) const { return castingSkill != nullptr; }
+
 	/// <summary>
 	/// 属性耐性テーブル読み込み
 	/// </summary>
@@ -479,6 +496,9 @@ protected:
 
 	// 出現演出中か
 	bool IsSpawning(void) const { return spawnCounter > 0.0f; }
+
+	//その場で止める（横の速さを0にする・落下はそのまま）
+	void StopMove(void) { velocity.x = 0.0f; velocity.z = 0.0f; }
 
 	//シールドを持たせる（ボスのEnemyInitで呼ぶ）
 	void SetupShield(float max) { shieldMax = max; shield = max; shieldRegenCounter = 0.0f; }
