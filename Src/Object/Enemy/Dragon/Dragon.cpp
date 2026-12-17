@@ -9,6 +9,8 @@
 
 #include "../../Common/Collider/CapsuleCollider.h"
 
+#include "../../Skill/SkillWind/SkillWind.h"
+
 #include "State/DragonIdleState.h"
 #include "State/DragonMoveState.h"
 #include "State/DragonHitState.h"
@@ -234,6 +236,15 @@ void Dragon::Load(void)
 
 	//通常攻撃の生成
 	normalAttack = new NormalAttack(trans, IsFriend());
+
+	//スキル（風)
+	AddSkill(
+		new SkillWind(trans, IsFriend() ? SkillBase::SKILL_USER::PlayerFriend : SkillBase::SKILL_USER::Enemy),
+		DISTANCE::Middle, DISTANCE::Long,
+		WIND_COOLTIME
+	);
+
+
 	AddChildActor(normalAttack);
 	//通常攻撃を出す位置（体が大きいので正面の外側から）
 	normalAttack->SetOffset(Vector3(0.0f, ATTACK_OFFSET_POS_Y, ATTACK_OFFSET_POS_Z));

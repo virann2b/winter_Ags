@@ -432,11 +432,14 @@ void CommandScene::UpdateItem(void)
 		return;
 	}
 
+	
+
 	//使う（満タンなら使わない）
 	char text[96];
 	if (player->UseItem(type))
 	{
 		const char* stat = (type == Player::ITEM_TYPE::HpPotion) ? "HP" : "MP";
+		Snd::GetIns().Play("Recovery");
 		snprintf(text, sizeof(text), "%sを使った　%sが%d回復した", Player::GetItemName(type), stat, Player::GetItemRecovery(type));
 	}
 	else
@@ -577,7 +580,7 @@ const char* CommandScene::GetHelpText(void) const
 	{
 		if (itemSelect >= ITEM_MAX) { return "コマンドに戻ります"; }
 		if (itemSelect == (int)Player::ITEM_TYPE::HpPotion) { return "HPを回復します"; }
-		return "MPを回復します";
+		return "MPを回復します(プレイヤー専用）";
 	}
 	default:
 	{

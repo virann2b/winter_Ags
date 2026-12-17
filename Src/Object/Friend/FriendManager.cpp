@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "../../Manager/Effect/EffectManager.h"
+#include "../../Manager/Sound/SoundManager.h"
 
 #include "../Enemy/EnemyBase.h"
 #include "../Enemy/EnemyManager.h"
@@ -104,6 +105,9 @@ bool FriendManager::SummonToSlot(int slot, int index)
 	const Vector3 footPos = body->GetTrans().pos + Vector3::Yonly(body->GetShadowFootY());
 	const float effScale = body->GetShadowSize() / SPAWN_AREA_BASE_SIZE;
 	Eff::GetIns().Play("SpawnArea", footPos, Vector3(), effScale);
+
+	//召喚SE
+	Snd::GetIns().Play("Summon");
 
 	//出現が終わるまで、ほかの召喚中のお友達を止める
 	summoningSlot = slot;

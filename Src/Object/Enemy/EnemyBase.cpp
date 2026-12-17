@@ -502,14 +502,14 @@ void EnemyBase::ForceIdle(void)
 
 void EnemyBase::StartDie(void)
 {
-	//HPが0になった瞬間に当たり判定を消す（倒れている間に攻撃が当たったり、押し出したりしないように）
+	//HPが0になった瞬間に当たり判定を消す
 	SetJudgeFlg(false);
 
 	//床の判定もなくなるので、重力を切ってその場に止める
 	SetGravityFlg(false);
 	velocity = Vector3();
 
-	//各敵の死亡処理（死亡状態へ）
+	//各敵の死亡処理
 	OnDie();
 }
 
@@ -526,6 +526,9 @@ void EnemyBase::StartDieDissolve(void)
 
 	//消え始めたら影もなくす
 	SetShadowHide(true);
+
+	//撃破SE
+	Snd::GetIns().Play("Enemy_Die");
 }
 
 void EnemyBase::UpdateDieDissolve(void)
@@ -705,6 +708,9 @@ void EnemyBase::StartSpawn(void)
 	//出現演出カウントをリセット
 	spawnCounter = SPAWN_FRAME;
 
+	//出現した瞬間にターゲット
+	FaceToTarget();
+
 	//出現エフェクトを再生
 	if (!Eff::GetIns().IsPlaying(spawnEffectHandle))
 	{
@@ -715,6 +721,9 @@ void EnemyBase::StartSpawn(void)
 void EnemyBase::UpdateSpawn(void)
 {
 	if (!IsSpawning()) { return; }
+
+	//出現中に向き修正
+	FaceToTarget();
 
 	//残りフレームを減らす
 	spawnCounter -= TimeScale::Get();

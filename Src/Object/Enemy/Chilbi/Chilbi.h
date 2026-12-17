@@ -136,10 +136,10 @@ private:
 	//チルビーの重さ
 	static constexpr int CHILIBI_WEIGHT = 100;
 
-	//攻撃準備の時間（止まって構えてから攻撃するまでのフレーム）
+	//攻撃準備の時間
 	static constexpr float ATTACK_READY_FRAME = 30.0f;
 
-	//ファイアのクールタイム（フレーム）
+	//ファイアのクールタイム
 	static constexpr float FIRE_COOLTIME = 180.0f;
 
 	//通常攻撃

@@ -6,14 +6,12 @@
 
 void HitSoundObserver::OnHit(const HitEvent& hitEvent)
 {
-	//プレイヤーが受けたときは鳴らさない
-	if (hitEvent.isPlayerTarget_) { return; }
-
-	//HITSEが設定競れてなかったら何もしない
+	//HITSEが設定されてなかったら何もしない
 	if (hitEvent.param == nullptr || hitEvent.param->hitSE.empty()) { return; }
 
-	//弱点硬直中は弱点HIT、それ以外は攻撃IDのSE
-	Snd::GetIns().Play(hitEvent.isWeakHit_ ? WEAK_HIT_SE : hitEvent.param->hitSE);
+	//弱点硬直中は弱点HIT、それ以外は攻撃IDのSE（プレイヤーが受けたときも攻撃IDのSEを鳴らす）
+	const bool isWeak_ = hitEvent.isWeakHit_ && !hitEvent.isPlayerTarget_;
+	Snd::GetIns().Play(isWeak_ ? WEAK_HIT_SE : hitEvent.param->hitSE);
 }
 
 void HitEffectObserver::OnHit(const HitEvent& hitEvent)

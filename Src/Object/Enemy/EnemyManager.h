@@ -38,13 +38,19 @@ public:
 	//敵一覧
 	const std::vector<EnemyBase*>& GetEnemies(void) const { return enemies; }
 
-	//必殺技の演出中、すべての敵を止める（true）・再開する（false）
+	//ボス（いなければnullptr）
+	EnemyBase* GetBoss(void) const { return boss; }
+
+	//ボスの出現を止める（説得の途中などはtrue）
+	void SetBossAppearHold(bool isHold) { isBossAppearHold_ = isHold; }
+
+	//必殺技の演出中、すべての敵を止める
 	void SetAllFinishFreeze(bool isStop);
 
-	//お友達の召喚演出中、すべての敵を止める（true）・再開する（false）
+	//お友達の召喚演出中、すべての敵を止める
 	void SetAllSummonHold(bool isHold);
 
-	//召喚中のお友達を取得する関数を設定（敵はプレイヤーとお友達の近いほうを狙う）
+	//召喚中のお友達を取得する関数を設定
 	void SetFriendFinder(std::function<std::vector<const EnemyBase*>(void)> finder) { findFriends = finder; }
 
 private:
@@ -54,6 +60,9 @@ private:
 
 	//ボス（残りの敵を全て倒すと出現する）
 	EnemyBase* boss = nullptr;
+
+	//ボスの出現を止めているか（説得の途中など）
+	bool isBossAppearHold_ = false;
 
 	//ボスの表示名（画面の上のHPバーに出す）
 	static constexpr const char* BOSS_NAME = "ボス チルビー";

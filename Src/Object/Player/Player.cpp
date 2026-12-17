@@ -908,8 +908,6 @@ void Player::SubUpdate(void)
 	//説得失敗後のクールタイム・「MPが足りない」の表示時間（スローに関係なく実フレームで減らす）
 	if (recruitCoolTime > 0.0f) { recruitCoolTime = (std::max)(recruitCoolTime - 1.0f, 0.0f); }
 	if (recruitMpShortCounter > 0.0f) { recruitMpShortCounter = (std::max)(recruitMpShortCounter - 1.0f, 0.0f); }
-	//説得成功のログの表示時間
-	if (recruitLogCounter > 0.0f) { recruitLogCounter = (std::max)(recruitLogCounter - 1.0f, 0.0f); }
 
 	//スキルのクールタイム（説得のクールタイムと同じく実フレームで減らす）
 	for (float& cool : skillCoolCounter)
@@ -1333,11 +1331,19 @@ void Player::RecruitUpdate(void)
 	case RECRUIT_STEP::Talk:	RecruitTalkUpdate();	break;
 	case RECRUIT_STEP::Vanish:
 	{
-		//敵が消え終わったら待機へ
+		//敵が消え終わったら、ログを見せて決定ボタンを待つ
 		const EnemyBase* enemy = findEnemy ? findEnemy(recruitEnemyId) : nullptr;
-		if (enemy == nullptr || enemy->IsDieEnd()) { ChangeState(STATE::Idle); }
+		if (enemy == nullptr || enemy->IsDieEnd()) { recruitStep = RECRUIT_STEP::Result; }
 		break;
 	}
+	case RECRUIT_STEP::Result:
+		//決定ボタンで説得を終わる
+		if (Input::GetIns().GetInfo(KEY_TYPE::Enter).down)
+		{
+			Snd::GetIns().Play("Comand_Decision");
+			ChangeState(STATE::Idle);
+		}
+		break;
 	default:
 		//対象がいないなど、始められなかった場合は待機へ
 		ChangeState(STATE::Idle);
@@ -1561,7 +1567,6 @@ void Player::RecruitSuccess(void)
 
 		//「説得に成功した」「〇〇が仲間になった」のログを出す
 		recruitLogName = enemy->GetEnemyName();
-		recruitLogCounter = RECRUIT_LOG_FRAME;
 	}
 
 	//消え終わるまで待つ

@@ -110,8 +110,8 @@ void RecruitUI::DrawSuccessLog(void) const
 {
 	const int font = Font::GetIns().GetFont(FontKinds::Comand36);
 
-	//消える前に少しずつ薄くする（0～1）
-	const float alphaRate = (std::min)(player.GetRecruitLogRate() / LOG_FADE_RATE, 1.0f);
+	//敵が消え終わって、決定ボタンを待っている間か
+	const bool isWaitInput_ = (player.GetRecruitStep() == Player::RECRUIT_STEP::Result);
 
 	//2行目：「〇〇が仲間になった」（種類名を表示用の名前に変える）
 	char nameLine[LOG_TEXT_SIZE];
@@ -121,18 +121,24 @@ void RecruitUI::DrawSuccessLog(void) const
 	const int centerX = Application::SCREEN_SIZE_X_HALF;
 	const int left = centerX - LOG_WIDTH / 2;
 	const int right = centerX + LOG_WIDTH / 2;
-	const int bottom = LOG_TOP + LOG_PADDING * 2 + LOG_LINE_SPACE * 2;
+	const int bottom = LOG_TOP + LOG_PADDING * 2 + LOG_LINE_SPACE * 2 + (isWaitInput_ ? LOG_PROMPT_SPACE : 0);
 
 	//枠の背景
-	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (int)(BACK_ALPHA * alphaRate));
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, BACK_ALPHA);
 	DrawBox(left, LOG_TOP, right, bottom, 0x000000, true);
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
 	//枠と文字
-	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (int)(255 * alphaRate));
 	DrawBox(left, LOG_TOP, right, bottom, COLOR_WHITE, false);
 	DrawStringCenter(centerX, LOG_TOP + LOG_PADDING, "説得に成功した", COLOR_SELECT, font);
 	DrawStringCenter(centerX, LOG_TOP + LOG_PADDING + LOG_LINE_SPACE, nameLine, COLOR_WHITE, font);
-	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+	//決定ボタンを待っている間
+	if (isWaitInput_)
+	{
+		const int smallFont = Font::GetIns().GetFont(FontKinds::Comand24);
+		DrawStringCenter(centerX, LOG_TOP + LOG_PADDING + LOG_LINE_SPACE * 2, "決定ボタンで閉じる", LOG_PROMPT_COLOR, smallFont);
+	}
 }
 
 void RecruitUI::DrawStringCenter(int centerX, int y, const char* str, unsigned int color, int font)

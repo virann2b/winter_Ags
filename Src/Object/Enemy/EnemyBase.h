@@ -196,6 +196,9 @@ public:
 	//スキルのMPを払う関数を設定（お友達はプレイヤーのMPを使う）
 	void SetUseMpFunc(std::function<bool(int)> func) { useMpFunc = func; }
 
+	// 出現演出中か
+	bool IsSpawning(void) const { return spawnCounter > 0.0f; }
+
 #pragma endregion
 
 #pragma region スキル名の表示
@@ -252,13 +255,13 @@ protected:
 	// 停止距離
 	static constexpr float DEFAULT_STOP_RANGE = 200.0f;
 
-	// 弱点の反動（左右の揺れ）
+	// 弱点の反動
 	static constexpr float SHAKE_FRAME = 15.0f;		// 揺れる時間（フレーム）
 	static constexpr float SHAKE_WIDTH = 20.0f;		// 最初の揺れ幅
 	static constexpr float SHAKE_COUNT = 3.0f;		// 揺れる間の往復回数
 
 	// 怯み値
-	static constexpr float DEFAULT_STAGGER_MAX = 100.0f;			// 最大値
+	static constexpr float DEFAULT_STAGGER_MAX = 100.0f;	// 最大値
 
 	// 体勢崩れ中は怯み値を削らない時間
 	static constexpr float BREAK_GUARD_FRAME = 60.0f;
@@ -312,13 +315,13 @@ protected:
 	// UIを出す高さ
 	float uiOffsetY = 200.0f;
 
-	//ロックオンのマーカーの高さ（体の中心から。派生先のLoadで設定）
+	//ロックオンのマーカーの高さ
 	float lockOnOffsetY = 0.0f;
 
-	//HITエフェクトを体の表面に出すために、攻撃側へ前に出す距離（体の大きい敵用）
+	//HITエフェクトを体の表面に出すために、攻撃側へ前に出す距離
 	float hitEffectFront = 0.0f;
 
-	//HITエフェクトの大きさ（体の大きい敵用。各敵のLoadで設定する）
+	//HITエフェクトの大きさ
 	float hitEffectScale = 1.0f;
 
 	// カウント用攻撃クールタイム
@@ -326,7 +329,7 @@ protected:
 
 	//受付残り時間
 	float breakChanceCounter = 0.0f;	
-	//必殺技を受けている最中か（斬られるまで。アニメーションも止める）
+	//必殺技の演出中フラグ
 	bool isBreakFinished_ = false;		
 	//必殺技の演出が終わるまで行動を止めるか
 	bool isFinishHold_ = false;
@@ -493,9 +496,6 @@ protected:
 	/// <param name="weakelememt">う</param>
 	/// <returns></returns>
 	bool IsWeak(ELEMENT element) const;
-
-	// 出現演出中か
-	bool IsSpawning(void) const { return spawnCounter > 0.0f; }
 
 	//その場で止める（横の速さを0にする・落下はそのまま）
 	void StopMove(void) { velocity.x = 0.0f; velocity.z = 0.0f; }

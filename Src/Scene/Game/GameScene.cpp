@@ -12,6 +12,7 @@
 #include "../../Manager/Font/FontManager.h"
 #include "../../Manager/Hit/HitNotifier.h"
 #include "../../Manager/Hit/HitObservers.h"
+#include "../../Manager/Effect/EffectManager.h"
 
 #include "../../Manager/Camera/Game/GameCamera.h"
 #include "../../Manager/Camera/CurrentCamera.h"
@@ -25,6 +26,7 @@
 #include "../ActorUseDefine.h"
 
 #include "../Common/PostEffect/CRTPostEffect/CRTPostEffect.h"
+#include "../Common/PostEffect/FocusLinesPostEffect/FocusLinesPostEffect.h"
 
 #include "../../Object/Common/DebugObject/BoxDebugObject.h"
 #include "../../Object/Common/DebugObject/SphereDebugObject.h"
@@ -109,6 +111,8 @@ void GameScene::SubPostInit(void)
 	blackoutCounter = 0;
 	clearStep = CLEAR_STEP::None;
 	clearCounter = 0;
+	bossStep = BOSS_STEP::None;
+	bossCounter = 0;
 	flashCounter = 0;
 	isClearInputReleased_ = false;
 
@@ -266,9 +270,14 @@ void GameScene::SubPostUpdate(void)
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
 	Player* player = ActorSerch<Player>(actors);
 
+	// 説得の途中（ログを閉じるまで）はボスを出さない
+	enemyManager->SetBossAppearHold(player->GetRecruitStep() != Player::RECRUIT_STEP::None);
 
-	// 敵が絶滅していない・プレイヤーが死亡していない場合のみ
-	if(!enemyManager->IsAllDead() && !player->IsDead())
+	// ボス登場の演出（ボスが出現したらカメラで見せる）
+	UpdateBossIntro(enemyManager, player);
+
+	// 敵が絶滅していない・プレイヤーが死亡していない・ボス登場の演出中でない場合のみ
+	if(!enemyManager->IsAllDead() && !player->IsDead() && !IsBossIntro())
 	{
 		//ポーズ画面（ゲームに戻る・操作説明・ゲーム終了）
 		if (Input::GetIns().GetInfo(KEY_TYPE::End).down)
@@ -445,6 +454,130 @@ void GameScene::UpdateClear(EnemyManager* enemyManager, Player* player)
 	}
 }
 
+void GameScene::UpdateBossIntro(EnemyManager* enemyManager, Player* player)
+{
+	if (enemyManager == nullptr || player == nullptr) { return; }
+
+	EnemyBase* boss = enemyManager->GetBoss();
+	if (boss == nullptr) { return; }
+
+	switch (bossStep)
+	{
+	case BOSS_STEP::None:
+	{
+		// ボスが出番待ちから出てきた瞬間に始める（戦闘終了の演出中は出さない）
+		if (boss->IsWaiting() || boss->IsDead() || clearStep != CLEAR_STEP::None) { break; }
+
+		// プレイヤー・敵・お友達を止めて、HPなどのUIを隠す
+		SetBossIntroHold(enemyManager, player, true);
+		if (UIManager* uiManager = ActorSerch<UIManager>(actors)) { uiManager->SetVisible(false); }
+
+		// ボス以外を描画しない（一閃と同じ。ステージなどの描画を無視する設定のものは残る）
+		ActorBase::SetDrawFocus({ boss });
+
+		// ボスの足元
+		const Vector3 bossPos = boss->GetTrans().pos;
+		const Vector3 footPos = bossPos + Vector3::Yonly(boss->GetShadowFootY());
+
+		// プレイヤーの方から、ボスを下からあおって映す（暗転で切り替えを隠す）
+		Vector3 dir = player->GetTrans().pos - bossPos;
+		dir.y = 0.0f;
+		if (dir.LengthSq() <= 0.000001f) { dir = Vector3(0.0f, 0.0f, -1.0f); }
+		dir.Normalize();
+
+		bossCamPos = footPos + dir * BOSS_CAM_FRONT + Vector3::Yonly(BOSS_CAM_HEIGHT);
+		bossLookPos = footPos + Vector3::Yonly(BOSS_LOOK_HEIGHT);
+		ApplyBossCamera(Vector3());
+		blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME;
+
+		// 演出に入ったら通常戦のBGMを止める
+		Snd::GetIns().Stop("GameBgm");
+
+		// 足元に大きな召喚エフェクト
+		Eff::GetIns().Play("SpawnArea", footPos, Vector3(), BOSS_SPAWN_EFFECT_SCALE);
+
+		//出現SE
+		Snd::GetIns().Play("BossSpawn");
+
+		bossCounter = 0;
+		bossStep = BOSS_STEP::Appear;
+		break;
+	}
+
+	case BOSS_STEP::Appear:
+		// 演出中は止めたままにする（召喚の演出が終わって再開されても止め直す）
+		SetBossIntroHold(enemyManager, player, true);
+
+		// ボスが現れ切るまで待つ
+		if (boss->IsSpawning()) { break; }
+
+		// 現れ切った瞬間：集中線・揺れ・低い効果音
+		AddPostEffect(new FocusLinesPostEffect(BOSS_FOCUS_INTENSITY, BOSS_FOCUS_SPEED, BOSS_FOCUS_LINE_COUNT));
+		Snd::GetIns().Play("BossAppear");
+
+		//衝撃SE
+		Snd::GetIns().Play("BossImpact");
+
+		// ボス戦のBGMを流す
+		Snd::GetIns().Play("BossBgm");
+
+		bossCounter = 0;
+		bossStep = BOSS_STEP::Name;
+		break;
+
+	case BOSS_STEP::Name:
+	{
+		SetBossIntroHold(enemyManager, player, true);
+		++bossCounter;
+
+		// 画面の揺れ（だんだん小さく）
+		if (bossCounter <= BOSS_SHAKE_FRAME)
+		{
+			const float power = BOSS_SHAKE_POWER * (1.0f - (float)bossCounter / (float)BOSS_SHAKE_FRAME);
+			const Vector3 offset(
+				(GetRand(200) - 100) / 100.0f * power,
+				(GetRand(200) - 100) / 100.0f * power,
+				0.0f);
+			ApplyBossCamera(offset);
+		}
+
+		// 名前を見せ終わったら戦闘へ戻る
+		if (bossCounter < BOSS_NAME_FRAME) { break; }
+
+		// 集中線を消して、カメラをプレイヤーに戻す（暗転で切り替えを隠す）
+		RemovePostEffect<FocusLinesPostEffect>();
+		CurrentCamera::Get().EndEvent();
+
+		// 描画の限定を解除
+		ActorBase::ClearDrawFocus();
+		blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME;
+
+		// 止めていたものを再開して、UIを戻す（上にボスのHPバーが出る）
+		SetBossIntroHold(enemyManager, player, false);
+		if (UIManager* uiManager = ActorSerch<UIManager>(actors)) { uiManager->SetVisible(true); }
+
+		bossStep = BOSS_STEP::End;
+		break;
+	}
+
+	default:
+		break;
+	}
+}
+
+void GameScene::SetBossIntroHold(EnemyManager* enemyManager, Player* player, bool isHold)
+{
+	if (enemyManager) { enemyManager->SetAllSummonHold(isHold); }
+	if (player) { player->SetSummonHold(isHold); }
+	if (FriendManager* friendManager = ActorSerch<FriendManager>(actors)) { friendManager->SetAllFreeze(isHold); }
+}
+
+void GameScene::ApplyBossCamera(const Vector3& offset)
+{
+	// 位置と注視点を同じだけずらして揺らす
+	CurrentCamera::Get().StartEvent(new FixedCameraEvent(bossCamPos + offset, bossLookPos + offset, Deg2Rad(BOSS_CAM_FOV)));
+}
+
 void GameScene::StartClearCamera(Player* player)
 {
 	const Vector3& pos = player->GetTrans().pos;
@@ -481,6 +614,36 @@ void GameScene::SubUiDraw(void)
 
 	// 説得のUI
 	if (recruitUI) { recruitUI->Draw(); }
+
+	// ボス登場の演出：上下の黒い帯と名前
+	if (IsBossIntro())
+	{
+		DrawBox(0, 0, App::SCREEN_SIZE_X, CLEAR_LETTERBOX_HEIGHT, 0x000000, true);
+		DrawBox(0, App::SCREEN_SIZE_Y - CLEAR_LETTERBOX_HEIGHT, App::SCREEN_SIZE_X, App::SCREEN_SIZE_Y, 0x000000, true);
+
+		const EnemyManager* bossManager = ActorSerch<EnemyManager>(actors);
+		const EnemyBase* boss = bossManager ? bossManager->GetBoss() : nullptr;
+		if (bossStep == BOSS_STEP::Name && boss)
+		{
+			// だんだん浮かび上がる
+			const int alpha = (bossCounter >= BOSS_NAME_FADE_FRAME) ? 255 : 255 * bossCounter / BOSS_NAME_FADE_FRAME;
+			SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
+
+			// 小さく「BOSS」、その下に名前を大きく
+			const int smallFont = Font::GetIns().GetFont(FontKinds::Comand24);
+			const int bigFont = Font::GetIns().GetFont(FontKinds::Comand72);
+			const char* label = "― BOSS ―";
+			const char* name = boss->GetBossName().c_str();
+			const int labelWidth = GetDrawStringWidthToHandle(label, (int)strlen(label), smallFont);
+			const int nameWidth = GetDrawStringWidthToHandle(name, (int)strlen(name), bigFont);
+			const int nameY = App::SCREEN_SIZE_Y - CLEAR_LETTERBOX_HEIGHT - 160;
+
+			DrawStringToHandle(App::SCREEN_SIZE_X / 2 - labelWidth / 2, nameY - 36, label, 0xff4040, smallFont);
+			DrawStringToHandle(App::SCREEN_SIZE_X / 2 - nameWidth / 2, nameY, name, 0xffffff, bigFont);
+
+			SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+		}
+	}
 
 	// 戦闘終了の演出：上下の黒い帯
 	if (clearStep == CLEAR_STEP::Sheathe || clearStep == CLEAR_STEP::Sheathed || clearStep == CLEAR_STEP::End)

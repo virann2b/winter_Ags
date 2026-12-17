@@ -37,7 +37,7 @@ void NormalAttack::Load(void)
 	SetJudgeFlg(false);
 
 	//UŒ‚ƒpƒ‰ƒ[ƒ^’Ç‰Á
-	ApplyAttackParam(attackId, tag);
+	ApplyAttackParam("Enemy_NormalAttack", tag);
 }
 
 void NormalAttack::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)

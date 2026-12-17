@@ -44,7 +44,8 @@ private:
 	static constexpr int LOG_TOP = 600;					//枠の上端
 	static constexpr int LOG_PADDING = 16;				//枠の内側の余白（上下）
 	static constexpr int LOG_LINE_SPACE = 48;			//行の間隔
-	static constexpr float LOG_FADE_RATE = 0.2f;		//残りがこの割合を切ったら薄くしていく
+	static constexpr int LOG_PROMPT_SPACE = 36;			//「決定ボタンで閉じる」の行の高さ
+	static constexpr unsigned int LOG_PROMPT_COLOR = 0xcccccc;	//「決定ボタンで閉じる」の色
 	static constexpr int LOG_TEXT_SIZE = 128;			//文字列の最大の長さ
 
 	//会話中の上下の黒い帯の高さ

@@ -1,6 +1,7 @@
 #pragma once
 
 #include"../SceneBase.h"
+#include "../../Common/Vector3.h"
 
 class Player;
 class EnemyManager;
@@ -67,6 +68,20 @@ private:
 	static constexpr int   CLEAR_END_WAIT_FRAME = 90;				// 鞘に収まってからクリア画面へ移るまで
 	static constexpr int   CLEAR_LETTERBOX_HEIGHT = 80;				// 上下の黒い帯の高さ
 	static constexpr float   CLEAR_INPUT_WAIT_FRAME = 120.0f;		// 入力を受け付けない時間
+
+	// ボス登場の演出
+	static constexpr float BOSS_CAM_FRONT = 650.0;					// ボスの正面（プレイヤー側）への距離
+	static constexpr float BOSS_CAM_HEIGHT = 80.0f;					// カメラの高さ
+	static constexpr float BOSS_LOOK_HEIGHT = 200.0f;				// ボスのどの高さを見るか
+	static constexpr float BOSS_CAM_FOV = 50.0f;					// 視野角
+	static constexpr float BOSS_SPAWN_EFFECT_SCALE = 3.0f;			// 足元の召喚エフェクトの大きさ
+	static constexpr int   BOSS_NAME_FRAME = 110;					// 名前を見せる時間
+	static constexpr int   BOSS_NAME_FADE_FRAME = 15;				// 名前が浮かび上がるまで
+	static constexpr int   BOSS_SHAKE_FRAME = 30;					// 画面が揺れる長さ
+	static constexpr float BOSS_SHAKE_POWER = 20.0f;				// 揺れの大きさ
+	static constexpr float BOSS_FOCUS_INTENSITY = 1.0f;				// 集中線の強さ
+	static constexpr float BOSS_FOCUS_SPEED = 8.0f;					// 集中線の変化の速さ
+	static constexpr float BOSS_FOCUS_LINE_COUNT = 60.0f;			// 集中線の本数
 	
 
 #pragma endregion
@@ -114,6 +129,21 @@ private:
 		End,		// クリア画面へ移った
 	};
 	CLEAR_STEP clearStep = CLEAR_STEP::None;
+
+	// ボス登場の演出の段階
+	enum class BOSS_STEP
+	{
+		None,		// まだボスが出ていない
+		Appear,		// ボスが現れている（召喚の演出が終わるまで）
+		Name,		// 集中線・揺れ・名前を見せる
+		End,		// 演出が終わって戦闘中
+	};
+	BOSS_STEP bossStep = BOSS_STEP::None;
+	// 段階ごとの経過フレーム
+	int bossCounter = 0;
+	// ボスを映すカメラの位置・注視点（揺れの基準）
+	Vector3 bossCamPos;
+	Vector3 bossLookPos;
 	// 段階ごとの経過フレーム
 	int clearCounter = 0;
 	// 白いフラッシュの残りフレーム
@@ -140,6 +170,15 @@ private:
 
 	// 開始時に敵の出現が見えるよう、プレイヤーとカメラを敵の方向へ向ける
 	void FaceToEnemies(Player* player, EnemyManager* enemyManager);
+
+	// ボス登場の演出（ボスが出現してから戦闘に戻るまで）
+	void UpdateBossIntro(EnemyManager* enemyManager, Player* player);
+	// ボス登場の演出中か（操作・コマンドを止める）
+	bool IsBossIntro(void) const { return bossStep == BOSS_STEP::Appear || bossStep == BOSS_STEP::Name; }
+	// 演出中はプレイヤー・敵・お友達を止める（true）・再開する（false）
+	void SetBossIntroHold(EnemyManager* enemyManager, Player* player, bool isHold);
+	// ボスを下からあおるカメラ（offsetは揺れのずれ）
+	void ApplyBossCamera(const Vector3& offset);
 
 
 };

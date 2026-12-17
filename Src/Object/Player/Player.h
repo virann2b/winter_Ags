@@ -115,6 +115,7 @@ public:
 		Mash,		//連打
 		Talk,		//会話
 		Vanish,		//成功：敵が消えるのを待つ
+		Result,		//成功：ログを見せて決定ボタンを待つ
 
 		Max
 	};
@@ -133,10 +134,8 @@ public:
 	bool IsRecruitMpShort(void) const { return recruitMpShortCounter > 0.0f; }
 	//ロックオン中の敵を説得できるか（MP以外の条件。発動アイコンの表示用）
 	bool CanRecruitLockOn(void) const;
-	//説得成功のログを表示する間か
-	bool IsRecruitLog(void) const { return recruitLogCounter > 0.0f; }
-	//説得成功のログの残り時間の割合（1～0）
-	float GetRecruitLogRate(void) const { return recruitLogCounter / RECRUIT_LOG_FRAME; }
+	//説得成功のログを表示する間か（成功してから決定ボタンを押すまで）
+	bool IsRecruitLog(void) const { return recruitStep == RECRUIT_STEP::Vanish || recruitStep == RECRUIT_STEP::Result; }
 	//仲間になった敵の種類名（ログの表示用）
 	const std::string& GetRecruitLogName(void) const { return recruitLogName; }
 
@@ -428,7 +427,6 @@ private:
 	static constexpr int   RECRUIT_NEED_CORRECT = 1;		//成功に必要な正解数（2問中）
 	static constexpr float RECRUIT_COOL_TIME = 600.0f;		//失敗後に説得できない時間
 	static constexpr float RECRUIT_MP_SHORT_FRAME = 90.0f;	//「MPが足りない」を表示する時間
-	static constexpr float RECRUIT_LOG_FRAME = 180.0f;		//説得成功のログを表示する時間（3秒）
 
 	//説得中のカメラ
 	static constexpr float RECRUIT_CAM_BACK = 300.0f;		//プレイヤーから後方への距離
@@ -557,8 +555,6 @@ private:
 	float recruitCoolTime = 0.0f;
 	//「MPが足りない」の表示残り時間
 	float recruitMpShortCounter = 0.0f;
-	//説得成功のログの表示残り時間
-	float recruitLogCounter = 0.0f;
 	//仲間になった敵の種類名（ログの表示用）
 	std::string recruitLogName;
 

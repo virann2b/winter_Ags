@@ -206,11 +206,14 @@ void EnemyManager::UpdateBossAppear(void)
 	//ボスがいない・もう出現している
 	if (boss == nullptr || !boss->IsWaiting()) { return; }
 
-	//ボス以外に生きている敵がいる間は出さない
+	//説得の途中などは出さない
+	if (isBossAppearHold_) { return; }
+
+	//ボス以外の敵が全員消え切るまで（倒れる・説得されて消える演出の途中）は出さない
 	for (const EnemyBase* enemy : enemies)
 	{
 		if (enemy == nullptr || enemy == boss) { continue; }
-		if (!enemy->IsDead()) { return; }
+		if (!enemy->IsDieEnd()) { return; }
 	}
 
 	//出現

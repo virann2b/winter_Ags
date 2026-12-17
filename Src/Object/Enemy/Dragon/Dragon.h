@@ -138,9 +138,13 @@ private:
 	//当たり判定の半径
 	static constexpr float BODY_RADIUS = 160.0f;
 
-	//通常攻撃を出す位置（体が大きいので正面の外側から）
+	//通常攻撃を出す位置
 	static constexpr float ATTACK_OFFSET_POS_Y = -40.0f;	//高さ
 	static constexpr float ATTACK_OFFSET_POS_Z = 220.0f;	//正面の距離
+
+	//ウィンドのクールタイム
+	static constexpr float WIND_COOLTIME = 180.0f;
+
 
 	//通常攻撃
 	NormalAttack* normalAttack;

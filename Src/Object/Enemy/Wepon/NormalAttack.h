@@ -10,7 +10,7 @@ class NormalAttack : public ActorBase
 public:
 
 	//攻撃IDの初期値
-	static constexpr const char* DEFAULT_ATTACK_ID = "NormalAttack";
+	static constexpr const char* DEFAULT_ATTACK_ID = "Enemy_NormalAttack";
 
 	//ownerTrans：使う敵のTransform
 	//isFriend：お友達の通常攻撃（敵に当たる）ならtrue
