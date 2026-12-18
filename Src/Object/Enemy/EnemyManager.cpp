@@ -3,7 +3,6 @@
 #include "EnemyManager.h"
 
 #include "Chilbi/Chilbi.h"
-#include "Chilbi/Chilbi_2.h"
 #include "Chilbi/Chilbi_Boss.h"
 #include "Dragon/Dragon.h"
 
@@ -15,11 +14,17 @@ EnemyManager::EnemyManager()
 
 void EnemyManager::Load(void)
 {
-	//通常の敵（4体）
+	//通常の敵：最初はチルビーとドラゴンの2体
 	CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(-900, 50, 1300));
 	CreateEnemy(EnemyBase::ENEMY_TYPE::Dragon, Vector3(-300, 50, 1300));
-	//CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(300, 50, 1300));
-	//CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_2, Vector3(900, 50, 1300));
+
+	//出番待ちの通常の敵：どちらかが倒れたら1体ずつ出す（通常の敵は全部で3体）
+	//（あとから作ると当たり判定に登録されないので、最初に作って隠しておく）
+	if (EnemyBase* reserve = CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi, Vector3(300, 50, 1300)))
+	{
+		reserve->SetWaiting();
+		reserveEnemies.push_back(reserve);
+	}
 
 	//ボス
 	boss = CreateEnemy(EnemyBase::ENEMY_TYPE::Chilbi_Boss, Vector3(0, 50, 1300));
@@ -39,11 +44,6 @@ EnemyBase* EnemyManager::CreateEnemy(EnemyBase::ENEMY_TYPE type, const Vector3& 
 	case EnemyBase::ENEMY_TYPE::Chilbi:
 	{
 		enemy = new Chilbi(pos);
-		break;
-	}
-	case EnemyBase::ENEMY_TYPE::Chilbi_2:
-	{
-		enemy = new Chilbi_2(pos);
 		break;
 	}
 	case EnemyBase::ENEMY_TYPE::Chilbi_Boss:
@@ -166,6 +166,9 @@ void EnemyManager::SetTargetPos(const Vector3* pos)
 
 void EnemyManager::SubUpdate(void)
 {
+	//出番待ちの通常の敵の出現判定
+	UpdateReserveAppear();
+
 	//ボスの出現判定
 	UpdateBossAppear();
 
@@ -199,6 +202,32 @@ void EnemyManager::SubUpdate(void)
 
 		enemy->SetTargetPos(nearest);
 	}
+}
+
+void EnemyManager::UpdateReserveAppear(void)
+{
+	//出番待ちがもういない
+	if (reserveEnemies.empty()) { return; }
+
+	//説得の途中などは出さない
+	if (isBossAppearHold_) { return; }
+
+	//今出ている通常の敵（出番待ち・ボス・倒れた敵は数えない）
+	int fieldCount = 0;
+	for (const EnemyBase* enemy : enemies)
+	{
+		if (enemy == nullptr || enemy == boss) { continue; }
+		if (enemy->IsWaiting() || enemy->IsDead()) { continue; }
+		++fieldCount;
+	}
+
+	//減っていなければ出さない
+	if (fieldCount >= FIELD_ENEMY_MAX) { return; }
+
+	//1体だけ出す（1フレームに1体）
+	EnemyBase* next = reserveEnemies.front();
+	reserveEnemies.erase(reserveEnemies.begin());
+	if (next) { next->AppearFromWait(); }
 }
 
 void EnemyManager::UpdateBossAppear(void)

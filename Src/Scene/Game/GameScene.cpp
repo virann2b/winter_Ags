@@ -113,6 +113,7 @@ void GameScene::SubPostInit(void)
 	clearCounter = 0;
 	bossStep = BOSS_STEP::None;
 	bossCounter = 0;
+	summonCamCounter = -1;
 	flashCounter = 0;
 	isClearInputReleased_ = false;
 
@@ -146,7 +147,7 @@ void GameScene::SubPostInit(void)
 		// カメラ切り替え時の暗転を開始する関数をプレイヤーに渡す
 		player->SetBlackout([this]() { blackoutCounter = BLACKOUT_HOLD_FRAME + BLACKOUT_FADE_FRAME; });
 
-		// 線がステージに当たるか調べる関数をプレイヤーに渡す（会話のカメラが壁の裏に入らないようにする）
+		// 線がステージに当たるか調べる関数をプレイヤーに渡す
 		if (Stage* stage = ActorSerch<Stage>(actors))
 		{
 			player->SetStageLineCheck([stage](const Vector3& start, const Vector3& end, Vector3& hitPos)
@@ -187,13 +188,14 @@ void GameScene::SubPostInit(void)
 
 	//操作方法UI
 	operationUI = new PlayerOperationUI(*player);
+	operationUI->SetFriendManager(friendManager);
 	
 	if (uiManager && enemyManager)
 	{
 		//敵ステータス関連UI
 		uiManager->AddUI(new EnemyStatusUI(enemyManager->GetEnemies()));
 
-		//ロックオンUI（ロックオン中の敵にマーカーを表示）
+		//ロックオンUI
 		lockOnUI = new LockOnUI([this, enemyManager]() -> const EnemyBase*
 			{
 				//フリーモード中はロックオンしていない
@@ -232,27 +234,18 @@ void GameScene::SubPostUpdate(void)
 	const Player* aimPlayer = ActorSerch<Player>(actors);
 	const bool isAiming_ = (aimPlayer != nullptr) && aimPlayer->IsAiming();
 
-	//ゲームに戻ってきたら操作UIを表示する（戦闘終了の演出中・銃を構えている間は隠す）
+	//ゲームに戻ってきたら操作UIを表示する
 	if (operationUI) { operationUI->SetIsDraw(clearStep == CLEAR_STEP::None && !isAiming_); }
 	if (lockOnUI) { lockOnUI->SetIsDraw(!isAiming_); }
 
 	// 空の雲を流す
 	if (skyBox) { skyBox->Update(); }
 
-	// 暗転を進める（スロー・ヒットストップに関係なく実フレームで進める）
+	// 暗転を進める
 	if (blackoutCounter > 0) { --blackoutCounter; }
 
 	// 白いフラッシュを進める
 	if (flashCounter > 0) { --flashCounter; }
-
-	// ===== 【仮】デバッグ用：0キーで強制ゲームクリア（消すときはこのブロックごと削除） =====
-	if (CheckHitKey(KEY_INPUT_0) && !isChanging)
-	{
-		isChanging = true;
-		SceneManager::GetIns().ChangeSceneFade(SCENE_ID::GameClear);
-		return;
-	}
-	// ===== 【仮】ここまで =====
 
 
 	// お友達の召喚演出中は、召喚したお友達以外（プレイヤー・敵）を止める
@@ -261,25 +254,31 @@ void GameScene::SubPostUpdate(void)
 		const bool isSummoning_ = friendManager->IsSummoning();
 		if (isSummoning_ != wasSummoning_)
 		{
+			// 召喚した瞬間に、お友達へ少しカメラを寄せる
+			if (isSummoning_) { StartSummonCamera(friendManager->GetSummoningBody()); }
+
 			if (EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors)) { enemyManager->SetAllSummonHold(isSummoning_); }
 			if (Player* player = ActorSerch<Player>(actors)) { player->SetSummonHold(isSummoning_); }
 			wasSummoning_ = isSummoning_;
 		}
 	}
 
+	// 召喚カメラの更新
+	UpdateSummonCamera();
+
 	EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors);
 	Player* player = ActorSerch<Player>(actors);
 
-	// 説得の途中（ログを閉じるまで）はボスを出さない
+	// 説得の途中はボスを出さない
 	enemyManager->SetBossAppearHold(player->GetRecruitStep() != Player::RECRUIT_STEP::None);
 
-	// ボス登場の演出（ボスが出現したらカメラで見せる）
+	// ボス登場の演出
 	UpdateBossIntro(enemyManager, player);
 
 	// 敵が絶滅していない・プレイヤーが死亡していない・ボス登場の演出中でない場合のみ
 	if(!enemyManager->IsAllDead() && !player->IsDead() && !IsBossIntro())
 	{
-		//ポーズ画面（ゲームに戻る・操作説明・ゲーム終了）
+		//ポーズ画面
 		if (Input::GetIns().GetInfo(KEY_TYPE::End).down)
 		{
 			SceneManager::GetIns().PushScene(std::make_unique<PauseScene>());
@@ -307,6 +306,16 @@ void GameScene::SubPostUpdate(void)
 			Snd::GetIns().Pause(true);
 			Snd::GetIns().Play("GameCommand_Open");
 			SceneManager::GetIns().PushScene(std::make_unique<CommandScene>(ActorSerch<FriendManager>(actors), player, openType));
+		}
+		//左：1枠目 / 右：2枠目 のお友達のスキル（プレイヤーのMPを使う）の使用・不使用を切り替える
+		else if (Input::GetIns().GetInfo(KEY_TYPE::FriendSkill1Key).down || Input::GetIns().GetInfo(KEY_TYPE::FriendSkill2Key).down)
+		{
+			if (FriendManager* friendManager = ActorSerch<FriendManager>(actors))
+			{
+				const int slot = Input::GetIns().GetInfo(KEY_TYPE::FriendSkill1Key).down ? 0 : 1;
+				friendManager->ToggleSkillEnabled(slot);
+				Snd::GetIns().Play("Comand_Select");
+			}
 		}
 	}
 
@@ -369,7 +378,7 @@ void GameScene::SubPostUpdate(void)
 		}
 	}
 
-	// ロックオン中の敵の番号をプレイヤーに伝える（スキル発動時の向き・銃の照準用）
+	// ロックオン中の敵の番号をプレイヤーに伝える
 	if (Player* player = ActorSerch<Player>(actors))
 	{
 		const bool isLock =
@@ -378,7 +387,7 @@ void GameScene::SubPostUpdate(void)
 
 		player->SetLockOnTarget(isLock ? lockedEnemyId : EnemyBase::INVALID_ID);
 
-		// 構えているかをカメラに伝える（モードの切り替えはカメラが判断する）
+		// 構えているかをカメラに伝える
 		if (gameCamera) { gameCamera->SetAiming(player->IsAiming()); }
 	}
 }
@@ -403,13 +412,22 @@ void GameScene::UpdateClear(EnemyManager* enemyManager, Player* player)
 		break;
 
 	case CLEAR_STEP::WaitDie:
-		// 敵が全員消え切ったら（一閃・説得の演出中は終わるまで待つ）、納刀を始める
+		// 敵が全員消え切ったら、納刀を始める
 		if (!enemyManager->IsAllDieAnimEnd() || !player->IsVictoryReady()) { break; }
 
-		// HPなどのUIをまとめて隠す（演出だけを見せる）
+		// HPなどのUIをまとめて隠す
 		if (UIManager* uiManager = ActorSerch<UIManager>(actors)) { uiManager->SetVisible(false); }
 
-		// カメラを正面に切り替え（暗転で隠す）、納刀を始める
+		// 立ち位置をそろえる（暗転の間に動かす。カメラ・お友達もこの位置と向きを基準にする）
+		{
+			const float rad = Deg2Rad(CLEAR_PLAYER_DIR_DEG);
+			Vector3 clearPos = player->GetTrans().pos;
+			clearPos.x = CLEAR_PLAYER_X;
+			clearPos.z = CLEAR_PLAYER_Z;
+			player->SetPose(clearPos, clearPos + Vector3(sinf(rad), 0.0f, cosf(rad)));
+		}
+
+		// カメラを正面に切り替え、納刀を始める
 		StartClearCamera(player);
 
 		// 召喚中のお友達はプレイヤーの後ろに並べる（暗転中に動かす）
@@ -421,6 +439,7 @@ void GameScene::UpdateClear(EnemyManager* enemyManager, Player* player)
 		break;
 
 	case CLEAR_STEP::Sheathe:
+
 		// 鞘に収まった瞬間：音と白いフラッシュ
 		if (!player->IsVictorySheathed()) { break; }
 		Snd::GetIns().Play("Special_Flash");
@@ -442,10 +461,10 @@ void GameScene::UpdateClear(EnemyManager* enemyManager, Player* player)
 		if (!isAnyInput_) { isClearInputReleased_ = true; break; }
 		if (!isClearInputReleased_) { break; }
 
-		// 押されたらクリア画面へ
+		// 押されたらタイトル画面へ
 		isChanging = true;
 		clearStep = CLEAR_STEP::End;
-		SceneManager::GetIns().ChangeSceneFade(SCENE_ID::GameClear);
+		SceneManager::GetIns().ChangeSceneFade(SCENE_ID::Title);
 		break;
 	}
 
@@ -465,25 +484,40 @@ void GameScene::UpdateBossIntro(EnemyManager* enemyManager, Player* player)
 	{
 	case BOSS_STEP::None:
 	{
-		// ボスが出番待ちから出てきた瞬間に始める（戦闘終了の演出中は出さない）
+		// ボスが出番待ちから出てきた瞬間に始める
 		if (boss->IsWaiting() || boss->IsDead() || clearStep != CLEAR_STEP::None) { break; }
 
 		// プレイヤー・敵・お友達を止めて、HPなどのUIを隠す
 		SetBossIntroHold(enemyManager, player, true);
 		if (UIManager* uiManager = ActorSerch<UIManager>(actors)) { uiManager->SetVisible(false); }
 
-		// ボス以外を描画しない（一閃と同じ。ステージなどの描画を無視する設定のものは残る）
+		// ボス以外を描画しない
 		ActorBase::SetDrawFocus({ boss });
 
 		// ボスの足元
 		const Vector3 bossPos = boss->GetTrans().pos;
 		const Vector3 footPos = bossPos + Vector3::Yonly(boss->GetShadowFootY());
 
-		// プレイヤーの方から、ボスを下からあおって映す（暗転で切り替えを隠す）
-		Vector3 dir = player->GetTrans().pos - bossPos;
+		// ボスの正面（ステージの中央の方）
+		Vector3 dir = BOSS_INTRO_FACE_POS - bossPos;
 		dir.y = 0.0f;
 		if (dir.LengthSq() <= 0.000001f) { dir = Vector3(0.0f, 0.0f, -1.0f); }
 		dir.Normalize();
+
+		// 立ち位置をそろえる（暗転の間に動かす）
+		// ボスは正面を向き、プレイヤーはボスの正面に、お友達はプレイヤーの後ろに並ぶ
+		boss->SetPose(bossPos, Quaternion::FromRotationY(atan2f(dir.x, dir.z)));
+
+		Vector3 playerPos = bossPos + dir * BOSS_INTRO_PLAYER_DIST;
+		playerPos.y = player->GetTrans().pos.y;
+		player->SetPose(playerPos, bossPos);
+
+		if (FriendManager* friendManager = ActorSerch<FriendManager>(actors)) { friendManager->PlaceBehindPlayer(player->GetTrans()); }
+
+		// 戦闘に戻ったときのカメラも、プレイヤーの後ろからボスを見る角度にする
+		if (gameCamera) { gameCamera->SetRemoteAngleY(atan2f(-dir.x, -dir.z)); }
+
+		// ボスの正面から、下からあおって映す（暗転で切り替えを隠す）
 
 		bossCamPos = footPos + dir * BOSS_CAM_FRONT + Vector3::Yonly(BOSS_CAM_HEIGHT);
 		bossLookPos = footPos + Vector3::Yonly(BOSS_LOOK_HEIGHT);
@@ -570,6 +604,46 @@ void GameScene::SetBossIntroHold(EnemyManager* enemyManager, Player* player, boo
 	if (enemyManager) { enemyManager->SetAllSummonHold(isHold); }
 	if (player) { player->SetSummonHold(isHold); }
 	if (FriendManager* friendManager = ActorSerch<FriendManager>(actors)) { friendManager->SetAllFreeze(isHold); }
+}
+
+void GameScene::StartSummonCamera(const EnemyBase* body)
+{
+	// ボス登場・戦闘終了の演出中は使わない
+	if (body == nullptr || IsBossIntro() || clearStep != CLEAR_STEP::None) { return; }
+
+	// 今のカメラを覚えておく（戻る先）
+	summonCamOrigPos = Vector3(GetCameraPosition());
+	summonCamOrigLook = Vector3(GetCameraTarget());
+	summonCamOrigFov = GetCameraFov();
+
+	// お友達を見ながら、今のカメラから少しお友達へ近づく
+	const Vector3 look = body->GetTrans().pos;
+	const Vector3 camPos = summonCamOrigPos + (look - summonCamOrigPos) * SUMMON_CAM_PUSH_RATE;
+	CurrentCamera::Get().StartEvent(new FixedCameraEvent(camPos, look, summonCamOrigFov, (float)SUMMON_CAM_BLEND_FRAME));
+
+	summonCamCounter = 0;
+}
+
+void GameScene::UpdateSummonCamera(void)
+{
+	if (summonCamCounter < 0) { return; }
+
+	// ボス登場の演出が始まったら、そちらのカメラに任せる
+	if (IsBossIntro()) { summonCamCounter = -1; return; }
+
+	++summonCamCounter;
+
+	// 寄り終わって少し見せたら、元のカメラへ戻り始める
+	if (summonCamCounter == SUMMON_CAM_BACK_FRAME)
+	{
+		CurrentCamera::Get().StartEvent(new FixedCameraEvent(summonCamOrigPos, summonCamOrigLook, summonCamOrigFov, (float)SUMMON_CAM_BLEND_FRAME));
+	}
+	// 戻り終わったら普段のカメラへ
+	else if (summonCamCounter >= SUMMON_CAM_BACK_FRAME + SUMMON_CAM_BLEND_FRAME)
+	{
+		CurrentCamera::Get().EndEvent();
+		summonCamCounter = -1;
+	}
 }
 
 void GameScene::ApplyBossCamera(const Vector3& offset)

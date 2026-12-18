@@ -129,6 +129,12 @@ void InputManager::Init(void)
 	SET_KEYBOARD(KEY_TYPE::SummonKey, KEY_INPUT_DOWN);
 	SET_C_BUTTON(KEY_TYPE::SummonKey, XINPUT_BUTTON_DPAD_DOWN);
 
+	// お友達のスキルの使用・不使用（左：1枠目／右：2枠目）
+	SET_KEYBOARD(KEY_TYPE::FriendSkill1Key, KEY_INPUT_LEFT);
+	SET_C_BUTTON(KEY_TYPE::FriendSkill1Key, XINPUT_BUTTON_DPAD_LEFT);
+	SET_KEYBOARD(KEY_TYPE::FriendSkill2Key, KEY_INPUT_RIGHT);
+	SET_C_BUTTON(KEY_TYPE::FriendSkill2Key, XINPUT_BUTTON_DPAD_RIGHT);
+
 
 #pragma endregion
 

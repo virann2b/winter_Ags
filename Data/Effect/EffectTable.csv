@@ -8,4 +8,5 @@ Hit,Data/Effect/Hit.efkefc,Game,15
 Hit_Fire,Data/Effect/Hit_Fire.efkefc,Game,35
 Hit_Ice,Data/Effect/Hit_Ice.efkefc,Game,30
 Hit_Wind,Data/Effect/Hit_Wind.efkefc,Game,20
+Sp_Hit,Data/Effect/Sp_Hit.efkefc,Game,55
 SpawnArea,Data/Effect/SpawnArea.efkefc,Game,75

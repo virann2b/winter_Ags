@@ -150,6 +150,8 @@ private:
 
 	//ヒットエフェクトの大きさ（通常のチルビーを1として、体の大きさに合わせる）
 	static constexpr float HIT_EFFECT_SCALE = 2.0f;
+	//一閃のカメラを離す倍率（体が通常のチルビーの2倍）
+	static constexpr float FINISH_CAM_SCALE = 2.0f;
 
 	//当たり判定の半径
 	static constexpr float BODY_RADIUS = 35.0f;

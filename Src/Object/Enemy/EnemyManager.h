@@ -70,6 +70,15 @@ private:
 	//ボス以外の敵が全て倒されたらボスを出現させる
 	void UpdateBossAppear(void);
 
+	//同時に出ている通常の敵が減ったら、出番待ちの敵を1体ずつ出す
+	void UpdateReserveAppear(void);
+
+	//同時に出す通常の敵の数（どちらかが倒れたら次を1体出す）
+	static constexpr int FIELD_ENEMY_MAX = 2;
+
+	//出番待ちの通常の敵（前から順に出す。通常の敵は最初の2体と合わせて全部で3体）
+	std::vector<EnemyBase*> reserveEnemies;
+
 	//敵の種類・座標を指定して敵を生成する
 	EnemyBase* CreateEnemy(EnemyBase::ENEMY_TYPE type, const Vector3& pos);
 

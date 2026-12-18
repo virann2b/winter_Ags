@@ -373,11 +373,7 @@ void Gun::DrawAimUI(void) const
 		// 画像の中心を照準の位置に合わせて描く（第5引数 TRUE = 透過あり）
 		DrawRotaGraphF(x, y, aimImageScale, 0.0, aimImage, true);
 
-		/*const float x = screen.x, y = screen.y, rad = AIM_DRAW_RADIUS;
-		DrawCircleAA(x, y, rad, 32, 0xffffff, FALSE, 2.0f);
-		DrawLineAA(x - rad * 1.4f, y, x + rad * 1.4f, y, 0xffffff, 2.0f);
-		DrawLineAA(x, y - rad * 1.4f, x, y + rad * 1.4f, 0xffffff, 2.0f);*/
 	}
-
-	DrawFormatString(0, 260, 0xffffff, "Hit : %d", debugHitCount);
 }
+
+	

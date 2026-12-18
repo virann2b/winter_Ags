@@ -156,7 +156,6 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Enemy\Dragon\Dragon.cpp" />
     <ClCompile Include="Src\Object\Enemy\Dragon\State\DragonDieState.cpp" />
     <ClCompile Include="Src\Object\Enemy\Chilbi\Chilbi_Boss.cpp" />
-    <ClCompile Include="Src\Object\Enemy\Chilbi\Chilbi_2.cpp" />
     <ClCompile Include="Src\Scene\Pause\PauseScene.cpp" />
     <ClCompile Include="Src\Scene\Command\CommandScene.cpp" />
     <ClCompile Include="Src\Manager\AttackParam\AttackParamManager.cpp" />
@@ -273,7 +272,6 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Enemy\Dragon\Dragon.h" />
     <ClInclude Include="Src\Object\Enemy\Dragon\State\DragonDieState.h" />
     <ClInclude Include="Src\Object\Enemy\Chilbi\Chilbi_Boss.h" />
-    <ClInclude Include="Src\Object\Enemy\Chilbi\Chilbi_2.h" />
     <ClInclude Include="Src\Scene\Pause\PauseScene.h" />
     <ClInclude Include="Src\Scene\Command\CommandScene.h" />
     <ClInclude Include="Src\Manager\AttackParam\AttackParamManager.h" />

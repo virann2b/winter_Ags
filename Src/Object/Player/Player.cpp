@@ -502,16 +502,9 @@ void Player::Load(void)
 					//演出中はプレイヤーと怯んだ敵だけを描画する
 					ActorBase::SetDrawFocus({ this, enemy });
 
-					//プレイヤー→敵の向き（元の場所で計算）
-					Vector3 toEnemy = enemy->GetTrans().pos - trans.pos;
-					toEnemy.y = 0.0f;
-					if (toEnemy.LengthSq() <= 0.000001f)
-					{
-						//重なっている場合は今の正面方向
-						toEnemy = trans.VTrans(Vector3(0.0f, 0.0f, 1.0f));
-						toEnemy.y = 0.0f;
-					}
-					toEnemy.Normalize();
+					//プレイヤー→敵の向き（毎回同じ向きにして、立ち位置とカメラを固定する）
+					const float finishRad = Deg2Rad(FINISH_DIR_DEG);
+					const Vector3 toEnemy(sinf(finishRad), 0.0f, cosf(finishRad));
 
 					//敵を元の場所からステージの中心へ移す（高さはそのまま）
 					finishEnemyOrigin = enemy->GetTrans().pos;
@@ -606,6 +599,47 @@ void Player::Load(void)
 					//行動はカメラが戻るまで止めたまま
 					enemy->ReleaseFinishFreeze();
 					enemy->TakeFinishDamage(FINISH_DAMAGE);
+
+					//一閃のヒットエフェクト（敵の体の中心に、敵の大きさに合わせて）
+					Eff::GetIns().Play("Sp_Hit", enemy->GetHitEffectPos(trans.pos), Vector3(),
+						FINISH_HIT_EFFECT_SCALE * enemy->GetHitEffectScale());
+
+					//カメラ：敵の手前から、奥で残心するプレイヤーを映す（敵は手前・左に大きく）
+					Vector3 passDir = trans.pos - finishStartPos;
+					passDir.y = 0.0f;
+					if (passDir.LengthSq() > 0.000001f)
+					{
+						passDir.Normalize();
+						const Vector3 right(passDir.z, 0.0f, -passDir.x);
+
+						//敵の見た目の大きさ（通常のチルビーを1とした倍率）
+						const float size = enemy->GetFinishCamScale();
+						//敵の中心と足元
+						const Vector3 enemyPos = enemy->GetTrans().pos;
+						const Vector3 enemyFoot = enemyPos + Vector3::Yonly(enemy->GetShadowFootY());
+
+						//敵の足元を基準に、手前・横・少し上に置く（敵の大きさに合わせて離す）
+						//カメラの手前への距離
+						const float back = FINISH_HIT_CAM_BACK * size;
+
+						//奥のプレイヤーへの視線が敵の体にかからない横のずれ（横に広い敵ほど大きく回り込む）
+						Vector3 toPlayer = trans.pos - enemyPos;
+						toPlayer.y = 0.0f;
+						const float passLen = (std::max)(toPlayer.Length(), 1.0f);
+						const float bodyRadius = FINISH_BODY_RADIUS_BASE * enemy->GetHitEffectScale();
+						const float minSide = bodyRadius * FINISH_HIT_CLEAR_RATE * (back + passLen) / passLen;
+						const float side = (std::max)(FINISH_HIT_CAM_SIDE * size, minSide);
+
+						const Vector3 camPos = enemyFoot
+							- passDir * back
+							+ right * side
+							+ Vector3::Yonly(FINISH_HIT_CAM_HEIGHT * size);
+
+						//敵の中心とプレイヤーの間を見る（敵は手前に大きく、奥のプレイヤーも画面に入る）
+						const Vector3 lookPos = enemyPos + (trans.pos - enemyPos) * FINISH_HIT_LOOK_RATE;
+
+						CurrentCamera::Get().StartEvent(new FixedCameraEvent(camPos, lookPos, Deg2Rad(FINISH_HIT_CAM_FOV)));
+					}
 
 				}
 
@@ -836,6 +870,18 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 
 }
 
+void Player::SetPose(const Vector3& pos, const Vector3& lookPos)
+{
+	trans.pos = pos;
+	trans.prevPos = pos;
+	velocity = Vector3();
+
+	//水平方向だけ向ける
+	Vector3 dir = lookPos - pos;
+	dir.y = 0.0f;
+	if (dir.LengthSq() > 0.000001f) { TargetDirection(dir); }
+}
+
 void Player::TargetDirection(const Vector3& target)
 {
 	trans.SetRotation(Quaternion::FromRotationY(atan2f(target.x, target.z)));
@@ -1016,6 +1062,9 @@ void Player::UpdateBreakChanceEffect(void)
 
 void Player::UseSkill(int slot)
 {
+	//銃を構えている間はスキル・説得を使えない
+	if (IsAiming()) { return; }
+
 	//説得の枠はスキルではなく説得を発動する
 	if (slot == RECRUIT_SKILL_SLOT) { TryStartRecruit(); return; }
 

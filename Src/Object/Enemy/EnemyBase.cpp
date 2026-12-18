@@ -235,6 +235,14 @@ void EnemyBase::FaceToPos(const Vector3& pos)
 	if (dir.LengthSq() > 0.000001f) { trans.SetRotation(Quaternion::FromRotationY(atan2f(dir.x, dir.z))); }
 }
 
+void EnemyBase::SetPose(const Vector3& pos, const Quaternion& rot)
+{
+	trans.pos = pos;
+	trans.prevPos = pos;
+	trans.SetRotation(rot);
+	velocity = Vector3();
+}
+
 void EnemyBase::StartVictoryPose(const Vector3& pos, const Quaternion& rot)
 {
 	//指定の位置・向きに置く
@@ -579,6 +587,9 @@ void EnemyBase::AddSkill(SkillBase* skill, DISTANCE minDistance, DISTANCE maxDis
 
 bool EnemyBase::TryUseSkill(void)
 {
+	//スキルを止められている（お友達のスキルをプレイヤーが止めた）なら使わない
+	if (!isSkillEnabled_) { return false; }
+
 	//攻撃対象がいない・すでにスキル発動中なら使わない
 	if (targetPos == nullptr || IsSkillActive()) { return false; }
 
@@ -804,9 +815,10 @@ void EnemyBase::LoadStagger(const std::string& enemyName)
 	//書かれていなければ初期値のまま
 	if (!IsParameterExist(fileName, enemyName)) { return; }
 
-	//最大値, 回復が始まるまで, 1フレームの回復量
+	//怯み値の最大値, 最大HP（書かれていない列は初期値のまま）
 	const std::vector<float>& values = GetParameterArray(fileName, enemyName);
 	if (values.size() >= 1) { staggerMax = values[0]; }
+	if (values.size() >= 2) { MAX_HP = static_cast<int>(values[1]); }
 
 	stagger = staggerMax;
 }

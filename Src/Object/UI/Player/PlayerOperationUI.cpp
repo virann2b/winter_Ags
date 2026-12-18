@@ -6,6 +6,8 @@
 
 #include "../../Skill/SkillBase.h"
 
+#include "../../Friend/FriendManager.h"
+
 #include "../../../Manager/Image/ImageManager.h"
 #include "../../../Application/Application.h"
 
@@ -22,6 +24,18 @@ void PlayerOperationUI::Draw(void)
 	//アイテム・召喚の操作（十字キー）は左側に常に表示
 	const Img::ImageData& itemOperation = Img::GetIns().GetImage("Player_ItemOperation");
 	DrawGraph(ITEM_DRAW_POS_X, ITEM_DRAW_POS_Y, itemOperation.handle, true);
+
+	//十字キー左右でスキルを止めたお友達の枠は、「Ⅰ」「Ⅱ」の丸の上に Stop を重ねる
+	if (friendManager)
+	{
+		for (int slot = 0; slot < FriendManager::GetSlotMax(); ++slot)
+		{
+			if (friendManager->IsSkillEnabled(slot)) { continue; }
+
+			DrawImageCenter(ITEM_DRAW_POS_X + FRIEND_SKILL_CENTER_X[slot], ITEM_DRAW_POS_Y + FRIEND_SKILL_CENTER_Y,
+				STOP_ICON_SIZE, STOP_ICON_SIZE, Img::GetIns().GetImage("SkillStop"));
+		}
+	}
 
 	//デフォルトの操作方法
 	const Img::ImageData& operation_1 = Img::GetIns().GetImage("Operation_1");

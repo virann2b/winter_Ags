@@ -47,6 +47,8 @@ public:
 	bool IsSummoned(int index) const;
 	//召喚演出中フラグ
 	bool IsSummoning(void) const { return summoningSlot >= 0; }
+	//召喚演出中のお友達の体（いなければ nullptr）
+	const EnemyBase* GetSummoningBody(void) const { return summoningSlot >= 0 ? GetSlotBody(summoningSlot) : nullptr; }
 	//お友達の最大HP（お友達ごと：種類で変わる）
 	int GetFriendMaxHp(int index) const;
 	//枠の数（同時に出せる数）
@@ -65,6 +67,14 @@ public:
 
 	//戦闘終了の演出：召喚中のお友達をプレイヤーの後ろに並べて止める
 	void StartVictoryPose(const Transform& playerTrans);
+
+	//召喚中のお友達をプレイヤーの後ろに並べる（止めない。ボス登場の演出で立ち位置をそろえる）
+	void PlaceBehindPlayer(const Transform& playerTrans);
+
+	//指定の枠のお友達のスキル（プレイヤーのMPを使う）の使用・不使用を切り替える
+	void ToggleSkillEnabled(int slot);
+	//指定の枠のお友達がスキルを使うか
+	bool IsSkillEnabled(int slot) const;
 
 #pragma region 外から受け取る情報
 
@@ -87,6 +97,8 @@ private:
 	static constexpr int BODY_MAX = 2;
 	//プレイヤーの横に出す距離
 	static constexpr float SUMMON_SIDE = 200.0f;
+	//プレイヤーより画面の奥に出す距離（カメラの向き基準）
+	static constexpr float SUMMON_FRONT = 150.0f;
 	//召喚エフェクトの基準の大きさ
 	static constexpr float SPAWN_AREA_BASE_SIZE = 150.0f;
 
@@ -101,6 +113,8 @@ private:
 	std::vector<FriendData> friends;
 	//出現演出中の枠（-1はなし）
 	int summoningSlot = -1;
+	//枠ごとのスキルを使うか（呼び直しても設定は残る）
+	bool isSkillEnabled_[BODY_MAX] = { true, true };
 	//お友達の本体
 	std::map<std::string, EnemyBase*> bodies[BODY_MAX];
 

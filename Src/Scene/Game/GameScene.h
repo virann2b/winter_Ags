@@ -64,6 +64,11 @@ private:
 	static constexpr float CLEAR_CAM_HEIGHT = 110.0f;				// カメラの高さ
 	static constexpr float CLEAR_LOOK_HEIGHT = 80.0f;				// プレイヤーのどの高さを見るか
 	static constexpr float CLEAR_CAM_FOV = 45.0f;					// 視野角（度）
+
+	// 戦闘終了の演出：プレイヤーを置く位置（XZ。高さは今のまま）と向き
+	static constexpr float CLEAR_PLAYER_X = 0.0f;
+	static constexpr float CLEAR_PLAYER_Z = 0.0f;
+	static constexpr float CLEAR_PLAYER_DIR_DEG = 180.0f;			// 0度＝+Z方向を向く、180度＝-Z方向を向く
 	static constexpr int   CLEAR_FLASH_FRAME = 20;					// 鞘に収まった瞬間の白いフラッシュ
 	static constexpr int   CLEAR_END_WAIT_FRAME = 90;				// 鞘に収まってからクリア画面へ移るまで
 	static constexpr int   CLEAR_LETTERBOX_HEIGHT = 80;				// 上下の黒い帯の高さ
@@ -71,6 +76,7 @@ private:
 
 	// ボス登場の演出
 	static constexpr float BOSS_CAM_FRONT = 650.0;					// ボスの正面（プレイヤー側）への距離
+	static constexpr float BOSS_INTRO_PLAYER_DIST = 900.0f;			// 演出開始時にプレイヤーを置く、ボスの正面からの距離
 	static constexpr float BOSS_CAM_HEIGHT = 80.0f;					// カメラの高さ
 	static constexpr float BOSS_LOOK_HEIGHT = 200.0f;				// ボスのどの高さを見るか
 	static constexpr float BOSS_CAM_FOV = 50.0f;					// 視野角
@@ -82,6 +88,11 @@ private:
 	static constexpr float BOSS_FOCUS_INTENSITY = 1.0f;				// 集中線の強さ
 	static constexpr float BOSS_FOCUS_SPEED = 8.0f;					// 集中線の変化の速さ
 	static constexpr float BOSS_FOCUS_LINE_COUNT = 60.0f;			// 集中線の本数
+
+	// お友達を召喚したときに、少しカメラを寄せる
+	static constexpr float SUMMON_CAM_PUSH_RATE = 0.35f;			// 今のカメラからお友達へ近づける割合（0～1）
+	static constexpr int   SUMMON_CAM_BLEND_FRAME = 12;				// 寄る・戻るのにかけるフレーム
+	static constexpr int   SUMMON_CAM_BACK_FRAME = 35;				// 寄ってから戻り始めるまで
 	
 
 #pragma endregion
@@ -130,6 +141,9 @@ private:
 	};
 	CLEAR_STEP clearStep = CLEAR_STEP::None;
 
+	// ボスが向く場所（ステージの中央。ボスはここを向いて、プレイヤーはボスの正面に置く）
+	const Vector3 BOSS_INTRO_FACE_POS = Vector3(0.0f, 0.0f, 0.0f);
+
 	// ボス登場の演出の段階
 	enum class BOSS_STEP
 	{
@@ -161,6 +175,13 @@ private:
 	// 前のフレームでお友達の召喚演出中だったか
 	bool wasSummoning_ = false;
 
+	// 召喚カメラの経過フレーム（-1は使っていない）
+	int summonCamCounter = -1;
+	// 召喚カメラを始める前のカメラ（戻る先）
+	Vector3 summonCamOrigPos;
+	Vector3 summonCamOrigLook;
+	float summonCamOrigFov = 0.0f;
+
 	void CreateCamera(void)override;
 
 	// 戦闘終了の演出（最後の敵を倒してからクリア画面へ移るまで）
@@ -179,6 +200,11 @@ private:
 	void SetBossIntroHold(EnemyManager* enemyManager, Player* player, bool isHold);
 	// ボスを下からあおるカメラ（offsetは揺れのずれ）
 	void ApplyBossCamera(const Vector3& offset);
+
+	// お友達を召喚した瞬間に、少しカメラを寄せる
+	void StartSummonCamera(const EnemyBase* body);
+	// 召喚カメラの更新（寄る → 戻る → 普段のカメラへ）
+	void UpdateSummonCamera(void);
 
 
 };

@@ -79,6 +79,9 @@ public:
 	//お友達の召喚演出中は止める（true）・再開する（false）
 	void SetSummonHold(bool isHold) { isSummonHold_ = isHold; if (isHold) { velocity = Vector3(); } }
 
+	//指定の位置に置いて、指定の場所の方を向かせる（ボス登場の演出で立ち位置をそろえる）
+	void SetPose(const Vector3& pos, const Vector3& lookPos);
+
 	//戦闘終了の納刀を始められるか（一閃・説得の演出中でない）
 	bool IsVictoryReady(void) const;
 	//戦闘終了の納刀を始める（操作を止めて納刀のアニメーションを再生）
@@ -382,6 +385,21 @@ private:
 	static constexpr int   FINISH_DAMAGE = 30;					//ダメージ
 	static constexpr float FINISH_HITSTOP_SCALE = 0.1f;			//到着時のヒットストップの速さ
 	static constexpr unsigned short FINISH_HITSTOP_TIME = 20;	//到着時のヒットストップの長さ
+	static constexpr float FINISH_HIT_EFFECT_SCALE = 5.0f;		//一閃のヒットエフェクトの大きさ
+
+	//一閃：プレイヤーが斬り込む向き（真上から見た角度。0度＝+Z方向、90度＝+X方向）
+	//毎回同じ向きにして、立ち位置とカメラ（背景）を固定する
+	static constexpr float FINISH_DIR_DEG = 0.0f;
+
+	//一閃：背後に到着したときのカメラ（敵を手前に大きく、奥に残心のプレイヤー）
+	//（距離・横・高さは敵の大きさの倍率を掛ける。大きい敵でも全身とプレイヤーが映るように）
+	static constexpr float FINISH_HIT_CAM_BACK = 450.0f;		//敵の足元から手前（斬りに来た側）への距離
+	static constexpr float FINISH_HIT_CAM_SIDE = 220.0f;		//横へのずれ（大きい敵の陰にプレイヤーが隠れないように）
+	static constexpr float FINISH_HIT_CAM_HEIGHT = 160.0f;		//敵の足元からのカメラの高さ（低めにして見上げる）
+	static constexpr float FINISH_HIT_LOOK_RATE = 0.45f;		//注視点：敵の中心からプレイヤーへどれだけ寄せるか（0＝敵、1＝プレイヤー）
+	static constexpr float FINISH_HIT_CAM_FOV = 55.0f;			//視野角
+	static constexpr float FINISH_BODY_RADIUS_BASE = 70.0f;		//通常のチルビーの体の半径（ヒットエフェクトの倍率から敵の横幅を出す）
+	static constexpr float FINISH_HIT_CLEAR_RATE = 1.2f;		//プレイヤーへの視線を、敵の体からどれだけ余裕を持って外すか
 
 	//一閃：構え中のカメラ（プレイヤーを敵側の斜め前から映す）
 	static constexpr float FINISH_READY_CAM_FRONT = 300.0f;		//プレイヤーから前方への距離

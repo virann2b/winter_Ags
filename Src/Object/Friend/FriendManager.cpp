@@ -94,9 +94,15 @@ bool FriendManager::SummonToSlot(int slot, int index)
 	//枠に別のお友達がいれば戻してから呼ぶ（HPは引き継ぐ）
 	ClearSlot(slot);
 
-	//プレイヤーの横に出す（枠1は右、枠2は左）
+	//カメラから見て、プレイヤーの右前・左前に出す（どこで呼んでも画面に入るように。枠1は右、枠2は左）
+	Vector3 camFront = Vector3(GetCameraFrontVector());
+	camFront.y = 0.0f;
+	if (camFront.LengthSq() <= 0.000001f) { camFront = Vector3(0.0f, 0.0f, 1.0f); }
+	camFront.Normalize();
+	const Vector3 camRight(camFront.z, 0.0f, -camFront.x);
+
 	const float side = (slot == 0) ? SUMMON_SIDE : -SUMMON_SIDE;
-	const Vector3 pos = *playerPos + Vector3(side, 0.0f, 0.0f);
+	const Vector3 pos = *playerPos + camFront * SUMMON_FRONT + camRight * side;
 
 	body->FriendAppear(pos, data.hp);
 	data.body = slot;
@@ -207,6 +213,30 @@ void FriendManager::SetAllFreeze(bool isStop)
 	}
 }
 
+void FriendManager::PlaceBehindPlayer(const Transform& playerTrans)
+{
+	//プレイヤーの正面の向き（水平）
+	Vector3 front = playerTrans.rotation.Rotate(Vector3(0.0f, 0.0f, 1.0f));
+	front.y = 0.0f;
+	if (front.LengthSq() <= 0.000001f) { front = Vector3(0.0f, 0.0f, 1.0f); }
+	front.Normalize();
+	const Vector3 right(front.z, 0.0f, -front.x);
+
+	//お友達もプレイヤーと同じ向き（ボスの方）を向かせる
+	const Quaternion rot = Quaternion::FromRotationY(atan2f(front.x, front.z));
+
+	for (int slot = 0; slot < BODY_MAX; ++slot)
+	{
+		//召喚中で、消えていく途中でないお友達だけ
+		EnemyBase* body = GetSlotBody(slot);
+		if (body == nullptr || !body->IsFriendActive() || body->IsDead()) { continue; }
+
+		//プレイヤーの後ろ（枠1は右後ろ、枠2は左後ろ）
+		const float side = (slot == 0) ? VICTORY_SIDE : -VICTORY_SIDE;
+		body->SetPose(playerTrans.pos - front * VICTORY_BACK + right * side, rot);
+	}
+}
+
 void FriendManager::StartVictoryPose(const Transform& playerTrans)
 {
 	//プレイヤーの正面の向き（水平）
@@ -231,6 +261,25 @@ void FriendManager::StartVictoryPose(const Transform& playerTrans)
 
 		body->StartVictoryPose(pos, rot);
 	}
+}
+
+void FriendManager::ToggleSkillEnabled(int slot)
+{
+	if (slot < 0 || slot >= BODY_MAX) { return; }
+
+	isSkillEnabled_[slot] = !isSkillEnabled_[slot];
+
+	//その枠の体すべてに反映（あとで別のお友達を呼んでも同じ設定になる）
+	for (auto& pair : bodies[slot])
+	{
+		if (pair.second) { pair.second->SetSkillEnabled(isSkillEnabled_[slot]); }
+	}
+}
+
+bool FriendManager::IsSkillEnabled(int slot) const
+{
+	if (slot < 0 || slot >= BODY_MAX) { return false; }
+	return isSkillEnabled_[slot];
 }
 
 void FriendManager::SetUseMp(std::function<bool(int)> func)

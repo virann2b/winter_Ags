@@ -3,6 +3,7 @@
 
 class Player;
 class EnemyBase;
+class FriendManager;
 
 class PlayerOperationUI : public UIBase
 {
@@ -14,6 +15,9 @@ public:
 
 	// 描画
 	void Draw(void) override;
+
+	//お友達の管理（十字キー左右のスキル停止の表示用）
+	void SetFriendManager(const FriendManager* manager) { friendManager = manager; }
 
 private:
 
@@ -44,10 +48,17 @@ private:
 	// クールタイム中に重ねる Stop の大きさ
 	static constexpr int STOP_ICON_SIZE = 56;
 
+	// 十字キー画像の「Ⅰ」「Ⅱ」の丸の中心（画像の左上から。お友達の1枠目・2枠目）
+	static constexpr int FRIEND_SKILL_CENTER_X[2] = { 55, 245 };
+	static constexpr int FRIEND_SKILL_CENTER_Y = 150;
+
 #pragma endregion
 
 	//スロット取得用プレイヤー
 	const Player& player;
+
+	//お友達の管理（スキル停止の表示用）
+	const FriendManager* friendManager = nullptr;
 
 	//番号から敵を探す関数
 	std::function<EnemyBase* (int)> findEnemy;

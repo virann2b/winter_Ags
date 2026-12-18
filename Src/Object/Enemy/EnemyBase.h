@@ -17,13 +17,11 @@ public:
 	{
 		None = -1,
 
-		Chilbi,		//チルビー
+		Chilbi,			//チルビー
 
-		Chilbi_2,	//チルビー2(β用)
+		Chilbi_Boss,	//ボスチルビー
 
-		Chilbi_Boss,	//チルビー2(β用)
-
-		Dragon,		//ドラゴン
+		Dragon,			//ドラゴン
 
 		Max
 	};
@@ -107,6 +105,9 @@ public:
 	//HITエフェクトの大きさ（体の大きい敵は大きくする）
 	float GetHitEffectScale(void) const { return hitEffectScale; }
 
+	//一閃のカメラを離す倍率（見た目の大きさに合わせる）
+	float GetFinishCamScale(void) const { return finishCamScale; }
+
 	//必殺技を発動できるか
 	bool IsBreakChance(void) const { return breakChanceCounter > 0.0f; }
 
@@ -140,6 +141,9 @@ public:
 
 	//戦闘終了の演出：指定の位置・向きに置いて、待機のまま止める
 	void StartVictoryPose(const Vector3& pos, const Quaternion& rot);
+
+	//指定の位置・向きに置くだけ（止めない。ボス登場の演出で立ち位置をそろえる）
+	void SetPose(const Vector3& pos, const Quaternion& rot);
 
 	//出現演出中か（お友達の召喚が終わるのを待つ用）
 	bool IsAppearing(void) const { return IsSpawning(); }
@@ -195,6 +199,10 @@ public:
 
 	//スキルのMPを払う関数を設定（お友達はプレイヤーのMPを使う）
 	void SetUseMpFunc(std::function<bool(int)> func) { useMpFunc = func; }
+
+	//スキルを使うか（お友達のスキルをプレイヤーが止めるとき false）
+	void SetSkillEnabled(bool isEnabled) { isSkillEnabled_ = isEnabled; }
+	bool IsSkillEnabled(void) const { return isSkillEnabled_; }
 
 	// 出現演出中か
 	bool IsSpawning(void) const { return spawnCounter > 0.0f; }
@@ -323,6 +331,9 @@ protected:
 
 	//HITエフェクトの大きさ
 	float hitEffectScale = 1.0f;
+
+	//一閃のカメラを離す倍率（各敵のLoadで設定する。通常のチルビーが1）
+	float finishCamScale = 1.0f;
 
 	// カウント用攻撃クールタイム
 	float attackCoolTime;
@@ -485,8 +496,8 @@ protected:
 	/// <param name="enemyName">取得する敵の名前</param>
 	void LoadResistTable(const std::string& enemyName);
 
-	// 怯み値をCSVから読み込む（派生先のLoadで呼ぶ）
-	// 並び：最大値, 回復が始まるまで（フレーム）, 1フレームの回復量
+	// 怯み値と最大HPをCSV（Stagger.csv）から読み込む（派生先のLoadで、InitStatus より前に呼ぶ）
+	// 並び：怯み値の最大値, 最大HP
 	void LoadStagger(const std::string& enemyName);
 
 
@@ -605,6 +616,8 @@ private:
 	std::string bossName;
 	//スキルのMPを払う関数（お友達のみ。空なら払わない）
 	std::function<bool(int)> useMpFunc;
+	//スキルを使うか（false の間はスキルを使わない）
+	bool isSkillEnabled_ = true;
 
 	//スキル名を表示する時間（フレーム）
 	static constexpr float SKILL_NAME_FRAME = 90.0f;

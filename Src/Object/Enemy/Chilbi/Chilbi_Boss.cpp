@@ -43,7 +43,7 @@ void Chilbi_Boss::Load(void)
 	LoadResistTable("Chilbi_Boss");
 
 	//怯み値の読み込み
-	LoadStagger("Chilbi");
+	LoadStagger("Chilbi_Boss");
 
 	// モデルの読み込み
 	trans.LoadModel("Enemy/Chilbi/Chilbi");
@@ -74,6 +74,8 @@ void Chilbi_Boss::Load(void)
 
 	//ヒットエフェクトの大きさ
 	hitEffectScale = HIT_EFFECT_SCALE;
+	//一閃のカメラを離す倍率
+	finishCamScale = FINISH_CAM_SCALE;
 
 #pragma endregion
 
@@ -262,7 +264,7 @@ void Chilbi_Boss::Load(void)
 #pragma region ステータス
 
 	//ステータス初期化
-	InitStatus(300, MAX_MP);
+	InitStatus(MAX_HP, MAX_MP);
 	//HITエフェクト位置設定
 	SetHitEffectPos(Vector3(0, -50, 0));
 
